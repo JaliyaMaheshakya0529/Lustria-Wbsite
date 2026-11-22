@@ -47,9 +47,19 @@ export default async function productPage(request, context) {
   if (product?.productNo !== undefined) {
     headers.set('link', `<${new URL(productUrl(product), url)}>; rel="canonical"`)
   }
-  const body = request.method === 'HEAD' ? null : renderMetadata(
+  let body = request.method === 'HEAD' ? null : renderMetadata(
     await response.text(),
     product ? productMetadata(product) : notFoundMetadata,
   )
+  if (body && product) {
+    const canonical = new URL(productUrl(product), url).href
+    const schema = { '@context': 'https://schema.org', '@type': 'Product', name: product.name,
+      image: product.imageUrl, description: product.description, sku: productUrl(product).split('/').pop() }
+    const attr = value => String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+    body = body.replace(/<meta property="og:[^"]+" content="[^"]*">/g, '').replace('</head>', () =>
+      `<meta property="og:title" content="${attr(product.name)}"><meta property="og:description" content="${attr(productMetadata(product).description)}"><meta property="og:type" content="product"><meta property="og:url" content="${attr(canonical)}">` +
+      (product.imageUrl ? `<meta property="og:image" content="${attr(product.imageUrl)}">` : '') +
+      `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script></head>`)
+  }
   return new Response(body, { status: product ? response.status : 404, headers })
 }

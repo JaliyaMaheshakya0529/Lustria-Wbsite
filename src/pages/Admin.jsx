@@ -442,6 +442,14 @@ function Dashboard() {
         gemstone: form.gemstone,
         metal: form.metal,
         description: form.description.trim(),
+
+
+
+
+
+
+
+
         price,
         imageId: form.imageId,
         available: form.available,
@@ -580,7 +588,7 @@ function Dashboard() {
 
         {activeView === "products" && <section className="ladmin-panel">
           <div className="ladmin-collection-summary" role="group" aria-label="Collection status filters">
-          {[["all", "All products", allProducts.length], ["available", "Available", allProducts.filter(p => p.available).length], ["hidden", "Hidden", allProducts.filter(p => !p.available).length], ["featured", "Featured", featuredCount]].map(([value,label,count]) => <button key={value} type="button" aria-pressed={availability === value} className={availability === value ? "selected" : ""} onClick={() => setAvailability(value)}><span>{label}</span><strong>{count}</strong></button>)}
+          {[["all", "All products", allProducts.length], ["available", "Published", allProducts.filter(p => p.available).length], ["hidden", "Hidden", allProducts.filter(p => !p.available).length], ["featured", "Featured", featuredCount]].map(([value,label,count]) => <button key={value} type="button" aria-pressed={availability === value} className={availability === value ? "selected" : ""} onClick={() => setAvailability(value)}><span>{label}</span><strong>{count}</strong></button>)}
           </div>
           <div className="ladmin-panel-header">
             <div>
@@ -669,7 +677,7 @@ function Dashboard() {
                     </div>
                     <div className="ladmin-product-status">
                       <span className={`ladmin-badge ${product.available ? "available" : "hidden"}`}>
-                        {product.available ? "Available" : "Hidden"}
+                        {product.available ? "Published" : "Hidden"}
                       </span>
                       <button
                         type="button"
@@ -810,187 +818,196 @@ function Dashboard() {
               className="ladmin-form"
               onSubmit={handleSave}
             >
-              <label>Product Image</label>
+              <div className="ladmin-editor-fields">
 
-              <label className="ladmin-image-upload">
-                {imageFile ? (
-                  <img ref={editorImageRef} alt="Product preview" />
-                ) : preview ? (
-                  <img src={preview} alt="Product preview" />
-                ) : (
-                  <div className="ladmin-upload-placeholder">
-                    <Icon name="upload" size={28} />
-                    <span>Click to upload an image</span>
-                    <small>JPG, PNG, WebP · Max 5 MB</small>
+                <label className="ladmin-image-upload">
+                  {imageFile ? (
+                    <img ref={editorImageRef} alt="Product preview" />
+                  ) : preview ? (
+                    <img src={preview} alt="Product preview" />
+                  ) : (
+                    <div className="ladmin-upload-placeholder">
+                      <Icon name="upload" size={28} />
+                      <span>Choose product photo</span>
+                      <small>JPG, PNG, WebP · Max 5 MB</small>
+                    </div>
+                  )}
+
+                  <input
+                    type="file"
+                    aria-label={preview || imageFile ? "Replace product photo" : "Choose product photo"}
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) =>
+                      setImageFile(e.target.files?.[0] || null)
+                    }
+                  />
+                  {(preview || imageFile) && <span className="ladmin-replace-image">Replace photo</span>}
+                </label>
+
+                <div className="ladmin-form-row">
+                  <div>
+                    <label htmlFor="admin-product-name">
+                      Product Name
+                    </label>
+
+                    <input
+                      id="admin-product-name"
+                      required
+                      value={form.name}
+                      placeholder="Natural Blue Sapphire Ring"
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          name: e.target.value,
+                        })
+                      }
+                    />
+
                   </div>
+                  <div>
+                    <label htmlFor="admin-price">Price (LKR)</label>
+
+                    <input
+                      id="admin-price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required
+                      value={form.price}
+                      placeholder="25000"
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          price: e.target.value,
+                        })
+                      }
+                    />
+
+                  </div>
+                </div>
+                <div className="ladmin-form-row">
+                  <div>
+                    <label htmlFor="admin-category">
+                      Category
+                    </label>
+
+                    <select
+                      id="admin-category"
+                      value={form.category}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          category: e.target.value,
+                        })
+                      }
+                    >
+                      {CATEGORIES.map((item) => (
+                        <option key={item}>{item}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="admin-gemstone">
+                      Gemstone
+                    </label>
+
+                    <select
+                      id="admin-gemstone"
+                      value={form.gemstone}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          gemstone: e.target.value,
+                        })
+                      }
+                    >
+                      {GEMSTONES.map((item) => (
+                        <option key={item}>{item}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <label htmlFor="admin-metal">Metal</label>
+
+                <select
+                  id="admin-metal"
+                  value={form.metal}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      metal: e.target.value,
+                    })
+                  }
+                >
+                  <option>925 Sterling Silver</option>
+                  <option>Pure Sterling Silver</option>
+                  <option>Gold-Plated Sterling Silver</option>
+                  <option>Loose Natural Gemstone</option>
+                </select>
+
+                <label htmlFor="admin-description">
+                  Description
+                </label>
+
+                <textarea
+                  id="admin-description"
+                  rows={3}
+                  value={form.description}
+                  placeholder="Describe this jewellery piece..."
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      description: e.target.value,
+                    })
+                  }
+                />
+
+                <label className="ladmin-toggle">
+                  <span>
+                    <strong>Published</strong>
+                    <small>Show this design in the public collection</small>
+                  </span>
+
+                  <input
+                    type="checkbox"
+                    checked={form.available}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        available: e.target.checked,
+                      })
+                    }
+                  />
+                </label>
+
+                <label className="ladmin-toggle">
+                  <span>
+                    <strong>Featured Product</strong>
+                    <small>Highlight this product (maximum {MAX_FEATURED})</small>
+                  </span>
+
+                  <input
+                    type="checkbox"
+                    checked={form.featured}
+                    disabled={!form.featured && featuredCount >= MAX_FEATURED && !(editingId && allProducts.find((p) => p._id === editingId)?.featured)}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        featured: e.target.checked,
+                      })
+                    }
+                  />
+                </label>
+
+                {error && (
+                  <p className="ladmin-error" role="alert">
+                    {error}
+                  </p>
                 )}
 
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) =>
-                    setImageFile(e.target.files?.[0] || null)
-                  }
-                />
-              </label>
-
-              <label htmlFor="admin-product-name">
-                Product Name
-              </label>
-
-              <input
-                id="admin-product-name"
-                required
-                value={form.name}
-                placeholder="Natural Blue Sapphire Ring"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    name: e.target.value,
-                  })
-                }
-              />
-
-              <div className="ladmin-form-row">
-                <div>
-                  <label htmlFor="admin-category">
-                    Category
-                  </label>
-
-                  <select
-                    id="admin-category"
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        category: e.target.value,
-                      })
-                    }
-                  >
-                    {CATEGORIES.map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="admin-gemstone">
-                    Gemstone
-                  </label>
-
-                  <select
-                    id="admin-gemstone"
-                    value={form.gemstone}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        gemstone: e.target.value,
-                      })
-                    }
-                  >
-                    {GEMSTONES.map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
-                </div>
               </div>
-
-              <label htmlFor="admin-metal">Metal</label>
-
-              <select
-                id="admin-metal"
-                value={form.metal}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    metal: e.target.value,
-                  })
-                }
-              >
-                <option>925 Sterling Silver</option>
-                <option>Pure Sterling Silver</option>
-                <option>Gold-Plated Sterling Silver</option>
-                <option>Loose Natural Gemstone</option>
-              </select>
-
-              <label htmlFor="admin-price">Price (LKR)</label>
-
-              <input
-                id="admin-price"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                value={form.price}
-                placeholder="25000"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    price: e.target.value,
-                  })
-                }
-              />
-
-              <label htmlFor="admin-description">
-                Description
-              </label>
-
-              <textarea
-                id="admin-description"
-                rows={4}
-                value={form.description}
-                placeholder="Describe this jewellery piece..."
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    description: e.target.value,
-                  })
-                }
-              />
-
-              <label className="ladmin-toggle">
-                <span>
-                  <strong>Available</strong>
-                  <small>Show product in the collection</small>
-                </span>
-
-                <input
-                  type="checkbox"
-                  checked={form.available}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      available: e.target.checked,
-                    })
-                  }
-                />
-              </label>
-
-              <label className="ladmin-toggle">
-                <span>
-                  <strong>Featured Product</strong>
-                  <small>Highlight this product (maximum {MAX_FEATURED})</small>
-                </span>
-
-                <input
-                  type="checkbox"
-                  checked={form.featured}
-                  disabled={!form.featured && featuredCount >= MAX_FEATURED && !(editingId && allProducts.find((p) => p._id === editingId)?.featured)}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      featured: e.target.checked,
-                    })
-                  }
-                />
-              </label>
-
-              {error && (
-                <p className="ladmin-error" role="alert">
-                  {error}
-                </p>
-              )}
-
               <div className="ladmin-form-footer">
                 <button
                   type="button"
@@ -1004,7 +1021,7 @@ function Dashboard() {
                   type="submit"
                   className="ladmin-primary"
                   >
-                  {editingId ? "Queue Update" : "Save & Add Next"}
+                  {editingId ? "Save changes" : "Save & Add Next"}
                 </button>
               </div>
             </form>

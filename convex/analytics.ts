@@ -12,6 +12,8 @@ const COLOMBO_OFFSET_MS = 330 * 60 * 1000;
 const PAGE_NAMES: Record<string, string> = {
   "/": "Home",
   "/collection": "Collection",
+  "/custom-order": "Custom inquiries",
+  "/customer-care": "Customer care",
   "/about": "About Lustria",
 };
 
@@ -38,7 +40,8 @@ export const recordPageView = mutation({
     const isStatic = Object.prototype.hasOwnProperty.call(PAGE_NAMES, path);
     let canonicalPath = path;
     let productLabel: string | undefined;
-    if (!isStatic) {
+    const handoff = path === "/inquiry/product" || path === "/inquiry/custom";
+    if (!isStatic && !handoff) {
       const number = parseProductNumber(path);
       if (number === null) return;
       let product = await ctx.db.query("products")
@@ -140,8 +143,13 @@ export const overview = query({
     let todayViews = 0;
     let weekViews = 0;
     let totalViews = 0;
+    const handoffs = { product: 0, custom: 0 };
 
     for (const event of events.slice(0, 10000)) {
+      if (event.path === "/inquiry/product" || event.path === "/inquiry/custom") {
+        handoffs[event.path === "/inquiry/product" ? "product" : "custom"]++;
+        continue;
+      }
       const path = canonicalize(event.path);
       if (path === null) continue;
       if (event.productLabel && !eventLabels.has(path)) eventLabels.set(path, event.productLabel);
@@ -175,6 +183,7 @@ export const overview = query({
     }
 
     return {
+      handoffs,
       totalViews,
       todayViews,
       weekViews,

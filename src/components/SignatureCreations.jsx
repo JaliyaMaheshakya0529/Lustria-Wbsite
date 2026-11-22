@@ -12,7 +12,7 @@ export default function SignatureCreations({ onExplore, onNavigate }) {
         <div className="signatures-header">
           <h2 className="signatures-heading">SIGNATURE CREATIONS</h2>
           <p className="signatures-sub">
-            Handcrafted Ceylon gems and bespoke sterling silver settings.
+            Natural gemstones and handcrafted sterling silver.
           </p>
         </div>
 

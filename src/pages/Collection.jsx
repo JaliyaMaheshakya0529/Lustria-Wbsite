@@ -1,3 +1,4 @@
+import { productCode } from '../utils/productCodes'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/Collection.css'
@@ -18,8 +19,21 @@ const sortOptions = [
 
 export default function Collection({ selectedCategory = 'All', onFilterChange, onNavigate }) {
   const facets = useQuery(api.products.collectionFacets)
-  const [selectedGemstone, setSelectedGemstone] = useState('All')
-  const [sortBy, setSortBy] = useState('featured')
+  const params = new URLSearchParams(window.location.search)
+  const [version, refresh] = useState(0)
+  const selectedGemstone = params.get('gem') || 'All'
+  const sortBy = sortOptions.some(option => option.value === params.get('sort')) ? params.get('sort') : 'featured'
+  const search = params.get('q') || ''
+  const budget = params.get('max') || ''
+  const update = (key, value) => {
+    const url = new URL(window.location.href)
+    if (value) url.searchParams.set(key, value)
+    else url.searchParams.delete(key)
+    window.history.replaceState(window.history.state, '', url)
+    refresh(version + 1)
+  }
+  const setSelectedGemstone = value => update('gem', value === 'All' ? '' : value)
+  const setSortBy = value => update('sort', value === 'featured' ? '' : value)
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
   const sortMenuRef = useRef(null)
   const sortTriggerRef = useRef(null)
@@ -28,12 +42,19 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
   const filterCloseRef = useRef(null)
   const category = selectedCategory === 'All' ? undefined : selectedCategory
   const gemstone = selectedGemstone === 'All' ? undefined : selectedGemstone
-  const { results: products, status, loadMore } = usePaginatedQuery(api.products.listCollection, {
+  const { results: pagedProducts, status, loadMore } = usePaginatedQuery(api.products.listCollection, {
     ...(category !== undefined ? { category } : {}),
     ...(gemstone !== undefined ? { gemstone } : {}),
     sort: sortBy,
   }, { initialNumItems: PAGE_SIZE })
-  const isLoading = status === 'LoadingFirstPage'
+  const searching = Boolean(search.trim() || budget)
+  const catalogue = useQuery(api.products.list, searching ? {} : 'skip')
+  const products = searching ? (catalogue || []).filter(piece =>
+    (!category || piece.category === category) && (!gemstone || piece.gemstone === gemstone) &&
+    (!budget || piece.price <= Number(budget)) &&
+    [piece.name, piece.gemstone, piece.metal, productCode(piece.productNo)].join(' ').toLowerCase().includes(search.trim().toLowerCase())
+  ).sort((a,b) => sortBy === 'featured' ? Number(b.featured) - Number(a.featured) : sortBy === 'price-low' ? a.price-b.price : b.price-a.price) : pagedProducts
+  const isLoading = searching ? catalogue === undefined : status === 'LoadingFirstPage'
   const categories = useMemo(() => [...new Set([...baseCategories, ...(facets ?? []).map(item => item.category)])], [facets])
   const gemstones = useMemo(() => ['All', ...new Set((facets ?? []).map(item => item.gemstone).filter(Boolean))].sort(
     (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
@@ -97,12 +118,12 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
 
   useScrollReveal(products)
 
-  const hasActiveFilters = selectedCategory !== 'All' || selectedGemstone !== 'All' || sortBy !== 'featured'
+  const hasActiveFilters = searching || selectedCategory !== 'All' || selectedGemstone !== 'All' || sortBy !== 'featured'
 
   const resetFilters = () => {
     onFilterChange('All')
-    setSelectedGemstone('All')
-    setSortBy('featured')
+    window.history.replaceState(null, '', '/collection')
+    refresh(version + 1)
   }
 
 
@@ -111,7 +132,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
       <header className="shop-header reveal-on-scroll">
         <h1 className="shop-heading">The Entire Collection</h1>
         <p className="shop-sub">
-          Handcrafted solid 925 sterling silver jewelry set with authentic natural Ceylon gems.
+          Handcrafted solid 925 sterling silver jewelry set with natural gemstones.
         </p>
       </header>
 
@@ -142,7 +163,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
           {isLoading ? (
             <span role="status">Loading creations…</span>
           ) : (
-            <>Showing <strong>{products.length}</strong>{total > products.length ? ` of ${total}` : ''} creations</>
+            <>Showing <strong>{products.length}</strong>{!searching && total > products.length ? ` of ${total}` : ''} creations</>
           )}
         </span>
 
@@ -217,6 +238,8 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
             </button>
           </div>
 
+          <label className="filter-group filter-input">Search pieces<input type="search" value={search} placeholder="Name, stone or product code" onChange={event => update('q',event.target.value)} /></label>
+          <label className="filter-group filter-input">Maximum price (LKR)<input type="number" min="0" value={budget} onChange={event => update('max',event.target.value)} /></label>
           <div className="filter-group">
             <h4 className="filter-title">Category</h4>
             <div className="filter-pills">
@@ -270,7 +293,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
               ))}
               <span className="shop-sr-only">Loading jewellery collection…</span>
             </div>
-          ) : products.length === 0 && status === 'Exhausted' ? (
+          ) : products.length === 0 && (searching || status === 'Exhausted') ? (
             <div className="shop-empty reveal-on-scroll">
               <p className="shop-empty-text">No creations match the selected filters.</p>
               <button type="button" className="btn-primary" onClick={resetFilters}>
@@ -284,7 +307,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
                   <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal />
                 ))}
               </div>
-              {status !== 'Exhausted' && (
+              {!searching && status !== 'Exhausted' && (
                 <div className="shop-load-more">
                   <button type="button" className="btn-primary" disabled={status === 'LoadingMore'} onClick={() => loadMore(PAGE_SIZE)}>
                     {status === 'LoadingMore' ? 'Loading creations…' : 'Load More'}

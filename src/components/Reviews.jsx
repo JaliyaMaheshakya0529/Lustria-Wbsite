@@ -40,14 +40,7 @@ export default function Reviews() {
                 <span aria-hidden="true" className="review-quote-mark">
                   “
                 </span>
-                <span className="review-recommendation">
-                  {review.rating ? (
-                    <span aria-label="5 out of 5 stars">★★★★★</span>
-                  ) : (
-                    "★★★★★"
-                  )}
-                </span>
-              </div>
+                </div>
               <blockquote>{review.quote}</blockquote>
               <footer>
                 <span className="review-avatar" aria-hidden="true">

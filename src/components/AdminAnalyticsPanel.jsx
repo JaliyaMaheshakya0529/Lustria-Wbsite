@@ -80,6 +80,7 @@ function AnalyticsContent() {
 
   return (
     <section className="ladmin-analytics la2" aria-label="Website analytics" data-lenis-prevent onScroll={() => setTooltip(null)}>
+      {analytics?.handoffs && <p>WhatsApp handoffs in the last 30 days · Product {fmt(analytics.handoffs.product)} · Custom {fmt(analytics.handoffs.custom)}</p>}
       {tooltip && <div className="la2-cursor-tooltip" role="tooltip" style={{ left: tooltip.x, top: tooltip.y }}><span>{tooltip.date}</span><strong>{fmt(tooltip.views)} <small>views</small></strong></div>}
       <div className="la2-topline">
         <div>

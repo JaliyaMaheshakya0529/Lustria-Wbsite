@@ -1,0 +1,27 @@
+import '../styles/CustomerCare.css'
+
+export default function CustomerCare() {
+  return (
+    <section className="care-page" aria-labelledby="care-title">
+      <header className="care-heading">
+        <h1 id="care-title">Customer Care</h1>
+        <p>Made-to-order jewellery and care for your piece.</p>
+      </header>
+
+      <div className="care-topics">
+        <section>
+          <h2>Made to order</h2>
+          <p>Our jewellery is made for each order. Catalogue photos show the design. Natural gemstones can vary in colour, shape and size.</p>
+        </section>
+        <section>
+          <h2>Caring for sterling silver</h2>
+          <p>Wipe your piece with a soft cloth after wearing it and store it separately in a dry pouch. Take it off before swimming and keep it away from perfume and household cleaners.</p>
+        </section>
+        <section>
+          <h2>Privacy</h2>
+          <p>We use a session identifier to count visits and inquiry button clicks. Analytics records are scheduled for deletion after 90 days.</p>
+        </section>
+      </div>
+    </section>
+  )
+}

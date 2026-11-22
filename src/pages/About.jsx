@@ -1,43 +1,15 @@
+import { useQuery } from 'convex/react'
+import { api } from '../../convex/_generated/api'
 import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/OurWork.css' // Reuse the exact .ceperate divider used by Home
 import '../styles/About.css'
 
-// Editorial photography only: replace these with your OWN Lustria photography
-// in public/about/ whenever it becomes available. See README_SETUP.txt.
-const photos = {
-  hero: '/about/lustria-story.jpg',
-  inspiration: '/about/lustria-inspiration.jpg',
-  custom: '/about/lustria-custom.jpg',
-  gems: '/about/lustria-gems.jpg',
-  design: '/about/lustria-design.jpg',
-  crafting: '/about/lustria-crafting.jpg',
-  finish: '/about/lustria-finish.jpg'
-}
-
-const fallbackImages = {
-  hero: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=1400&q=85',
-  inspiration: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1200&q=85',
-  custom: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1200&q=85',
-  gems: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80',
-  design: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&q=80',
-  crafting: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=800&q=80',
-  finish: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80'
-}
-
-function StoryImage({ image, alt, className = '' }) {
-  return (
-    <div className={`about-photo ${className}`}>
-      <img
-        src={photos[image]}
-        alt={alt}
-        loading={image === 'hero' ? 'eager' : 'lazy'}
-        onError={(event) => {
-          const img = event.currentTarget
-          if (img.src !== fallbackImages[image]) img.src = fallbackImages[image]
-        }}
-      />
-    </div>
-  )
+function StoryImage({ image, className = '' }) {
+  const products = useQuery(api.products.listFeatured)
+  const pieces = (products || []).filter(piece => piece.imageUrl)
+  const index = ['hero','inspiration','custom','gems','design','crafting','finish'].indexOf(image)
+  const piece = pieces.length ? pieces[index % pieces.length] : null
+  return <div className={`about-photo ${className}`}><img src={piece?.imageUrl || '/logo.png'} alt={piece?.name || 'Lustria'} loading={image === 'hero' ? 'eager' : 'lazy'} style={piece ? undefined : {objectFit:'contain'}} /></div>
 }
 
 function Divider() {
@@ -52,7 +24,7 @@ const steps = [
   {
     number: '01',
     title: 'Choose the gemstone',
-    text: 'We start with the colour, shape and character of a natural Ceylon gemstone, or with the stone you have in mind.',
+    text: 'We start with the colour, shape and character of a natural gemstone, or with the stone you have in mind.',
     image: 'gems'
   },
   {
@@ -108,7 +80,7 @@ export default function About({ onExplore }) {
               that difference, not hide it.
             </p>
             <p>
-              Our approach brings together natural Ceylon gemstones, 925 sterling silver,
+              Our approach brings together natural gemstones, 925 sterling silver,
               and thoughtful designs that feel elegant without being complicated.
               From a simple everyday pendant to a one-of-a-kind gift, we focus on
               creating pieces with a personal connection.
@@ -153,7 +125,7 @@ export default function About({ onExplore }) {
             </p>
             <ul className="about-solution-list">
               <li><strong>Personalised jewellery</strong><span>Rings, pendants, earrings and bracelets adapted to your style.</span></li>
-              <li><strong>Gemstone choices</strong><span>Explore natural Ceylon stones in colours and shapes that speak to you.</span></li>
+              <li><strong>Gemstone choices</strong><span>Explore natural stones in colours and shapes that speak to you.</span></li>
               <li><strong>Made for meaningful moments</strong><span>Thoughtful gifts, keepsakes and pieces designed around your own ideas.</span></li>
             </ul>
             <button type="button" className="btn-primary" onClick={onExplore}>Explore Collection</button>

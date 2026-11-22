@@ -20,3 +20,7 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+[[edge_functions]]
+  path = "/sitemap.xml"
+  function = "sitemap"

@@ -144,7 +144,7 @@ export default function AdminProductViews({
                       product.available ? "is-available" : "is-hidden"
                     }`}
                   >
-                    {product.available ? "Available" : "Hidden"}
+                    {product.available ? "Published" : "Hidden"}
                   </span>
 
                   <button

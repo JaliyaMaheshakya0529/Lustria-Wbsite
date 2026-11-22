@@ -14,9 +14,9 @@ export default function Benefits() {
         <div className="bento-card card-wide">
           <div>
             <span className="bento-tag">Natural Origin</span>
-            <h3 className="bento-title">Certified Ethically-Sourced Gemstones</h3>
+            <h3 className="bento-title">Natural Gemstones</h3>
             <p className="bento-desc">
-              Unique hand-picked sapphires, emeralds, and natural gemstones certified to be genuine and unenhanced.
+              Each natural stone has its own colour and character.
             </p>
           </div>
         </div>
@@ -26,7 +26,7 @@ export default function Benefits() {
             <span className="bento-tag">Purity</span>
             <h3 className="bento-title">Solid 925 Silver</h3>
             <p className="bento-desc">
-              Hypoallergenic sterling silver with an ultra-high-gloss anti-tarnish protective coating.
+              Our silver jewellery is crafted in 925 sterling silver.
             </p>
           </div>
         </div>
@@ -36,7 +36,7 @@ export default function Benefits() {
             <span className="bento-tag">Custom Finishes</span>
             <h3 className="bento-title">Master Handcrafting</h3>
             <p className="bento-desc">
-              Precise hand-set prongs with bezel settings designed for long-lasting wear without stone slipping out.
+              Discuss the setting, proportions and finish when planning your design.
             </p>
           </div>
         </div>
@@ -46,10 +46,10 @@ export default function Benefits() {
             <span className="bento-tag">Client Trust</span>
             <h3 className="bento-title">Bespoke Excellence</h3>
             <p className="bento-desc">
-              Custom sizing and jewel settings loved by collectors around the world.
+              Share your preferred size, stone and setting when requesting a custom piece.
             </p>
           </div>
-          <div className="bento-stars">★★★★★</div>
+
         </div>
       </div>
     </section>

@@ -10,6 +10,7 @@ import { pageMetadata } from './utils/metadata'
 
 const Collection = lazy(() => import('./pages/Collection'))
 const CustomOrder = lazy(() => import('./pages/CustomOrder'))
+const CustomerCare = lazy(() => import('./pages/CustomerCare'))
 const About = lazy(() => import('./pages/About'))
 const ProductDetails = lazy(() => import('./pages/ProductDetails'))
 const Admin = lazy(() => import('./pages/Admin'))
@@ -36,7 +37,7 @@ export default function App() {
   const lenisRef = useRef(null)
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
   const productId = readProductId(path)
-  const staticPage = path === '/' || path === '/collection' || path === '/about'
+  const staticPage = path === '/' || path === '/collection' || path === '/about' || path === '/custom-order' || path === '/customer-care'
   usePageMetadata(isAdmin ? pageMetadata['/admin'] : pageMetadata[path])
 
   const restoreScroll = useCallback(() => {
@@ -92,7 +93,7 @@ export default function App() {
       ? `${nextPath}?category=${encodeURIComponent(nextCategory)}`
       : nextPath
     if (window.location.pathname + window.location.search + window.location.hash !== url) {
-      window.history.pushState({}, '', url)
+      window.history.pushState({ collection: path === '/collection' ? window.location.pathname + window.location.search : undefined }, '', url)
     }
     setLocation(readLocation())
     restoreScroll()
@@ -100,10 +101,20 @@ export default function App() {
   }
 
   const selectCategory = (nextCategory) => {
-    const url = nextCategory === 'All' ? '/collection' : `/collection?category=${encodeURIComponent(nextCategory)}`
-    window.history.replaceState({}, '', url)
+    const url = new URL(window.location.href)
+    if (nextCategory === 'All') url.searchParams.delete('category')
+    else url.searchParams.set('category', nextCategory)
+    window.history.replaceState(window.history.state, '', url)
     setLocation(readLocation())
   }
+
+  const previousPath = useRef(path)
+  useEffect(() => {
+    if (previousPath.current !== path) {
+      document.getElementById('main-content')?.focus({ preventScroll: true })
+    }
+    previousPath.current = path
+  }, [path])
 
   const explore = () => navigateTo('/collection')
 
@@ -112,14 +123,15 @@ export default function App() {
   return (
     <>
       {staticPage && <SiteAnalyticsTracker path={path} />}
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar onNavigate={navigateTo} />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<LoadingPage />}>
           {path === '/' ? (
             <Home onExplore={explore} onNavigate={navigateTo} />
           ) : path === '/collection' ? (
             <Collection selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
-          ) : path === '/about' ? (
+          ) : path === '/customer-care' ? <CustomerCare /> : path === '/about' ? (
             <About onExplore={explore} />
           ) : path === '/custom-order' ? (
             <CustomOrder />

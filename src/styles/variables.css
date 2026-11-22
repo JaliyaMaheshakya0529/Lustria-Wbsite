@@ -89,8 +89,8 @@ html.lenis body {
 
 /* Scroll Reveal & Progressive Blur Transitions */
 .reveal-on-scroll {
-  opacity: 0;
-  filter: blur(12px);
+  opacity: 1;
+  filter: none;
   transform: translateY(32px) scale(0.99);
   transition:
     opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
@@ -121,3 +121,7 @@ html.lenis body {
   padding: calc(var(--nav-height, 92px) + 2rem) 1rem 2rem;
   text-align: center;
 }
+
+.skip-link {position:fixed;left:1rem;top:-6rem;z-index:10000;padding:1rem;background:white;color:#121212}.skip-link:focus {top:1rem}
+
+#main-content:focus { outline: none; }

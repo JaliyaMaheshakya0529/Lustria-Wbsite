@@ -12,7 +12,7 @@ export default function OurWork() {
         <div className="work-badges">
           <span className="work-badge">100% Handcrafted</span>
           <span className="work-badge-sep">&bull;</span>
-          <span className="work-badge">Natural Certified Gems</span>
+          <span className="work-badge">Natural Gemstones</span>
           <span className="work-badge-sep">&bull;</span>
           <span className="work-badge">Pure Sterling silver</span>
         </div>

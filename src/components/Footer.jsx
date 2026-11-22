@@ -4,9 +4,9 @@ import '../styles/Footer.css'
 
 const currentYear = new Date().getFullYear()
 const categories = [
-  ['Gemstones', 'Natural Sapphires'],
-  ['Rings', 'Custom Rings'],
-  ['Necklaces', 'Pendants & Bands'],
+  ['Gemstones', 'Loose Gemstones'],
+  ['Rings', 'Rings'],
+  ['Necklaces', 'Necklaces'],
 ]
 
 export default function Footer({ onNavigate }) {
@@ -36,6 +36,7 @@ export default function Footer({ onNavigate }) {
             {contactLink && <li><a href={contactLink} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
             {customOrderLink && <li><a href={customOrderLink}>Custom Inquiries</a></li>}
             <li>Ja-Ela, Sri Lanka</li>
+            <li><a href="/customer-care">Customer care &amp; privacy</a></li>
           </ul>
         </div>
       </div>

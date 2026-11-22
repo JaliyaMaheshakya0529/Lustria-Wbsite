@@ -55,6 +55,15 @@ export default defineSchema({
   }).index("by_key", ["key"]),
 
   products: defineTable({
+    // Retained for records saved by the earlier product editor.
+    dimensions: v.optional(v.string()),
+    weight: v.optional(v.string()),
+    size: v.optional(v.string()),
+    origin: v.optional(v.string()),
+    treatment: v.optional(v.string()),
+    report: v.optional(v.string()),
+    dispatch: v.optional(v.string()),
+    gallery: v.optional(v.string()),
     // Optional only to support existing products while they are migrated.
     productNo: v.optional(v.number()),
     name: v.string(),
