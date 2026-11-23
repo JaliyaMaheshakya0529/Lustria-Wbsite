@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { cycleFocus } from '../utils/focus'
 import { contactLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
 import '../styles/Navbar.css'
@@ -22,6 +23,8 @@ function Chevron({ className = '' }) {
 }
 
 export default function Navbar({ onNavigate }) {
+  const toggleRef = useRef(null)
+  const panelRef = useRef(null)
   const [isScrolled, setIsScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileCollectionOpen, setMobileCollectionOpen] = useState(false)
@@ -40,7 +43,10 @@ export default function Navbar({ onNavigate }) {
     document.body.style.overflow = 'hidden'
     window.dispatchEvent(new CustomEvent('lustria:scroll-lock', { detail: { locked: true } }))
 
+    const trigger = toggleRef.current
+    panelRef.current?.querySelector('a')?.focus()
     const onKeyDown = (event) => {
+      cycleFocus(event, panelRef.current, trigger)
       if (event.key === 'Escape') {
         setMobileMenuOpen(false)
         setMobileCollectionOpen(false)
@@ -56,6 +62,7 @@ export default function Navbar({ onNavigate }) {
     document.addEventListener('keydown', onKeyDown)
     window.addEventListener('resize', onResize)
     return () => {
+      trigger?.focus({ preventScroll: true })
       document.body.style.overflow = previousOverflow
       window.dispatchEvent(new CustomEvent('lustria:scroll-lock', { detail: { locked: false } }))
       document.removeEventListener('keydown', onKeyDown)
@@ -79,7 +86,7 @@ export default function Navbar({ onNavigate }) {
     <div className={`mobile-nav-layer ${isScrolled ? 'is-scrolled' : ''}`}>
       <button type="button" className="mobile-nav-backdrop"
         aria-label="Close navigation" onClick={closeMenu} tabIndex={-1} />
-      <nav id="mobile-nav-links" className="mobile-nav-panel"
+      <nav ref={panelRef} id="mobile-nav-links" className="mobile-nav-panel"
         aria-label="Mobile navigation" data-lenis-prevent>
         <a href="/" className="mobile-nav-link" onClick={(e) => go(e, '/')}>Home</a>
 
@@ -154,7 +161,7 @@ export default function Navbar({ onNavigate }) {
           {contactLink && (
             <a href={contactLink} className="nav-cta" target="_blank" rel="noopener noreferrer">Inquire</a>
           )}
-          <button type="button" className="mobile-toggle"
+          <button type="button" ref={toggleRef} className="mobile-toggle"
             aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
             aria-controls="mobile-nav-links" aria-expanded={mobileMenuOpen}
             onClick={() => {

@@ -1,3 +1,6 @@
+import { AdminAccessSkeleton, LoadingStatus, ProductCardSkeletons, ProductPageSkeleton, Skeleton } from './components/Skeleton'
+import './styles/ProductDetails.css'
+import './styles/Collection.css'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import Navbar from './components/Navbar'
@@ -28,8 +31,35 @@ function readProductId(path) {
   try { return decodeURIComponent(match[1]) } catch { return null }
 }
 
-function LoadingPage() {
-  return <p className="page-loading" role="status">Loading…</p>
+function LoadingPage({ path, productId }) {
+  if (productId) return <ProductPageSkeleton />
+  return (
+    <div className="page-loading skeleton-route">
+      <LoadingStatus>Loading page…</LoadingStatus>
+      <Skeleton className="skeleton-title skeleton-medium skeleton-route-heading" />
+      {path === '/collection' ? (
+        <div className="shop-layout">
+          <div className="shop-sidebar skeleton-stack" aria-hidden="true">
+            <Skeleton className="skeleton-control" />
+            <Skeleton className="skeleton-control" />
+          </div>
+          <div className="shop-grid"><ProductCardSkeletons count={6} /></div>
+        </div>
+      ) : (
+        <div className="skeleton-route-article skeleton-stack" aria-hidden="true">
+          <Skeleton />
+          <Skeleton />
+          <Skeleton className="skeleton-medium" />
+          {path === '/custom-order' && (
+            <>
+              <Skeleton className="skeleton-control" />
+              <Skeleton className="skeleton-control" />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function App() {
@@ -118,7 +148,7 @@ export default function App() {
 
   const explore = () => navigateTo('/collection')
 
-  if (isAdmin) return <Suspense fallback={<LoadingPage />}><Admin /></Suspense>
+  if (isAdmin) return <Suspense fallback={<AdminAccessSkeleton />}><Admin /></Suspense>
 
   return (
     <>
@@ -126,7 +156,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar onNavigate={navigateTo} />
       <main id="main-content" tabIndex={-1}>
-        <Suspense fallback={<LoadingPage />}>
+        <Suspense fallback={<LoadingPage path={path} productId={productId} />}>
           {path === '/' ? (
             <Home onExplore={explore} onNavigate={navigateTo} />
           ) : path === '/collection' ? (

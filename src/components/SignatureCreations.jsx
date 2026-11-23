@@ -1,3 +1,4 @@
+import { LoadingStatus, ProductCardSkeletons } from './Skeleton'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import ProductCard from './ProductCard'
@@ -17,7 +18,12 @@ export default function SignatureCreations({ onExplore, onNavigate }) {
         </div>
 
         <div className="signatures-grid">
-          {products?.map((product) => (
+          {products === undefined ? (
+            <>
+              <LoadingStatus>Loading featured jewellery…</LoadingStatus>
+              <ProductCardSkeletons count={4} />
+            </>
+          ) : products.map((product) => (
             <ProductCard key={product._id} product={product} onNavigate={onNavigate} />
           ))}
         </div>

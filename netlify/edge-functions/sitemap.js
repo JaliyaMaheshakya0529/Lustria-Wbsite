@@ -1,9 +1,9 @@
 import { productUrl } from '../../src/utils/productCodes.js'
-export default async function sitemap(request) {
-  const origin = new URL(request.url).origin
+import { siteOrigin as origin } from '../../src/utils/metadata.js'
+export default async function sitemap() {
   const backend = Netlify.env.get('VITE_CONVEX_URL')
   try {
-    const response = await fetch(new URL('/api/query',backend), {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'products:list',args:{},format:'json'}),signal:AbortSignal.timeout(5000)})
+    const response = await fetch(new URL('/api/query',backend), {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'products:sitemapEntries',args:{},format:'json'}),signal:AbortSignal.timeout(5000)})
     if (!response.ok) throw new Error()
     const {value} = await response.json()
     const paths = ['/', '/collection','/about','/custom-order','/customer-care', ...value.map(productUrl)]

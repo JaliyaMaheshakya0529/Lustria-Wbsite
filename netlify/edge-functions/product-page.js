@@ -1,4 +1,4 @@
-import { notFoundMetadata, productMetadata, renderMetadata } from '../../src/utils/metadata.js'
+import { notFoundMetadata, productMetadata, renderMetadata, renderFallback, siteOrigin } from '../../src/utils/metadata.js'
 import { parseProductCode, productUrl } from '../../src/utils/productCodes.js'
 
 async function findProduct(pathname, deploymentUrl) {
@@ -26,10 +26,19 @@ async function findProduct(pathname, deploymentUrl) {
   return result.value
 }
 
+async function temporaryFailure(request, context) {
+  const shell = await context.next()
+  const headers = new Headers(shell.headers)
+  for (const header of ['content-length', 'content-encoding', 'etag']) headers.delete(header)
+  headers.set('cache-control', 'no-store')
+  headers.set('retry-after', '60')
+  return new Response(request.method === 'HEAD' ? null : await shell.text(), { status: 503, headers })
+}
+
 export default async function productPage(request, context) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return context.next()
   const deploymentUrl = Netlify.env.get('VITE_CONVEX_URL')
-  if (!deploymentUrl) return context.next()
+  if (!deploymentUrl) return temporaryFailure(request, context)
 
   const url = new URL(request.url)
   let product
@@ -37,29 +46,23 @@ export default async function productPage(request, context) {
     product = await findProduct(url.pathname, deploymentUrl)
   } catch {
     // Let the storefront handle a temporary backend failure without caching a 404.
-    return context.next()
+    return temporaryFailure(request, context)
   }
 
   const response = await context.next()
   const headers = new Headers(response.headers)
   for (const header of ['content-length', 'content-encoding', 'etag']) headers.delete(header)
   headers.set('cache-control', 'no-store')
-  if (product?.productNo !== undefined) {
-    headers.set('link', `<${new URL(productUrl(product), url)}>; rel="canonical"`)
-  }
-  let body = request.method === 'HEAD' ? null : renderMetadata(
-    await response.text(),
-    product ? productMetadata(product) : notFoundMetadata,
-  )
-  if (body && product) {
-    const canonical = new URL(productUrl(product), url).href
-    const schema = { '@context': 'https://schema.org', '@type': 'Product', name: product.name,
-      image: product.imageUrl, description: product.description, sku: productUrl(product).split('/').pop() }
-    const attr = value => String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
-    body = body.replace(/<meta property="og:[^"]+" content="[^"]*">/g, '').replace('</head>', () =>
-      `<meta property="og:title" content="${attr(product.name)}"><meta property="og:description" content="${attr(productMetadata(product).description)}"><meta property="og:type" content="product"><meta property="og:url" content="${attr(canonical)}">` +
-      (product.imageUrl ? `<meta property="og:image" content="${attr(product.imageUrl)}">` : '') +
-      `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script></head>`)
+  const path = product && productUrl(product)
+  if (path) headers.set('link', `<${new URL(path, siteOrigin)}>; rel="canonical"`)
+  let body = null
+  if (request.method !== 'HEAD') {
+    const metadata = product ? productMetadata(product) : notFoundMetadata
+    const html = renderFallback((await response.text()).replace('<link rel="preload" as="image" href="/bg-img.jpg">', ''), product?.name ?? metadata.title, metadata.description ?? '')
+    const schema = product && { '@context': 'https://schema.org', '@type': 'Product',
+      name: product.name, description: metadata.description, image: product.imageUrl,
+      sku: path.split('/').pop(), url: new URL(path, siteOrigin).href }
+    body = renderMetadata(html, metadata, path, schema)
   }
   return new Response(body, { status: product ? response.status : 404, headers })
 }

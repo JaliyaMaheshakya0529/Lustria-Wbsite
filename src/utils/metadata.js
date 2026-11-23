@@ -1,18 +1,20 @@
+export const siteOrigin = 'https://lustriagems.com'
+
 export const pageMetadata = {
   '/': {
-    title: 'Lustria Gem & Jewellery',
-    description: 'Discover handcrafted sterling silver jewellery set with natural gemstones.',
+    title: 'Lustria Gem & Jewellery | Custom Sterling Silver Jewellery in Sri Lanka',
+    description: 'Explore made-to-order sterling silver jewellery with natural gemstones from Lustria in Ja-Ela, Sri Lanka.',
   },
   '/collection': {
     title: 'Lustria Gem & Jewellery | Collection',
     description: 'Explore Lustria rings, earrings, necklaces and natural gemstones. Filter by jewellery type or gemstone.',
   },
   '/about': {
-    title: 'Lustria Gem & Jewellery | About',
-    description: 'Meet Lustria and discover how natural Sri Lankan gemstones become handcrafted sterling silver jewellery.',
+    title: 'Lustria Gem & Jewellery | About Us',
+    description: 'Meet Lustria and discover our handcrafted sterling silver jewellery and natural gemstones.',
   },
   '/custom-order': { title: 'Custom Jewellery Inquiry | Lustria', description: 'Share your idea for a custom piece of jewellery.' },
-  '/customer-care': { title: 'Customer care | Lustria', description: 'Ordering, sizing, delivery inquiries and privacy at Lustria in Ja-Ela.' },
+  '/customer-care': { title: 'Customer Care | Lustria', description: 'Learn about made-to-order jewellery, sterling silver care and privacy at Lustria.' },
   '/admin': { title: 'Lustria Admin', robots: 'noindex' },
 }
 
@@ -21,19 +23,30 @@ export const notFoundMetadata = { title: 'Page Not Found | Lustria', robots: 'no
 export function productMetadata(product) {
   const description = product.description?.trim().replace(/\s+/g, ' ')
     || `Explore ${product.name}, handcrafted jewellery from Lustria.`
-  return { title: `${product.name} | Lustria`, description: description.slice(0, 160) }
+  return { title: `${product.name} | Lustria`, description: description.slice(0, 160), image: product.imageUrl, type: 'product' }
 }
 
-const escapeHtml = (value) => value.replace(/[&<>"']/g, char => ({
+export const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char])
 
-export function renderMetadata(html, { title, description = '', robots = 'index,follow' }) {
-  const social = [
-    ['og:title', title], ['og:description', description], ['og:type', 'website'],
-  ].map(([key,value]) => `<meta property="${key}" content="${escapeHtml(value)}">`).join('')
-  return html.replace('</head>', social + '</head>')
+export function renderMetadata(html, { title, description = '', robots = 'index,follow', image, type = 'website' }, path, schema) {
+  const url = path && new URL(path, siteOrigin).href
+  const tags = [
+    ['og:title', title], ['og:description', description], ['og:type', type], ['og:url', url],
+    ['og:image', image || (url && siteOrigin + '/logo.png')],
+  ].filter(([,value]) => value).map(([key,value]) => `<meta property="${key}" content="${escapeHtml(value)}">`).join('')
+  const canonical = url ? `<link rel="canonical" href="${escapeHtml(url)}">` : ''
+  const data = schema ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>` : ''
+  return html.replace(/<!--metadata-->[\s\S]*?<!--endmetadata-->/g, '')
+    .replace('</head>', () => `<!--metadata-->${tags}${canonical}${data}<!--endmetadata--></head>`)
     .replace(/<title>.*?<\/title>/s, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (_, prefix, suffix) => prefix + escapeHtml(description) + suffix)
     .replace(/(<meta name="robots" content=")[^"]*(")/, (_, prefix, suffix) => prefix + escapeHtml(robots) + suffix)
+}
+
+export function renderFallback(html, heading, description) {
+  const links = '<nav><a href="/">Lustria</a> · <a href="/collection">Collection</a> · <a href="/about">About</a> · <a href="/custom-order">Custom inquiry</a> · <a href="/customer-care">Customer care</a></nav>'
+  return html.replace(/<div id="root">[\s\S]*?<\/div>/, () =>
+    `<div id="root"><noscript><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${links}</main></noscript></div>`)
 }

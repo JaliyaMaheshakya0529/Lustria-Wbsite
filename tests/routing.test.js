@@ -27,7 +27,7 @@ test('product routes get metadata, canonical links and real 404 status', async (
   const result = await productPage(request, context)
   assert.equal(result.status, 200)
   assert.equal(result.headers.get('etag'), null)
-  assert.equal(result.headers.get('link'), '<https://shop.example/product/LUS-00050>; rel="canonical"')
+  assert.equal(result.headers.get('link'), '<https://lustriagems.com/product/LUS-00050>; rel="canonical"')
   const body = await result.text()
   assert.match(body, /<title>Ring &lt;Silver&gt; \| Lustria<\/title>/)
   assert.match(body, /content="Mixed &quot;stones&quot; &amp; silver"/)
@@ -39,7 +39,7 @@ test('product routes get metadata, canonical links and real 404 status', async (
 
   fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }))
   const unavailable = await productPage(request, context)
-  assert.equal(unavailable.status, 200)
+  assert.equal(unavailable.status, 503)
 })
 
 test('product codes and native open-in-new-tab behavior are supported', () => {

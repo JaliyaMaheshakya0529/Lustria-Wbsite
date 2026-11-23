@@ -1,15 +1,23 @@
-import { useQuery } from 'convex/react'
-import { api } from '../../convex/_generated/api'
+import LoadingImage from '../components/LoadingImage'
 import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/OurWork.css' // Reuse the exact .ceperate divider used by Home
 import '../styles/About.css'
 
-function StoryImage({ image, className = '' }) {
-  const products = useQuery(api.products.listFeatured)
-  const pieces = (products || []).filter(piece => piece.imageUrl)
-  const index = ['hero','inspiration','custom','gems','design','crafting','finish'].indexOf(image)
-  const piece = pieces.length ? pieces[index % pieces.length] : null
-  return <div className={`about-photo ${className}`}><img src={piece?.imageUrl || '/logo.png'} alt={piece?.name || 'Lustria'} loading={image === 'hero' ? 'eager' : 'lazy'} style={piece ? undefined : {objectFit:'contain'}} /></div>
+const aboutPhotos = import.meta.glob('../assets/about/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
+
+function StoryImage({ image, alt, className = '' }) {
+  const src = aboutPhotos[`../assets/about/${image}.webp`]
+  if (!src) return null
+
+  return (
+    <div className={`about-photo skeleton-media ${className}`}>
+      <LoadingImage key={src} src={src} alt={alt} loading={image === 'hero' ? 'eager' : 'lazy'} />
+    </div>
+  )
 }
 
 function Divider() {
@@ -62,9 +70,7 @@ export default function About({ onExplore }) {
               a colour you love, a memory you treasure, or a gemstone that simply feels like you.
             </p>
           </div>
-          <div className="reveal-on-scroll">
-            <StoryImage image="hero" alt="Elegant gemstone jewellery in a refined arrangement" className="about-hero-image" />
-          </div>
+          <StoryImage image="hero" alt="Elegant gemstone jewellery in a refined arrangement" className="about-hero-image" />
         </div>
       </section>
 
@@ -93,9 +99,7 @@ export default function About({ onExplore }) {
 
       <section className="about-section" aria-labelledby="about-inspiration-title">
         <div className="about-container about-editorial-grid">
-          <div className="reveal-on-scroll">
-            <StoryImage image="inspiration" alt="Gemstones and jewellery that inspire Lustria designs" className="about-editorial-image" />
-          </div>
+          <StoryImage image="inspiration" alt="Gemstones and jewellery that inspire Lustria designs" className="about-editorial-image" />
           <div className="about-editorial-copy reveal-on-scroll">
             <h2 id="about-inspiration-title" className="about-heading">WHERE OUR INSPIRATION COMES FROM</h2>
             <p>
@@ -130,9 +134,7 @@ export default function About({ onExplore }) {
             </ul>
             <button type="button" className="btn-primary" onClick={onExplore}>Explore Collection</button>
           </div>
-          <div className="reveal-on-scroll">
-            <StoryImage image="custom" alt="Silver gemstone jewellery with personal design details" className="about-editorial-image" />
-          </div>
+          <StoryImage image="custom" alt="Silver gemstone jewellery with personal design details" className="about-editorial-image" />
         </div>
       </section>
 

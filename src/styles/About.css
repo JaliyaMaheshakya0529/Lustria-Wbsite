@@ -4,6 +4,7 @@
 .about-page .about-section { padding: 5.5rem 0; }
 .about-hero { padding: calc(var(--nav-height) + 4.5rem) 0 6rem; }
 .about-hero-grid { display: grid; grid-template-columns: 1fr 0.93fr; align-items: center; gap: clamp(2.5rem, 6vw, 6rem); }
+.about-hero-grid:not(:has(.about-photo)), .about-editorial-grid:not(:has(.about-photo)) { grid-template-columns: minmax(0, 730px); justify-content: center; }
 .about-hero-copy h1, .about-heading { font-family: var(--font-serif); font-weight: 500; color: var(--color-text); letter-spacing: 0.065em; line-height: 1.08; text-transform: uppercase; }
 .about-hero-copy h1 { font-size: clamp(3.4rem, 6vw, 5.6rem); }
 .about-heading { font-size: clamp(2.5rem, 4.3vw, 3.9rem); margin-bottom: 1.45rem; }
@@ -53,8 +54,7 @@
   .about-hero { padding-top: calc(var(--nav-height-mobile) + 3rem); padding-bottom: 4rem; }
   .about-hero-grid, .about-story-grid, .about-editorial-grid { grid-template-columns: 1fr; gap: 2rem; }
   .about-hero-image { max-height: 460px; aspect-ratio: 1.2; }
-  .about-editorial-reverse > :first-child { order: 2; }
-  .about-editorial-reverse > :last-child { order: 1; }
+  .about-editorial-reverse > .about-photo { order: -1; }
   .about-editorial-image { aspect-ratio: 1.2; max-height: 460px; }
   .about-page .about-section { padding: 4rem 0; }
   #about-story { scroll-margin-top: var(--nav-height-mobile); }

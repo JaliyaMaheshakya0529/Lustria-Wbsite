@@ -1,3 +1,5 @@
+import { LoadingStatus, Skeleton } from '../components/Skeleton';
+import LoadingImage from '../components/LoadingImage';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
@@ -588,12 +590,12 @@ function Dashboard() {
 
         {activeView === "products" && <section className="ladmin-panel">
           <div className="ladmin-collection-summary" role="group" aria-label="Collection status filters">
-          {[["all", "All products", allProducts.length], ["available", "Published", allProducts.filter(p => p.available).length], ["hidden", "Hidden", allProducts.filter(p => !p.available).length], ["featured", "Featured", featuredCount]].map(([value,label,count]) => <button key={value} type="button" aria-pressed={availability === value} className={availability === value ? "selected" : ""} onClick={() => setAvailability(value)}><span>{label}</span><strong>{count}</strong></button>)}
+          {[["all", "All products", allProducts.length], ["available", "Published", allProducts.filter(p => p.available).length], ["hidden", "Hidden", allProducts.filter(p => !p.available).length], ["featured", "Featured", featuredCount]].map(([value,label,count]) => <button key={value} type="button" aria-pressed={availability === value} className={availability === value ? "selected" : ""} onClick={() => setAvailability(value)}><span>{label}</span><strong>{products === undefined ? <Skeleton className="skeleton-short" /> : count}</strong></button>)}
           </div>
           <div className="ladmin-panel-header">
             <div>
               <h2>{activeView === "dashboard" ? "Recent Products" : "Product Collection"}</h2>
-              <p>{filteredProducts.length} products · {featuredCount}/{MAX_FEATURED} featured</p>
+              <p>{products === undefined ? <Skeleton className="skeleton-count" /> : <>{filteredProducts.length} products · {featuredCount}/{MAX_FEATURED} featured</>}</p>
             </div>
 
             <div className="ladmin-filters">
@@ -648,7 +650,21 @@ function Dashboard() {
 
           <div className={`ladmin-product-scroll ladmin-view-${productView}`} ref={productScrollRef} data-lenis-prevent data-lenis-prevent-wheel tabIndex={0} aria-label="Scrollable products">
             {products === undefined ? (
-              <div className="ladmin-empty">Loading products...</div>
+              <>
+                <LoadingStatus>Loading products…</LoadingStatus>
+                <div className="ladmin-products" aria-hidden="true">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <div className="ladmin-product" key={index}>
+                      <div className="ladmin-product-image"><Skeleton className="skeleton-admin-thumb" /></div>
+                      <div className="ladmin-product-info skeleton-stack">
+                        <Skeleton className="skeleton-medium" />
+                        <Skeleton className="skeleton-short" />
+                        <Skeleton className="skeleton-short" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : filteredProducts.length === 0 ? (
               <div className="ladmin-empty">
                 <Icon name="package" size={34} />
@@ -662,9 +678,9 @@ function Dashboard() {
               <div className="ladmin-products">
                 {filteredProducts.map((product) => (
                   <article className="ladmin-product" key={product._id}>
-                    <div className="ladmin-product-image">
+                    <div className="ladmin-product-image skeleton-media">
                       {product.imageUrl ? (
-                        <img src={product.imageUrl} alt={product.name} loading="lazy" />
+                        <LoadingImage key={product.imageUrl} src={product.imageUrl} alt={product.name} loading="lazy" fallback={<span className="ladmin-no-image">Image unavailable</span>} />
                       ) : (
                         <span className="ladmin-no-image">No image</span>
                       )}
@@ -705,7 +721,7 @@ function Dashboard() {
             )}
           </div>
           <div className="ladmin-product-footnote" aria-live="polite">
-            Showing {filteredProducts.length} of {allProducts.length} products
+            {products === undefined ? <Skeleton className="skeleton-count" /> : <>Showing {filteredProducts.length} of {allProducts.length} products</>}
             <span>{productView === "cards" ? "Card view" : productView === "compact" ? "Compact view" : "Row view"}</span>
           </div>
         </section>}
@@ -820,11 +836,11 @@ function Dashboard() {
             >
               <div className="ladmin-editor-fields">
 
-                <label className="ladmin-image-upload">
+                <label className="ladmin-image-upload skeleton-media">
                   {imageFile ? (
                     <img ref={editorImageRef} alt="Product preview" />
                   ) : preview ? (
-                    <img src={preview} alt="Product preview" />
+                    <LoadingImage key={preview} src={preview} alt="Product preview" fallback={<span className="ladmin-no-image">Image unavailable</span>} />
                   ) : (
                     <div className="ladmin-upload-placeholder">
                       <Icon name="upload" size={28} />

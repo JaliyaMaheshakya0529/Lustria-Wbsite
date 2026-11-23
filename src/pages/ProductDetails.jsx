@@ -1,3 +1,5 @@
+import { ProductPageSkeleton } from '../components/Skeleton'
+import LoadingImage from '../components/LoadingImage'
 import { useEffect } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
@@ -8,7 +10,6 @@ import { productCode, parseProductCode } from '../utils/productCodes'
 import { whatsappLink } from '../utils/inquiries'
 import { productMetadata } from '../utils/metadata'
 import usePageMetadata from '../hooks/usePageMetadata'
-import '../styles/ProductDetails.css'
 import '../styles/ProductCode.css'
 
 export default function ProductDetails({ productId, onNavigate }) {
@@ -27,7 +28,7 @@ export default function ProductDetails({ productId, onNavigate }) {
   const product = numericCode !== null ? byCode : byLegacyId
   const isLoading = product === undefined
   const code = productCode(product?.productNo)
-  usePageMetadata(product ? productMetadata(product) : null)
+  usePageMetadata(product ? productMetadata(product) : null, code ? `/product/${code}` : undefined)
 
   useEffect(() => {
     if (!product) return
@@ -40,7 +41,7 @@ export default function ProductDetails({ productId, onNavigate }) {
   const goBack = () => onNavigate(window.history.state?.collection || '/collection')
 
   if (isLoading) {
-    return <section className="lpd-page"><div className="lpd-state" role="status">Loading jewellery details…</div></section>
+    return <ProductPageSkeleton />
   }
   if (!product) {
     // Invalid and deleted product URLs use the SAME site's 404 design,
@@ -75,9 +76,9 @@ export default function ProductDetails({ productId, onNavigate }) {
         </nav>
 
         <div className="lpd-layout">
-          <div className="lpd-image-wrap">
+          <div className="lpd-image-wrap skeleton-media">
             {product.imageUrl ? (
-              <img className="lpd-image" src={product.imageUrl} alt={product.name} />
+              <LoadingImage key={product.imageUrl} className="lpd-image" fetchPriority="high" src={product.imageUrl} alt={product.name} fallback={<div className="lpd-no-image">Image unavailable</div>} />
             ) : <div className="lpd-no-image">Image unavailable</div>}
           </div>
           <div className="lpd-content">

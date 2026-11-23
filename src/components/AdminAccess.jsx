@@ -1,3 +1,4 @@
+import { AdminAccessSkeleton } from './Skeleton';
 import React, { useState } from "react";
 import { useQuery, useConvexAuth } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
@@ -25,8 +26,8 @@ function Login() {
       form.set("flow", signup ? "signUp" : "signIn");
 
       await signIn("password", form);
-    } catch (err) {
-      setError(err.message || "Authentication failed.");
+    } catch {
+      setError(signup ? "Account creation failed. Check your details and try again." : "Sign-in failed. Check your details and try again.");
     } finally {
       setBusy(false);
     }
@@ -206,21 +207,13 @@ function AuthorizedAdmin({ children }) {
   );
 
   if (isLoading) {
-    return (
-      <div className="ladmin-loading">
-        Loading Lustria Admin...
-      </div>
-    );
+    return <AdminAccessSkeleton />;
   }
 
   if (!isAuthenticated) return <Login />;
 
   if (isAdmin === undefined) {
-    return (
-      <div className="ladmin-loading">
-        Checking administrator permissions...
-      </div>
-    );
+    return <AdminAccessSkeleton label="Checking administrator permissions…" />;
   }
 
   if (!isAdmin) return <AccessDenied />;

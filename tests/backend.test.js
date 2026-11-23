@@ -234,3 +234,15 @@ test('analytics applies a session limit and a sitewide intake limit', async () =
   await analytics.recordPageView._handler(publicContext, { sessionId: 'fixtureNewTab0000', path: '/about' })
   assert.equal(tables.sitePageViews.length, 70)
 })
+test('final product writes enforce image rules and keep hidden entries out of the sitemap', async () => {
+  const { admin, publicContext, files } = fixture()
+  const id = await products.create._handler(admin, ring)
+  await products.create._handler(admin, { ...ring, available: false })
+  assert.deepEqual(await products.sitemapEntries._handler(publicContext, {}), [{ _id: id, productNo: 50 }])
+  for (const file of [{ size: 10, contentType: 'text/plain' }, { size: 5242881, contentType: 'image/png' }]) {
+    files.set('invalid', file)
+    await assert.rejects(products.create._handler(admin, { ...ring, imageId: 'invalid' }), /5 MB/)
+    await assert.rejects(products.update._handler(admin, { ...ring, id, expectedRevision: 0, imageId: 'invalid' }), /5 MB/)
+  }
+  assert.equal((await admin.db.get(id)).imageId, 'shared')
+})

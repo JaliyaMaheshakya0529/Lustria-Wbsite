@@ -218,6 +218,18 @@ export const list = query({
   },
 });
 
+export const sitemapEntries = query({
+  args: {},
+  handler: async (ctx) => {
+    const entries = [];
+    for await (const { _id, productNo } of ctx.db.query("products")
+      .withIndex("by_available_created", q => q.eq("available", true))) {
+      entries.push({ _id, productNo });
+    }
+    return entries;
+  },
+});
+
 export const listFeatured = query({
   args: {},
   handler: async (ctx) => {
@@ -324,14 +336,24 @@ async function consumeStagedImage(ctx: MutationCtx, imageId: Id<"_storage">) {
   await ctx.db.delete(staged._id);
 }
 
+function supportedImage(file: { size: number; contentType?: string }) {
+  return file.size > 0 && file.size <= 5 * 1024 * 1024 &&
+    ["image/jpeg", "image/png", "image/webp"].includes(file.contentType ?? "");
+}
+
+async function validateImage(ctx: MutationCtx, imageId: Id<"_storage">) {
+  const file = await ctx.db.system.get("_storage", imageId);
+  if (!file) throw new ConvexError("IMAGE_MISSING");
+  if (!supportedImage(file)) throw new ConvexError("Use a JPG, PNG or WebP image under 5 MB.");
+}
+
 export const stageImage = mutation({
   args: { imageId: v.id("_storage") },
   handler: async (ctx, { imageId }): Promise<boolean> => {
     await checkAdmin(ctx);
     const file = await ctx.db.system.get("_storage", imageId);
     if (!file) throw new ConvexError("IMAGE_MISSING");
-    if (file.size === 0 || file.size > 5 * 1024 * 1024 ||
-        !["image/jpeg", "image/png", "image/webp"].includes(file.contentType ?? "")) {
+    if (!supportedImage(file)) {
       await deleteUnusedImage(ctx, imageId);
       return false;
     }
@@ -434,13 +456,7 @@ export const create = mutation({
     validateProduct(args);
     await checkFeaturedSlot(ctx, args.featured);
 
-    const imageUrl = await ctx.storage.getUrl(
-      args.imageId
-    );
-
-    if (!imageUrl) {
-      throw new ConvexError("IMAGE_MISSING");
-    }
+    await validateImage(ctx, args.imageId);
 
     const productNo = await allocateProductNo(ctx);
     const productId = await ctx.db.insert(
@@ -492,13 +508,7 @@ export const update = mutation({
     validateProduct(args);
     await checkFeaturedSlot(ctx, args.featured, existingProduct.featured);
 
-    const imageUrl = await ctx.storage.getUrl(
-      args.imageId
-    );
-
-    if (!imageUrl) {
-      throw new ConvexError("IMAGE_MISSING");
-    }
+    if (args.imageId !== existingProduct.imageId) await validateImage(ctx, args.imageId);
 
     await ctx.db.patch(id, {
       name: args.name.trim(),

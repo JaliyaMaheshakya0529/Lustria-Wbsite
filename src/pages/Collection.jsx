@@ -1,7 +1,8 @@
+import { LoadingStatus, ProductCardSkeletons, Skeleton } from '../components/Skeleton'
+import { cycleFocus } from '../utils/focus'
 import { productCode } from '../utils/productCodes'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import useScrollReveal from '../hooks/useScrollReveal'
-import '../styles/Collection.css'
 import '../styles/ProductCode.css'
 
 import { usePaginatedQuery, useQuery } from 'convex/react'
@@ -42,12 +43,12 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
   const filterCloseRef = useRef(null)
   const category = selectedCategory === 'All' ? undefined : selectedCategory
   const gemstone = selectedGemstone === 'All' ? undefined : selectedGemstone
-  const { results: pagedProducts, status, loadMore } = usePaginatedQuery(api.products.listCollection, {
+  const searching = Boolean(search.trim() || budget)
+  const { results: pagedProducts, status, loadMore } = usePaginatedQuery(api.products.listCollection, searching ? 'skip' : {
     ...(category !== undefined ? { category } : {}),
     ...(gemstone !== undefined ? { gemstone } : {}),
     sort: sortBy,
   }, { initialNumItems: PAGE_SIZE })
-  const searching = Boolean(search.trim() || budget)
   const catalogue = useQuery(api.products.list, searching ? {} : 'skip')
   const products = searching ? (catalogue || []).filter(piece =>
     (!category || piece.category === category) && (!gemstone || piece.gemstone === gemstone) &&
@@ -79,6 +80,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
     filterCloseRef.current?.focus({ preventScroll: true })
 
     const onEscape = (event) => {
+      cycleFocus(event, document.getElementById('shop-filter-panel'))
       if (event.key === 'Escape') setMobileFilterOpen(false)
     }
     const onResize = () => {
@@ -161,7 +163,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
 
         <span className="shop-item-count">
           {isLoading ? (
-            <span role="status">Loading creations…</span>
+            <Skeleton className="skeleton-count" />
           ) : (
             <>Showing <strong>{products.length}</strong>{!searching && total > products.length ? ` of ${total}` : ''} creations</>
           )}
@@ -222,6 +224,8 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
         <aside
           id="shop-filter-panel"
           className={`shop-sidebar ${mobileFilterOpen ? 'is-open' : ''}`}
+          role={mobileFilterOpen ? 'dialog' : undefined}
+          aria-modal={mobileFilterOpen || undefined}
           aria-label="Collection filters"
           data-lenis-prevent
         >
@@ -283,15 +287,9 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
 
         <div className="shop-grid-area">
           {isLoading ? (
-            <div className="shop-grid shop-grid-loading" role="status" aria-label="Loading the Lustria collection" aria-live="polite">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div className="shop-skeleton-card" key={index} aria-hidden="true">
-                  <div className="shop-skeleton-image shop-shimmer" />
-                  <div className="shop-skeleton-line shop-shimmer" />
-                  <div className="shop-skeleton-line shop-skeleton-line-short shop-shimmer" />
-                </div>
-              ))}
-              <span className="shop-sr-only">Loading jewellery collection…</span>
+            <div className="shop-grid">
+              <LoadingStatus>Loading jewellery collection…</LoadingStatus>
+              <ProductCardSkeletons count={6} />
             </div>
           ) : products.length === 0 && (searching || status === 'Exhausted') ? (
             <div className="shop-empty reveal-on-scroll">
@@ -306,6 +304,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
                 {products.map((product) => (
                   <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal />
                 ))}
+                {status === 'LoadingMore' && !searching && <ProductCardSkeletons count={4} />}
               </div>
               {!searching && status !== 'Exhausted' && (
                 <div className="shop-load-more">

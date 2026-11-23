@@ -1,3 +1,4 @@
+import { followLink } from '../utils/navigation'
 import OurWork from '../components/OurWork'
 import SignatureCreations from '../components/SignatureCreations'
 import Benefits from '../components/Benefits'
@@ -19,13 +20,13 @@ export default function Home({ onExplore, onNavigate }) {
             Authentic natural gemstones, handcrafted in solid sterling silver.
           </p>
           <div className="hero-actions">
-            <button
-              type="button"
+            <a
+              href="/collection"
               className="btn-primary"
-              onClick={onExplore}
+              onClick={event => followLink(event, onExplore)}
             >
               Explore Collection
-            </button>
+            </a>
             {customOrderLink && (
               <a href={customOrderLink} className="btn-outline">
                 Custom Order

@@ -1,3 +1,4 @@
+import LoadingImage from './LoadingImage'
 import { followLink } from '../utils/navigation'
 import { productUrl } from '../utils/productCodes'
 import '../styles/SignatureCreations.css'
@@ -11,8 +12,8 @@ export default function ProductCard({ product, onNavigate, reveal = false }) {
       onClick={onNavigate ? (event) => followLink(event, () => onNavigate(href)) : undefined}
       aria-label={`View details for ${product.name}`}
     >
-      <div className="signature-image-box">
-        {product.imageUrl && <img src={product.imageUrl} alt={product.name} loading="lazy" />}
+      <div className="signature-image-box skeleton-media">
+        {product.imageUrl && <LoadingImage key={product.imageUrl} src={product.imageUrl} alt={product.name} loading="lazy" />}
       </div>
       <div className="signature-info">
         <span className="signature-metal">{product.metal}</span>

@@ -1,3 +1,4 @@
+import { LoadingStatus, Skeleton } from './Skeleton'
 import { Component, useMemo, useState } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
@@ -91,7 +92,22 @@ function AnalyticsContent() {
       </div>
 
       {analytics === undefined ? (
-        <div className="la2-panel la2-loading" role="status">Loading your website analytics…</div>
+        <>
+          <LoadingStatus>Loading website analytics…</LoadingStatus>
+          <div className="la2-stats" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div className="la2-stat skeleton-stack" key={index}>
+                <Skeleton className="skeleton-medium" />
+                <Skeleton className="skeleton-title skeleton-short" />
+                <Skeleton className="skeleton-medium" />
+              </div>
+            ))}
+          </div>
+          <div className="la2-panel la2-trend" aria-hidden="true">
+            <Skeleton className="skeleton-medium" />
+            <Skeleton className="skeleton-chart" />
+          </div>
+        </>
       ) : (
         <>
           <div className="la2-stats" aria-label="Analytics summary">

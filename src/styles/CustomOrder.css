@@ -13,9 +13,57 @@
 .bespoke-form label{display:grid;gap:8px;font-size:13px;font-weight:600;min-width:0}
 .bespoke-form small{font-size:12px;font-weight:400;color:#777064}
 .bespoke-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.bespoke-form input,.bespoke-form textarea{font:400 15px/1.5 var(--font-main);padding:12px 14px;border:1px solid #d7d1c7;border-radius:7px;background:#fdfcf9;color:#24211c;width:100%;min-width:0}
+.bespoke-form input:not([type="radio"]),.bespoke-form textarea{font:400 15px/1.5 var(--font-main);padding:12px 14px;border:1px solid #d7d1c7;border-radius:7px;background:#fdfcf9;color:#24211c;width:100%;min-width:0}
 .bespoke-form textarea{resize:vertical}
 .bespoke-form input:focus-visible,.bespoke-form textarea:focus-visible{outline:2px solid #b08d48;outline-offset:2px}
+.bespoke-form .bespoke-types {
+  display: block;
+  margin: 0;
+}
+.bespoke-types legend {
+  font: 600 13px var(--font-main);
+  margin-bottom: 8px;
+}
+.bespoke-type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bespoke-type-options label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.bespoke-type-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.bespoke-type-options span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid #d7d1c7;
+  border-radius: 7px;
+  background: #fdfcf9;
+  color: #24211c;
+}
+.bespoke-type-options label:hover span {
+  border-color: #9a7738;
+}
+.bespoke-type-options input:checked + span {
+  border-color: #9a7738;
+  background: #f3ebdc;
+}
+.bespoke-type-options input:focus-visible + span {
+  outline: 2px solid #b08d48;
+  outline-offset: 2px;
+}
 .bespoke-submit{width:100%;padding:16px;border:0;border-radius:8px;background:#20251f;color:white;font:600 14px var(--font-main);cursor:pointer}
 .bespoke-submit:disabled{opacity:.55;cursor:wait}
 .bespoke-error{background:#fff0ec;color:#9c3025;padding:12px;margin-bottom:15px;border-radius:6px;font-size:13px}

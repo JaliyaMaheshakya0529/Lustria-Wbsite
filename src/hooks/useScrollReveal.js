@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 
 export default function useScrollReveal(dependency) {
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -11,14 +13,21 @@ export default function useScrollReveal(dependency) {
           }
         })
       },
-      {
-        threshold: 0.15,
-        rootMargin: '0px 0px -40px 0px'
-      }
+      { rootMargin: '0px 0px -24px 0px' }
     )
 
     const targets = document.querySelectorAll('.reveal-on-scroll:not(.is-visible)')
-    targets.forEach((el) => observer.observe(el))
+    const viewportHeight = document.documentElement.clientHeight
+    targets.forEach((element) => {
+      const { top } = element.getBoundingClientRect()
+      if (top < viewportHeight) {
+        // Content already on screen should paint at full opacity.
+        element.classList.add('is-visible')
+      } else {
+        element.classList.add('is-awaiting-reveal')
+        observer.observe(element)
+      }
+    })
 
     return () => observer.disconnect()
   }, [dependency])

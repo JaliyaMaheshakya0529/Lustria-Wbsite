@@ -10,3 +10,11 @@
 The frontend build generates route-specific HTML metadata for the static pages and a branded `404.html`. Product metadata comes from Convex through the Netlify Edge Function on direct requests. During a Convex outage, the edge serves the storefront shell so a temporary lookup failure does not produce a false 404.
 
 Keep authentication secrets out of `VITE_` variables.
+
+## Switching lustriagems.com to the replacement site
+
+Test in a Netlify deploy preview first. Publish the matching Convex functions before switching the domain. Keep the previous hosting configuration available during the cutover. Set lustriagems.com as the primary domain with HTTPS and redirect its www alias there.
+
+On the live domain, check the homepage, a published product, a hidden product, and the sitemap. Verify the domain in Google Search Console, submit https://lustriagems.com/sitemap.xml and inspect the homepage and a product URL. Check the Pages report for indexing and the Performance report for impressions and clicks on branded and jewellery searches.
+
+For the same reporting period, compare the admin inquiry-click counts with the number of actual design conversations and confirmed orders in your business records. Record counts only. A WhatsApp handoff by itself does not confirm a conversation or sale.
