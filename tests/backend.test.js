@@ -24,6 +24,7 @@ const indexFields = {
   by_available_featured_created: ['featured', 'createdAt'],
   by_available_price: ['price'],
   by_timestamp: ['timestamp'],
+  by_day_path: ['day'],
 }
 
 function fixture() {
@@ -31,6 +32,7 @@ function fixture() {
     admins: [{ _id: 'admin-row', userId: 'admin' }],
     products: [], productCodeAliases: [], productCounters: [],
     sitePageViews: [], stagedProductImages: [], customOrders: [],
+    analyticsDailyPages: [], analyticsSessions: [], analyticsDailySessions: [],
   }
   const files = new Map(['shared', 'replacement', 'abandoned'].map(id => [
     id, { size: 1000, contentType: 'image/jpeg' },
@@ -57,13 +59,19 @@ function fixture() {
       const range = {
         eq(field, value) { filters.push(row => row[field] === value); return range },
         gte(field, value) { filters.push(row => row[field] >= value); return range },
+        lte(field, value) { filters.push(row => row[field] <= value); return range },
         lt(field, value) { filters.push(row => row[field] < value); return range },
       }
       const query = {
         withIndex(name, criteria) { index = name; criteria?.(range); return query },
         order(value) { direction = value; return query },
         filter(criteria) {
-          const filter = { field: name => name, eq: (field, value) => row => row[field] === value }
+          const filter = {
+            field: name => name,
+            eq: (field, value) => row => row[field] === value,
+            gte: (field, value) => row => row[field] >= value,
+            lte: (field, value) => row => row[field] <= value,
+          }
           filters.push(criteria(filter))
           return query
         },
@@ -122,6 +130,17 @@ const ring = {
   name: 'Silver Ring', category: 'Rings', gemstone: 'Sapphire', metal: 'Sterling Silver',
   description: '', price: 6000, imageId: 'shared', available: true, featured: false,
 }
+
+test('product specifications survive older edits and can be cleared explicitly', async () => {
+  const { admin, publicContext } = fixture()
+  const id = await products.create._handler(admin, { ...ring, dimensions: ' 8 × 6 mm ', dispatch: '10 working days' })
+  await products.update._handler(admin, { ...ring, id, expectedRevision: 0 })
+  assert.equal((await products.getByNumber._handler(publicContext, { productNo: 50 })).dimensions, '8 × 6 mm')
+  await products.update._handler(admin, { ...ring, id, expectedRevision: 1, dimensions: '' })
+  const published = await products.getByNumber._handler(publicContext, { productNo: 50 })
+  assert.equal(published.dimensions, '')
+  assert.equal(published.dispatch, '10 working days')
+})
 
 test('featured writes preserve product fields, reject stale edits and enforce the cap', async () => {
   const { admin, publicContext, tables } = fixture()
@@ -192,6 +211,18 @@ test('catalogue filters, sort and pagination keep hidden products out', async ()
   assert.equal(featured[0].revision, undefined)
   const facets = await products.collectionFacets._handler(publicContext, {})
   assert.equal(facets.find(item => item.category === 'Rings').count, 2)
+  assert.deepEqual(await products.collectionPriceBounds._handler(publicContext, {}), { min: 100, max: 6000 })
+  for (const sort of ['featured', 'price-low', 'price-high']) {
+    const filtered = await products.listCollection._handler(publicContext, {
+      sort, minPrice: 6000, maxPrice: 6000, search: 'ILVER RI',
+      paginationOpts: { numItems: 24, cursor: null },
+    })
+    assert.deepEqual(filtered.page.map(product => product.name), [ring.name])
+  }
+  const byCode = await products.listCollection._handler(publicContext, {
+    sort: 'featured', search: 'lus-00050', paginationOpts: { numItems: 24, cursor: null },
+  })
+  assert.deepEqual(byCode.page.map(product => product.name), [ring.name])
 })
 
 test('legacy product traffic remains attributed after deletion and old events expire', async () => {
@@ -207,7 +238,11 @@ test('legacy product traffic remains attributed after deletion and old events ex
   await analytics.recordPageView._handler(publicContext, { path: '/product/LUS-000001', sessionId })
   await products.remove._handler(admin, { id })
   await analytics.recordPageView._handler(publicContext, { path: '/product/LUS-00050', sessionId: 'fixtureSession00002' })
+  assert.equal((await analytics.overview._handler(admin, {})).backfillPending, true)
+  await analytics.backfillAnalytics._handler(admin, {})
+  await analytics.backfillAnalytics._handler(admin, {})
   const report = await analytics.overview._handler(admin, {})
+  assert.equal(report.backfillPending, false)
   assert.equal(report.totalViews, 2)
   assert.equal(report.uniqueSessions, 1)
   const productPage = report.pages.find(page => page.type === 'product')
@@ -217,6 +252,21 @@ test('legacy product traffic remains attributed after deletion and old events ex
   assert.equal(productPage.views, 2)
   await analytics.purgeExpired._handler(admin, {})
   assert.equal(tables.sitePageViews.length, 2)
+})
+
+test('analytics counts sessions across days once and reports all general handoffs', async () => {
+  const { admin, publicContext } = fixture()
+  const sessionId = 'fixtureSession00001'
+  await admin.db.insert('sitePageViews', { path: '/', sessionId, timestamp: Date.now() - 86400000 })
+  await analytics.recordPageView._handler(publicContext, { path: '/about', sessionId })
+  await analytics.recordPageView._handler(publicContext, { path: '/inquiry/general', sessionId })
+  await analytics.recordPageView._handler(publicContext, { path: '/inquiry/general', sessionId })
+  await analytics.backfillAnalytics._handler(admin, {})
+  const report = await analytics.overview._handler(admin, {})
+  assert.equal(report.uniqueSessions, 1)
+  assert.equal(report.totalViews, 2)
+  assert.equal(report.todayViews, 1)
+  assert.deepEqual(report.handoffs, { product: 0, custom: 0, general: 2 })
 })
 
 test('analytics applies a session limit and a sitewide intake limit', async () => {

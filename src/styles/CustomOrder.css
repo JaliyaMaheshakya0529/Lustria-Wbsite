@@ -69,3 +69,5 @@
 .bespoke-error{background:#fff0ec;color:#9c3025;padding:12px;margin-bottom:15px;border-radius:6px;font-size:13px}
 @media(max-width:800px){.bespoke-page{padding:calc(var(--nav-height-mobile) + 30px) 18px 50px}.bespoke-form{padding:24px}}
 @media(max-width:480px){.bespoke-grid{grid-template-columns:1fr}.bespoke-form{padding:20px}}
+.bespoke-handoff { color: var(--color-muted); font-size: .875rem; line-height: 1.55; }
+.bespoke-submit:disabled { cursor: wait; opacity: .75; }

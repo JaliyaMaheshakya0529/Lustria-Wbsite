@@ -1,5 +1,6 @@
 import { ProductPageSkeleton } from '../components/Skeleton'
 import LoadingImage from '../components/LoadingImage'
+import { CatalogueLoading } from '../components/CatalogueData'
 import { useEffect } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
@@ -10,6 +11,8 @@ import { productCode, parseProductCode } from '../utils/productCodes'
 import { whatsappLink } from '../utils/inquiries'
 import { productMetadata } from '../utils/metadata'
 import usePageMetadata from '../hooks/usePageMetadata'
+import { followLink } from '../utils/navigation'
+import RingSizing from '../components/RingSizing'
 import '../styles/ProductCode.css'
 
 export default function ProductDetails({ productId, onNavigate }) {
@@ -34,14 +37,14 @@ export default function ProductDetails({ productId, onNavigate }) {
     if (!product) return
     if (code && productId !== code) {
       // Keep previously shared internal-ID links working, then switch to the permanent URL.
-      window.history.replaceState({}, '', `/product/${code}`)
+      window.history.replaceState(window.history.state, '', `/product/${code}${window.location.search}${window.location.hash}`)
     }
   }, [product, code, productId])
 
-  const goBack = () => onNavigate(window.history.state?.collection || '/collection')
+  const collectionHref = window.history.state?.collection || '/collection'
 
   if (isLoading) {
-    return <ProductPageSkeleton />
+    return <CatalogueLoading><ProductPageSkeleton /></CatalogueLoading>
   }
   if (!product) {
     // Invalid and deleted product URLs use the SAME site's 404 design,
@@ -61,6 +64,14 @@ export default function ProductDetails({ productId, onNavigate }) {
     'Could you please share more details?'
   ].join('\n')
   const whatsappHref = whatsappLink(inquiry)
+  const specs = [
+    ['Category', product.category],
+    ['Gemstone', product.gemstone],
+    ['Metal', product.metal],
+    ['Dimensions', product.dimensions],
+    ['Weight', product.weight],
+    ['Size', product.size],
+  ].filter(([, value]) => value?.trim())
 
   return (
     <section className="lpd-page">
@@ -68,10 +79,10 @@ export default function ProductDetails({ productId, onNavigate }) {
       {canonicalPath && <SiteAnalyticsTracker path={canonicalPath} />}
       <div className="lpd-container">
         <nav className="lpd-breadcrumb" aria-label="Breadcrumb">
-          <button type="button" onClick={() => onNavigate('/')}>Home</button>
-          <span>/</span>
-          <button type="button" onClick={goBack}>Collection</button>
-          <span>/</span>
+          <a href="/" onClick={event => followLink(event, () => onNavigate('/'))}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={collectionHref} onClick={event => followLink(event, () => onNavigate(collectionHref))}>Collection</a>
+          <span aria-hidden="true">/</span>
           <span aria-current="page">{product.name}</span>
         </nav>
 
@@ -88,15 +99,6 @@ export default function ProductDetails({ productId, onNavigate }) {
             <p className="lpd-price">{price}</p>
             <span className="lpd-availability">Made to order</span>
             {product.description && <p className="lpd-description">{product.description}</p>}
-            <div className="lpd-specs">
-              <h2>Product Details</h2>
-              <dl>
-                {code && <div><dt>Product ID</dt><dd>{code}</dd></div>}
-                <div><dt>Category</dt><dd>{product.category}</dd></div>
-                {product.gemstone && <div><dt>Gemstone</dt><dd>{product.gemstone}</dd></div>}
-                {product.metal && <div><dt>Metal</dt><dd>{product.metal}</dd></div>}
-              </dl>
-            </div>
             {whatsappHref && (
               <a className="lpd-whatsapp" href={whatsappHref} onClick={() => track("product")} target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
@@ -106,6 +108,18 @@ export default function ProductDetails({ productId, onNavigate }) {
                 Inquire via WhatsApp
               </a>
             )}
+            <div className="lpd-help">
+              {product.dispatch?.trim() && <p><strong>Dispatch estimate</strong> {product.dispatch}</p>}
+              {whatsappHref && <p>Ask us to confirm fit, production time, delivery costs and any return options before ordering.</p>}
+              <a href="/customer-care" onClick={event => followLink(event, () => onNavigate('/customer-care'))}>Delivery and customer care</a>
+            </div>
+            {specs.length > 0 && (
+              <div className="lpd-specs">
+                <h2>Product Details</h2>
+                <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+              </div>
+            )}
+            {product.category === 'Rings' && <RingSizing />}
           </div>
         </div>
       </div>

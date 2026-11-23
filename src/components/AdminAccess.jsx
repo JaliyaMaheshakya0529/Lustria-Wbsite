@@ -73,7 +73,7 @@ function Login() {
             placeholder="Enter your password"
           />
 
-          {error && <p className="ladmin-error">{error}</p>}
+          {error && <p className="ladmin-error" role="alert">{error}</p>}
 
           <button
             type="submit"

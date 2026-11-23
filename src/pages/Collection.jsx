@@ -1,16 +1,23 @@
 import { LoadingStatus, ProductCardSkeletons, Skeleton } from '../components/Skeleton'
 import { cycleFocus } from '../utils/focus'
-import { productCode } from '../utils/productCodes'
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/ProductCode.css'
 
 import { usePaginatedQuery, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import ProductCard from '../components/ProductCard'
+import PriceRange from '../components/PriceRange'
+import { CatalogueLoading } from '../components/CatalogueData'
 
 const baseCategories = ['All', 'Rings', 'Earrings', 'Necklaces', 'Gemstones']
 const PAGE_SIZE = 24
+
+function readPrice(value) {
+  if (!value?.trim()) return undefined
+  const price = Number(value)
+  return Number.isFinite(price) && price >= 0 ? price : undefined
+}
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -18,44 +25,69 @@ const sortOptions = [
   { value: 'price-high', label: 'Price: High to Low' }
 ]
 
-export default function Collection({ selectedCategory = 'All', onFilterChange, onNavigate }) {
+export default function Collection({ restorePosition, selectedCategory = 'All', onFilterChange, onNavigate }) {
   const facets = useQuery(api.products.collectionFacets)
+  const priceBounds = useQuery(api.products.collectionPriceBounds)
   const params = new URLSearchParams(window.location.search)
-  const [version, refresh] = useState(0)
+  const [, refresh] = useState(0)
   const selectedGemstone = params.get('gem') || 'All'
   const sortBy = sortOptions.some(option => option.value === params.get('sort')) ? params.get('sort') : 'featured'
   const search = params.get('q') || ''
-  const budget = params.get('max') || ''
+  const requestedMin = readPrice(params.get('min'))
+  const requestedMax = readPrice(params.get('max'))
+  const reversed = requestedMin > requestedMax
+  const minPrice = reversed ? requestedMax : requestedMin
+  const maxPrice = reversed ? requestedMin : requestedMax
+  useEffect(() => {
+    if (!reversed) return
+    const url = new URL(window.location.href)
+    url.searchParams.set('min', minPrice)
+    url.searchParams.set('max', maxPrice)
+    window.history.replaceState(window.history.state, '', url)
+  }, [reversed, minPrice, maxPrice])
+  const searchTerm = search.trim().slice(0, 100)
+  const [appliedFilters, setAppliedFilters] = useState({ search: searchTerm, minPrice, maxPrice })
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedFilters({ search: searchTerm, minPrice, maxPrice }), 180)
+    return () => clearTimeout(timer)
+  }, [searchTerm, minPrice, maxPrice])
   const update = (key, value) => {
     const url = new URL(window.location.href)
-    if (value) url.searchParams.set(key, value)
+    if (value !== '') url.searchParams.set(key, value)
     else url.searchParams.delete(key)
     window.history.replaceState(window.history.state, '', url)
-    refresh(version + 1)
+    refresh(version => version + 1)
   }
   const setSelectedGemstone = value => update('gem', value === 'All' ? '' : value)
   const setSortBy = value => update('sort', value === 'featured' ? '' : value)
-  const [sortMenuOpen, setSortMenuOpen] = useState(false)
-  const sortMenuRef = useRef(null)
-  const sortTriggerRef = useRef(null)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const filterTriggerRef = useRef(null)
   const filterCloseRef = useRef(null)
   const category = selectedCategory === 'All' ? undefined : selectedCategory
   const gemstone = selectedGemstone === 'All' ? undefined : selectedGemstone
-  const searching = Boolean(search.trim() || budget)
-  const { results: pagedProducts, status, loadMore } = usePaginatedQuery(api.products.listCollection, searching ? 'skip' : {
+  const searching = Boolean(searchTerm || minPrice !== undefined || maxPrice !== undefined)
+  const collectionQuery = {
     ...(category !== undefined ? { category } : {}),
     ...(gemstone !== undefined ? { gemstone } : {}),
+    ...(appliedFilters.search ? { search: appliedFilters.search } : {}),
+    ...(appliedFilters.minPrice !== undefined ? { minPrice: appliedFilters.minPrice } : {}),
+    ...(appliedFilters.maxPrice !== undefined ? { maxPrice: appliedFilters.maxPrice } : {}),
     sort: sortBy,
-  }, { initialNumItems: PAGE_SIZE })
-  const catalogue = useQuery(api.products.list, searching ? {} : 'skip')
-  const products = searching ? (catalogue || []).filter(piece =>
-    (!category || piece.category === category) && (!gemstone || piece.gemstone === gemstone) &&
-    (!budget || piece.price <= Number(budget)) &&
-    [piece.name, piece.gemstone, piece.metal, productCode(piece.productNo)].join(' ').toLowerCase().includes(search.trim().toLowerCase())
-  ).sort((a,b) => sortBy === 'featured' ? Number(b.featured) - Number(a.featured) : sortBy === 'price-low' ? a.price-b.price : b.price-a.price) : pagedProducts
-  const isLoading = searching ? catalogue === undefined : status === 'LoadingFirstPage'
+  }
+  const { results: products, status, loadMore } = usePaginatedQuery(api.products.listCollection, collectionQuery, {
+    initialNumItems: PAGE_SIZE,
+  })
+  const restored = useRef(null)
+  useLayoutEffect(() => {
+    if (!restorePosition || restored.current === restorePosition || status === 'LoadingFirstPage' || status === 'LoadingMore') return
+    if (products.length < restorePosition.count && status === 'CanLoadMore') {
+      loadMore(PAGE_SIZE)
+      return
+    }
+    restored.current = restorePosition
+    window.scrollTo({ top: restorePosition.top, behavior: 'instant' })
+  }, [restorePosition, status, products.length, loadMore])
+  const isLoading = status === 'LoadingFirstPage'
   const categories = useMemo(() => [...new Set([...baseCategories, ...(facets ?? []).map(item => item.category)])], [facets])
   const gemstones = useMemo(() => ['All', ...new Set((facets ?? []).map(item => item.gemstone).filter(Boolean))].sort(
     (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
@@ -99,38 +131,19 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
     }
   }, [mobileFilterOpen])
 
-  useEffect(() => {
-    if (!sortMenuOpen) return undefined
-    const closeOnOutside = (event) => {
-      if (!sortMenuRef.current?.contains(event.target)) setSortMenuOpen(false)
-    }
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') {
-        setSortMenuOpen(false)
-        sortTriggerRef.current?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', closeOnOutside)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutside)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [sortMenuOpen])
-
   useScrollReveal(products)
 
   const hasActiveFilters = searching || selectedCategory !== 'All' || selectedGemstone !== 'All' || sortBy !== 'featured'
 
   const resetFilters = () => {
     onFilterChange('All')
-    window.history.replaceState(null, '', '/collection')
-    refresh(version + 1)
+    window.history.replaceState(window.history.state, '', '/collection')
+    refresh(version => version + 1)
   }
 
 
   return (
-    <section className="shop-section">
+    <section className="shop-section" data-result-count={products.length}>
       <header className="shop-header reveal-on-scroll">
         <h1 className="shop-heading">The Entire Collection</h1>
         <p className="shop-sub">
@@ -161,7 +174,7 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
           Filters {hasActiveFilters ? '• Active' : ''}
         </button>
 
-        <span className="shop-item-count">
+        <span className="shop-item-count" aria-live="polite">
           {isLoading ? (
             <Skeleton className="skeleton-count" />
           ) : (
@@ -170,44 +183,12 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
         </span>
 
         <div className="shop-sort">
-          <span className="shop-sort-label" id="shop-sort-label">Sort by:</span>
-          <div className="shop-sort-select-wrap" ref={sortMenuRef}>
-            <button
-              type="button"
-              id="shop-sort-select"
-              ref={sortTriggerRef}
-              className={`shop-sort-select ${sortMenuOpen ? 'is-open' : ''}`}
-              aria-labelledby="shop-sort-label shop-sort-select"
-              aria-haspopup="true"
-              aria-expanded={sortMenuOpen}
-              aria-controls="shop-sort-options"
-              onClick={() => setSortMenuOpen(open => !open)}
-            >
-              <span>{sortOptions.find(option => option.value === sortBy)?.label}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
-            {sortMenuOpen && (
-              <div id="shop-sort-options" className="shop-sort-options" role="group" aria-label="Sort products">
-                {sortOptions.map(option => (
-                  <button
-                    type="button"
-                    key={option.value}
-                    className={`shop-sort-option ${sortBy === option.value ? 'is-selected' : ''}`}
-                    aria-pressed={sortBy === option.value}
-                    onClick={() => {
-                      setSortBy(option.value)
-                      setSortMenuOpen(false)
-                      sortTriggerRef.current?.focus()
-                    }}
-                  >
-                    {option.label}
-                    {sortBy === option.value && <span aria-hidden="true">✓</span>}
-                  </button>
-                ))}
-              </div>
-            )}
+          <label className="shop-sort-label" htmlFor="shop-sort-select">Sort by:</label>
+          <div className="shop-sort-select-wrap">
+            <select id="shop-sort-select" className="shop-sort-select" value={sortBy} onChange={event => setSortBy(event.target.value)}>
+              {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
           </div>
         </div>
       </div>
@@ -242,8 +223,9 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
             </button>
           </div>
 
-          <label className="filter-group filter-input">Search pieces<input type="search" value={search} placeholder="Name, stone or product code" onChange={event => update('q',event.target.value)} /></label>
-          <label className="filter-group filter-input">Maximum price (LKR)<input type="number" min="0" value={budget} onChange={event => update('max',event.target.value)} /></label>
+          <label className="filter-group filter-input">Search pieces<input type="search" maxLength={100} value={search} placeholder="Name, stone or product code" onChange={event => update('q',event.target.value)} /></label>
+          <PriceRange bounds={priceBounds} minPrice={minPrice} maxPrice={maxPrice}
+            onChange={(key, value, boundary) => update(key, value === boundary ? '' : value)} />
           <div className="filter-group">
             <h4 className="filter-title">Category</h4>
             <div className="filter-pills">
@@ -287,11 +269,13 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
 
         <div className="shop-grid-area">
           {isLoading ? (
-            <div className="shop-grid">
-              <LoadingStatus>Loading jewellery collection…</LoadingStatus>
-              <ProductCardSkeletons count={6} />
-            </div>
-          ) : products.length === 0 && (searching || status === 'Exhausted') ? (
+            <CatalogueLoading key={JSON.stringify(collectionQuery)}>
+              <div className="shop-grid">
+                <LoadingStatus>Loading jewellery collection…</LoadingStatus>
+                <ProductCardSkeletons count={6} />
+              </div>
+            </CatalogueLoading>
+          ) : products.length === 0 && status === 'Exhausted' ? (
             <div className="shop-empty reveal-on-scroll">
               <p className="shop-empty-text">No creations match the selected filters.</p>
               <button type="button" className="btn-primary" onClick={resetFilters}>
@@ -304,10 +288,11 @@ export default function Collection({ selectedCategory = 'All', onFilterChange, o
                 {products.map((product) => (
                   <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal />
                 ))}
-                {status === 'LoadingMore' && !searching && <ProductCardSkeletons count={4} />}
+                {status === 'LoadingMore' && <CatalogueLoading><ProductCardSkeletons count={4} /></CatalogueLoading>}
               </div>
-              {!searching && status !== 'Exhausted' && (
+              {status !== 'Exhausted' && (
                 <div className="shop-load-more">
+                  {products.length === 0 && status === 'CanLoadMore' && <p>No matches in the products checked so far.</p>}
                   <button type="button" className="btn-primary" disabled={status === 'LoadingMore'} onClick={() => loadMore(PAGE_SIZE)}>
                     {status === 'LoadingMore' ? 'Loading creations…' : 'Load More'}
                   </button>

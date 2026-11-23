@@ -10,6 +10,7 @@ import Footer from './components/Footer'
 import SiteAnalyticsTracker from './components/SiteAnalyticsTracker'
 import usePageMetadata from './hooks/usePageMetadata'
 import { pageMetadata } from './utils/metadata'
+import { CatalogueBoundary } from './components/CatalogueData'
 
 const Collection = lazy(() => import('./pages/Collection'))
 const CustomOrder = lazy(() => import('./pages/CustomOrder'))
@@ -63,7 +64,7 @@ function LoadingPage({ path, productId }) {
 }
 
 export default function App() {
-  const [{ path, category }, setLocation] = useState(readLocation)
+  const [{ path, category, collectionPosition }, setLocation] = useState(readLocation)
   const lenisRef = useRef(null)
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
   const productId = readProductId(path)
@@ -85,8 +86,10 @@ export default function App() {
     const previousRestoration = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     const onPopState = () => {
-      setLocation(readLocation())
-      requestAnimationFrame(restoreScroll)
+      const location = readLocation()
+      const saved = location.path === '/collection' && window.history.state?.collectionPosition
+      setLocation({ ...location, collectionPosition: saved })
+      if (!saved) requestAnimationFrame(restoreScroll)
     }
     window.addEventListener('popstate', onPopState)
     if (window.location.hash) requestAnimationFrame(restoreScroll)
@@ -123,6 +126,10 @@ export default function App() {
       ? `${nextPath}?category=${encodeURIComponent(nextCategory)}`
       : nextPath
     if (window.location.pathname + window.location.search + window.location.hash !== url) {
+      if (path === '/collection') {
+        const count = Number(document.querySelector('.shop-section')?.dataset.resultCount) || 0
+        window.history.replaceState({ ...window.history.state, collectionPosition: { top: window.scrollY, count } }, '')
+      }
       window.history.pushState({ collection: path === '/collection' ? window.location.pathname + window.location.search : undefined }, '', url)
     }
     setLocation(readLocation())
@@ -160,13 +167,17 @@ export default function App() {
           {path === '/' ? (
             <Home onExplore={explore} onNavigate={navigateTo} />
           ) : path === '/collection' ? (
-            <Collection selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
+            <CatalogueBoundary key="collection">
+              <Collection restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
+            </CatalogueBoundary>
           ) : path === '/customer-care' ? <CustomerCare /> : path === '/about' ? (
             <About onExplore={explore} />
           ) : path === '/custom-order' ? (
             <CustomOrder />
           ) : productId ? (
-            <ProductDetails key={productId} productId={productId} onNavigate={navigateTo} />
+            <CatalogueBoundary key={productId}>
+              <ProductDetails productId={productId} onNavigate={navigateTo} />
+            </CatalogueBoundary>
           ) : (
             <NotFound onNavigate={navigateTo} />
           )}

@@ -42,6 +42,13 @@ const GEMSTONES = [
 
 const MAX_FEATURED = 4;
 
+const productSpecifications = [
+  { field: "dimensions", label: "Dimensions", placeholder: "e.g. 8 × 6 mm stone" },
+  { field: "weight", label: "Weight", placeholder: "e.g. Approx. 4 g" },
+  { field: "size", label: "Size or fit", placeholder: "e.g. Adjustable band" },
+  { field: "dispatch", label: "Dispatch estimate", placeholder: "e.g. 10 working days" },
+];
+
 const EMPTY_PRODUCT = {
   name: "",
   category: "Rings",
@@ -384,6 +391,10 @@ function Dashboard() {
       gemstone: product.gemstone,
       metal: product.metal,
       description: product.description,
+      dimensions: product.dimensions,
+      weight: product.weight,
+      size: product.size,
+      dispatch: product.dispatch,
       price: String(product.price),
       imageId: product.imageId,
       available: product.available,
@@ -401,7 +412,7 @@ function Dashboard() {
     setImageFile(null);
   }
 
-  // Validate synchronously, snapshot everything, and close immediately.
+  // Validate synchronously, snapshot everything, before queueing.
   // The queue owns each snapshot independently of subsequent editor changes.
   function handleSave(event) {
     event.preventDefault();
@@ -420,8 +431,8 @@ function Dashboard() {
         setError("Only JPG, PNG and WebP images are allowed.");
         return;
       }
-      if (imageFile.size > 5 * 1024 * 1024) {
-        setError("Maximum image size is 5 MB.");
+      if (!imageFile.size || imageFile.size > 5 * 1024 * 1024) {
+        setError("Choose a non-empty image up to 5 MB.");
         return;
       }
     }
@@ -444,22 +455,23 @@ function Dashboard() {
         gemstone: form.gemstone,
         metal: form.metal,
         description: form.description.trim(),
-
-
-
-
-
-
-
-
+        ...Object.fromEntries(productSpecifications
+          .filter(({ field }) => form[field] !== undefined)
+          .map(({ field }) => [field, form[field].trim()])),
         price,
         imageId: form.imageId,
         available: form.available,
         featured: form.featured,
       },
     }]);
-    setEditorOpen(false);
-    setImageFile(null);
+    if (editingId) {
+      closeEditor();
+    } else {
+      openNew();
+      event.currentTarget.querySelector('input[type="file"]').value = "";
+      event.currentTarget.querySelector("#admin-product-name").focus();
+      setNotice(form.name.trim() + " added to the upload queue.");
+    }
   }
 
   // Queue all batch items immediately. Existing background manager uploads up to
@@ -979,6 +991,21 @@ function Dashboard() {
                     })
                   }
                 />
+
+                <div className="ladmin-form-row">
+                  {productSpecifications.map(({ field, label, placeholder }) => (
+                    <div key={field}>
+                      <label htmlFor={`admin-product-${field}`}>{label} (optional)</label>
+                      <input
+                        id={`admin-product-${field}`}
+                        value={form[field] ?? ""}
+                        maxLength={120}
+                        placeholder={placeholder}
+                        onChange={event => setForm({ ...form, [field]: event.target.value })}
+                      />
+                    </div>
+                  ))}
+                </div>
 
                 <label className="ladmin-toggle">
                   <span>

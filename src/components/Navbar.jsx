@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { cycleFocus } from '../utils/focus'
 import { contactLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
+import { useInquiryTracking } from '../hooks/useInquiryTracking'
 import '../styles/Navbar.css'
 
 const categories = [
@@ -23,6 +24,7 @@ function Chevron({ className = '' }) {
 }
 
 export default function Navbar({ onNavigate }) {
+  const trackInquiry = useInquiryTracking()
   const toggleRef = useRef(null)
   const panelRef = useRef(null)
   const [isScrolled, setIsScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20)
@@ -159,7 +161,7 @@ export default function Navbar({ onNavigate }) {
 
         <div className="nav-actions">
           {contactLink && (
-            <a href={contactLink} className="nav-cta" target="_blank" rel="noopener noreferrer">Inquire</a>
+            <a href={contactLink} className="nav-cta" onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">Inquire</a>
           )}
           <button type="button" ref={toggleRef} className="mobile-toggle"
             aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}

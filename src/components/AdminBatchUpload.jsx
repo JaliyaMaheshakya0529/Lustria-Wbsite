@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { cycleFocus } from '../utils/focus';
 import '../styles/AdminBatchUpload.css';
 
 const CATEGORIES = ['Rings', 'Earrings', 'Necklaces', 'Bracelets', 'Gemstones'];
@@ -49,13 +50,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
         event.preventDefault();
         closeOnEscape();
       }
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = [...dialogRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')]
-        .filter((element) => element.getClientRects().length && !element.closest('[hidden]'));
-      if (!focusable.length) return;
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      cycleFocus(event, dialogRef.current);
     };
     document.addEventListener('keydown', handleKey);
     return () => {
@@ -70,7 +65,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
   const addFiles = (fileList) => {
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
-    const valid = incoming.filter((f) => ACCEPTED.has(f.type) && f.size <= MAX_BYTES);
+    const valid = incoming.filter((f) => ACCEPTED.has(f.type) && f.size > 0 && f.size <= MAX_BYTES);
     const available = Math.max(0, MAX_FILES - items.length);
     const accepted = valid.slice(0, available);
     const newItems = accepted.map((file) => {
@@ -87,7 +82,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
       setNotice(`${newItems.length} image${newItems.length === 1 ? '' : 's'} added and selected.`);
     }
     const skipped = incoming.length - accepted.length;
-    setError(skipped ? `${skipped} file(s) skipped. Only JPG, PNG and WebP under 5 MB are supported; maximum ${MAX_FILES} images per batch.` : '');
+    setError(skipped ? `${skipped} file(s) skipped. Choose non-empty JPG, PNG or WebP files up to 5 MB. Maximum ${MAX_FILES} images per batch.` : '');
     if (inputRef.current) inputRef.current.value = '';
   };
 

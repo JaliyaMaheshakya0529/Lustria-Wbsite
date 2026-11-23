@@ -15,3 +15,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          VITE_CONVEX_URL: https://catalogue.example.invalid
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

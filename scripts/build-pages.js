@@ -1,7 +1,20 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
 import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin } from '../src/utils/metadata.js'
+import { getWhatsappNumber } from '../src/utils/whatsappNumber.js'
 
+const env = loadEnv('production', process.cwd())
+const convexUrl = env.VITE_CONVEX_URL
+if (!convexUrl || !URL.canParse(convexUrl)) {
+  throw new Error('Set VITE_CONVEX_URL to the Convex deployment URL before building.')
+}
+const backend = new URL(convexUrl)
+if (!['https:', 'http:'].includes(backend.protocol)) {
+  throw new Error('VITE_CONVEX_URL must use HTTP or HTTPS.')
+}
+if (process.env.CONTEXT === 'production' && !getWhatsappNumber(env.VITE_WHATSAPP_NUMBER)) {
+  throw new Error('Set VITE_WHATSAPP_NUMBER to the business number in international format before deploying.')
+}
 const index = await readFile('dist/index.html', 'utf8')
 const organization = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Lustria Gem & Jewellery', url: siteOrigin, logo: siteOrigin + '/logo.png', address: { '@type': 'PostalAddress', addressLocality: 'Ja-Ela', addressCountry: 'LK' } }
 for (const [path, metadata] of Object.entries(pageMetadata)) {
@@ -14,7 +27,6 @@ for (const [path, metadata] of Object.entries(pageMetadata)) {
 await writeFile('dist/404.html', renderMetadata(index, notFoundMetadata))
 await writeFile('dist/robots.txt', (await readFile('public/robots.txt', 'utf8')).trimEnd() + '\nSitemap: ' + siteOrigin + '/sitemap.xml\n')
 
-const backend = new URL(process.env.VITE_CONVEX_URL || loadEnv('production', process.cwd()).VITE_CONVEX_URL)
 const websocket = new URL(backend)
 websocket.protocol = backend.protocol === 'https:' ? 'wss:' : 'ws:'
 const policy = [

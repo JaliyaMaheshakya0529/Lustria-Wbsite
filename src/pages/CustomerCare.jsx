@@ -1,3 +1,4 @@
+import RingSizing from '../components/RingSizing'
 import '../styles/CustomerCare.css'
 
 export default function CustomerCare() {
@@ -12,6 +13,13 @@ export default function CustomerCare() {
         <section>
           <h2>Made to order</h2>
           <p>Our jewellery is made for each order. Catalogue photos show the design. Natural gemstones can vary in colour, shape and size.</p>
+        </section>
+        <section>
+          <h2>Sizing and delivery</h2>
+          <div>
+            <p>Before ordering, ask us to confirm the fit, production estimate and delivery cost for your location. Ask about resizing and return options for your piece.</p>
+            <RingSizing />
+          </div>
         </section>
         <section>
           <h2>Caring for sterling silver</h2>

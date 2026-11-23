@@ -1,8 +1,9 @@
-const whatsappNumber = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, '')
-const hasWhatsappNumber = /^[1-9]\d{6,14}$/.test(whatsappNumber)
+import { getWhatsappNumber } from './whatsappNumber'
+
+const whatsappNumber = getWhatsappNumber(import.meta.env.VITE_WHATSAPP_NUMBER)
 
 export function whatsappLink(message) {
-  return hasWhatsappNumber
+  return whatsappNumber
     ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
     : null
 }

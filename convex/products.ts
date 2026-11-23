@@ -257,27 +257,63 @@ export const collectionFacets = query({
   },
 });
 
+export const collectionPriceBounds = query({
+  args: {},
+  handler: async (ctx) => {
+    const prices = () => ctx.db.query("products")
+      .withIndex("by_available_price", q => q.eq("available", true));
+    const [lowest, highest] = await Promise.all([
+      prices().order("asc").first(),
+      prices().order("desc").first(),
+    ]);
+    return lowest && highest ? { min: lowest.price, max: highest.price } : null;
+  },
+});
+
 export const listCollection = query({
   args: {
     category: v.optional(v.string()),
     gemstone: v.optional(v.string()),
+    search: v.optional(v.string()),
+    minPrice: v.optional(v.number()),
+    maxPrice: v.optional(v.number()),
     sort: v.union(v.literal("featured"), v.literal("price-low"), v.literal("price-high")),
     paginationOpts: paginationOptsValidator,
   },
-  handler: async (ctx, { category, gemstone, sort, paginationOpts }) => {
-    let products = ctx.db.query("products")
-      .withIndex(sort === "featured" ? "by_available_featured_created" : "by_available_price",
-        q => q.eq("available", true))
+  handler: async (ctx, { category, gemstone, search, minPrice, maxPrice, sort, paginationOpts }) => {
+    const table = ctx.db.query("products");
+    let products = (sort === "featured"
+      ? table.withIndex("by_available_featured_created", q => q.eq("available", true))
+      : table.withIndex("by_available_price", q => {
+        const range = q.eq("available", true);
+        if (minPrice !== undefined && maxPrice !== undefined) {
+          return range.gte("price", minPrice).lte("price", maxPrice);
+        }
+        if (minPrice !== undefined) return range.gte("price", minPrice);
+        if (maxPrice !== undefined) return range.lte("price", maxPrice);
+        return range;
+      }))
       .order(sort === "price-low" ? "asc" : "desc");
     if (category !== undefined) products = products.filter(q => q.eq(q.field("category"), category));
     if (gemstone !== undefined) products = products.filter(q => q.eq(q.field("gemstone"), gemstone));
+    if (sort === "featured") {
+      if (minPrice !== undefined) products = products.filter(q => q.gte(q.field("price"), minPrice));
+      if (maxPrice !== undefined) products = products.filter(q => q.lte(q.field("price"), maxPrice));
+    }
+    const term = search?.trim().toLowerCase().slice(0, 100);
     const results = await products.paginate({
       ...paginationOpts,
-      numItems: Math.min(paginationOpts.numItems, 50),
+      numItems: term ? 100 : Math.min(paginationOpts.numItems, 50),
+      maximumRowsRead: 500,
     });
+    const matches = term ? results.page.filter(product => {
+      const code = product.productNo === undefined ? "" : `LUS-${String(product.productNo).padStart(5, "0")}`;
+      return [product.name, product.gemstone, product.metal, code]
+        .join(" ").toLowerCase().includes(term);
+    }) : results.page;
     return {
       ...results,
-      page: await Promise.all(results.page.map(product => withPublicImage(ctx, product))),
+      page: await Promise.all(matches.map(product => withPublicImage(ctx, product))),
     };
   },
 });
@@ -398,11 +434,28 @@ const productFields = {
   gemstone: v.string(),
   metal: v.string(),
   description: v.string(),
+  dimensions: v.optional(v.string()),
+  weight: v.optional(v.string()),
+  size: v.optional(v.string()),
+  dispatch: v.optional(v.string()),
   price: v.number(),
   imageId: v.id("_storage"),
   available: v.boolean(),
   featured: v.boolean(),
 };
+
+type ProductSpecifications = Pick<Doc<"products">, "dimensions" | "weight" | "size" | "dispatch">;
+
+function normalizeSpecifications(product: ProductSpecifications): ProductSpecifications {
+  const specs: ProductSpecifications = {};
+  for (const field of ["dimensions", "weight", "size", "dispatch"] as const) {
+    const value = product[field]?.trim();
+    if (value === undefined) continue;
+    if (value.length > 120) throw new ConvexError("Keep each product specification under 120 characters.");
+    specs[field] = value;
+  }
+  return specs;
+}
 
 function validateProduct(
   product: {
@@ -454,6 +507,7 @@ export const create = mutation({
     }
 
     validateProduct(args);
+    const specifications = normalizeSpecifications(args);
     await checkFeaturedSlot(ctx, args.featured);
 
     await validateImage(ctx, args.imageId);
@@ -468,6 +522,7 @@ export const create = mutation({
         gemstone: args.gemstone,
         metal: args.metal,
         description: args.description,
+        ...specifications,
         price: args.price,
         imageId: args.imageId,
         available: args.available,
@@ -506,6 +561,7 @@ export const update = mutation({
     if (revision !== expectedRevision) throw new ConvexError("PRODUCT_CHANGED");
 
     validateProduct(args);
+    const specifications = normalizeSpecifications(args);
     await checkFeaturedSlot(ctx, args.featured, existingProduct.featured);
 
     if (args.imageId !== existingProduct.imageId) await validateImage(ctx, args.imageId);
@@ -516,6 +572,7 @@ export const update = mutation({
       gemstone: args.gemstone,
       metal: args.metal,
       description: args.description,
+      ...specifications,
       price: args.price,
       imageId: args.imageId,
       available: args.available,

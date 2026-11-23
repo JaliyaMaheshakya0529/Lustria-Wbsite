@@ -96,7 +96,7 @@
 .review-card footer div>span {
   display:block;
   font-size:10px;
-  color:#81776a;
+  color:var(--color-muted);
   margin-top:5px
 }
 

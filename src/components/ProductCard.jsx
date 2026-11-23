@@ -10,10 +10,9 @@ export default function ProductCard({ product, onNavigate, reveal = false }) {
       className={`signature-card${reveal ? ' reveal-on-scroll' : ''}`}
       href={href}
       onClick={onNavigate ? (event) => followLink(event, () => onNavigate(href)) : undefined}
-      aria-label={`View details for ${product.name}`}
     >
       <div className="signature-image-box skeleton-media">
-        {product.imageUrl && <LoadingImage key={product.imageUrl} src={product.imageUrl} alt={product.name} loading="lazy" />}
+        {product.imageUrl && <LoadingImage key={product.imageUrl} src={product.imageUrl} alt="" loading="lazy" />}
       </div>
       <div className="signature-info">
         <span className="signature-metal">{product.metal}</span>

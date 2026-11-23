@@ -144,10 +144,12 @@
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, padding 0.3s ease;
 }
-.nav-cta:hover { background: #b89758; transform: translateY(-1px); }
-.navbar.is-scrolled .nav-cta { padding: 0.5rem 1.3rem; font-size: 0.85rem; }
+@media (hover: hover) {
+  .nav-cta:hover { background-color: #b89758; transform: translateY(-1px); }
+}
+.navbar.is-scrolled .nav-cta { padding: 0.5rem 1.3rem; }
 .mobile-toggle {
   display: none;
   align-items: center;
@@ -186,6 +188,7 @@
   .nav-actions { margin-left: auto; gap: 0.6rem; }
   .mobile-toggle { display: flex; }
   .nav-cta { padding: 0.45rem 1rem; font-size: 0.8rem; }
+  .navbar.is-scrolled .nav-cta { padding: 0.38rem 0.85rem; }
 
   .mobile-nav-layer {
     position: fixed;
@@ -292,6 +295,7 @@
   .nav-brand-logo { height: 40px; }
   .navbar.is-scrolled .nav-brand-logo { height: 34px; }
   .nav-cta { padding: 0.4rem 0.8rem; font-size: 0.75rem; }
+  .navbar.is-scrolled .nav-cta { padding: 0.35rem 0.7rem; }
   .nav-actions { gap: 0.4rem; }
   .mobile-nav-panel { padding-left: 1.25rem; padding-right: 1.25rem; }
 }

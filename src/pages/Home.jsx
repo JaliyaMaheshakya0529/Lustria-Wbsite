@@ -3,6 +3,7 @@ import OurWork from '../components/OurWork'
 import SignatureCreations from '../components/SignatureCreations'
 import Benefits from '../components/Benefits'
 import Reviews from '../components/Reviews'
+import { CatalogueBoundary } from '../components/CatalogueData'
 import useScrollReveal from '../hooks/useScrollReveal'
 import { customOrderLink } from '../utils/inquiries'
 import '../styles/Home.css'
@@ -49,7 +50,9 @@ export default function Home({ onExplore, onNavigate }) {
       </div>
 
       <div className="reveal-on-scroll">
-        <SignatureCreations onExplore={onExplore} onNavigate={onNavigate} />
+        <CatalogueBoundary>
+          <SignatureCreations onExplore={onExplore} onNavigate={onNavigate} />
+        </CatalogueBoundary>
       </div>
 
       <div className="reveal-on-scroll">

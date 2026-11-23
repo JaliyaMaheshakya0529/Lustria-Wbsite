@@ -68,7 +68,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-gold, #b08d48);
+  color: var(--color-gold-text);
 }
 
 .work-badge-sep {

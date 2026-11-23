@@ -35,9 +35,25 @@ export default defineSchema({
     sessionId: v.string(),
     timestamp: v.number(),
     productLabel: v.optional(v.string()),
+    aggregated: v.optional(v.boolean()),
   }).index("by_timestamp", ["timestamp"])
+    .index("by_aggregated_timestamp", ["aggregated", "timestamp"])
     .index("by_session_time", ["sessionId", "timestamp"])
     .index("by_session_path_time", ["sessionId", "path", "timestamp"]),
+
+  analyticsDailyPages: defineTable({
+    day: v.number(), path: v.string(), views: v.number(),
+    productLabel: v.optional(v.string()),
+    labelTimestamp: v.optional(v.number()),
+  }).index("by_day_path", ["day", "path"]),
+
+  analyticsSessions: defineTable({
+    sessionId: v.string(), day: v.number(),
+  }).index("by_session", ["sessionId"]).index("by_day", ["day"]),
+
+  analyticsDailySessions: defineTable({
+    day: v.number(), sessions: v.number(),
+  }).index("by_day", ["day"]),
 
   // Old codes (LUS-000001 etc.) remain resolvable after the one-time move
   // to codes beginning at 50. Aliases are never reused or reallocated.

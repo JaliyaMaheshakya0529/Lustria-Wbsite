@@ -38,7 +38,7 @@
 .about-process-card { min-width: 0; }
 .about-process-photo { aspect-ratio: 0.95; border-radius: 10px; }
 .about-process-info { padding: 1.25rem 0.15rem 0; }
-.about-step-number { color: var(--color-gold); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; }
+.about-step-number { color: var(--color-gold-text); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; }
 .about-process-info h3 { font: 600 clamp(1.45rem, 2vw, 1.85rem)/1.12 var(--font-serif); margin: 0.65rem 0 0.65rem; }
 .about-process-info p { font-size: 0.89rem; line-height: 1.75; }
 .about-closing { text-align: center; background: var(--color-surface); }

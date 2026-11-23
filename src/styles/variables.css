@@ -8,6 +8,7 @@
   --color-text: #121212;
   --color-muted: #5a5752;
   --color-gold: #b08d48;
+  --color-gold-text: #755722;
   --color-border: rgba(0, 0, 0, 0.08);
 
   --max-width: 1200px;
@@ -62,6 +63,28 @@ html.lenis body {
   display: flex;
   flex-direction: column;
 }
+
+.ring-sizing {
+  padding: .75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.ring-sizing summary {
+  min-height: 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ring-sizing ol {
+  margin-top: .65rem;
+  padding-inline-start: 1.25rem;
+}
+
+.care-topics .ring-sizing { margin-top: .75rem; }
 
 * {
   scrollbar-width: thin;

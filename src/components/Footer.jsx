@@ -1,5 +1,6 @@
 import { contactLink, customOrderLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
+import { useInquiryTracking } from '../hooks/useInquiryTracking'
 import '../styles/Footer.css'
 
 const currentYear = new Date().getFullYear()
@@ -10,6 +11,7 @@ const categories = [
 ]
 
 export default function Footer({ onNavigate }) {
+  const trackInquiry = useInquiryTracking()
   return (
     <footer className="footer" id="contact">
       <div className="footer-content">
@@ -33,7 +35,7 @@ export default function Footer({ onNavigate }) {
         <div className="footer-col">
           <h4>Connect</h4>
           <ul>
-            {contactLink && <li><a href={contactLink} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
+            {contactLink && <li><a href={contactLink} onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
             {customOrderLink && <li><a href={customOrderLink}>Custom Inquiries</a></li>}
             <li>Ja-Ela, Sri Lanka</li>
             <li><a href="/customer-care">Customer care &amp; privacy</a></li>

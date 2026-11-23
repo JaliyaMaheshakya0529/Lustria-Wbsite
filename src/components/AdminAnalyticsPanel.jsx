@@ -81,7 +81,7 @@ function AnalyticsContent() {
 
   return (
     <section className="ladmin-analytics la2" aria-label="Website analytics" data-lenis-prevent onScroll={() => setTooltip(null)}>
-      {analytics?.handoffs && <p>WhatsApp handoffs in the last 30 days · Product {fmt(analytics.handoffs.product)} · Custom {fmt(analytics.handoffs.custom)}</p>}
+      {analytics?.handoffs && <p>WhatsApp handoffs in the last 30 days · Product {fmt(analytics.handoffs.product)} · Custom {fmt(analytics.handoffs.custom)} · General {fmt(analytics.handoffs.general ?? 0)}</p>}
       {tooltip && <div className="la2-cursor-tooltip" role="tooltip" style={{ left: tooltip.x, top: tooltip.y }}><span>{tooltip.date}</span><strong>{fmt(tooltip.views)} <small>views</small></strong></div>}
       <div className="la2-topline">
         <div>
@@ -228,7 +228,7 @@ function AnalyticsContent() {
           </div>
           <p className="la2-note">
             Visits recorded before analytics was enabled cannot be recovered. Sessions are approximate browser-tab sessions, not individual visitors.
-            {analytics.truncated ? ' More than 10,000 events were found in the reporting window; counts may be incomplete.' : ''}
+            {analytics.backfillPending ? ' Historical events are being added. Counts may be incomplete until processing finishes.' : ''}
           </p>
         </>
       )}
