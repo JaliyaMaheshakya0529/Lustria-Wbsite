@@ -8,26 +8,31 @@ const jewelleryTypes = ['Ring', 'Pendant', 'Necklace', 'Earrings', 'Bracelet', '
 
 export default function CustomOrder() {
   const [error, setError] = useState('')
+  const [invalidField, setInvalidField] = useState('')
   const [type, setType] = useState('Ring')
   const [submitting, setSubmitting] = useState(false)
   const track = useInquiryTracking()
+
   async function submit(event) {
     event.preventDefault()
     if (submitting) return
     setError('')
+    setInvalidField('')
     const form = event.currentTarget
     const data = new FormData(form)
     const fields = Object.fromEntries(['name', 'type', 'ringSize', 'budget', 'description']
       .map(key => [key, String(data.get(key) ?? '').trim()]))
     if (!fields.name || !fields.description) {
+      const field = fields.description ? 'name' : 'description'
+      setInvalidField(field)
       setError('Enter your name and a short description of your design.')
-      form.elements.namedItem(fields.description ? 'name' : 'description').focus()
+      form.elements.namedItem(field).focus()
       return
     }
     const message = [
       'Hello Lustria, I would like to discuss a custom piece.',
       '', 'Name: ' + fields.name, 'Piece: ' + fields.type,
-      ...(fields.ringSize ? ['Size: ' + fields.ringSize] : []),
+      ...(fields.ringSize ? ['Ring size: ' + fields.ringSize] : []),
       'Design brief: ' + fields.description, 'Budget (LKR): ' + (fields.budget || 'To discuss'),
     ].join('\n')
     const link = whatsappLink(message)
@@ -37,18 +42,27 @@ export default function CustomOrder() {
     }
     setSubmitting(true)
     try {
-      await Promise.race([track("custom"), new Promise(resolve => setTimeout(resolve, 300))])
+      await Promise.race([track('custom'), new Promise(resolve => setTimeout(resolve, 300))])
       if (form.isConnected) window.location.assign(link)
     } finally {
       setSubmitting(false)
     }
   }
+
   return (
     <section className="bespoke-page" aria-labelledby="custom-order-title">
-      <h1 id="custom-order-title">Custom Jewellery Inquiry</h1>
-      <form className="bespoke-form" onSubmit={submit}>
-        <fieldset>
-          <legend>Design details</legend>
+      <header className="bespoke-intro">
+        <h1 id="custom-order-title">Custom Jewellery</h1>
+        <p>Share your idea for a sterling silver piece. A favourite gemstone or colour is enough to get started.</p>
+      </header>
+      <div className="bespoke-layout">
+        <form id="custom-inquiry" aria-label="Tell us about your piece" className="bespoke-form" tabIndex={-1} onSubmit={submit}
+          onChange={event => {
+            if (event.target.name === invalidField) {
+              setInvalidField('')
+              setError('')
+            }
+          }}>
           <fieldset className="bespoke-types">
             <legend>Jewellery type</legend>
             <div className="bespoke-type-options">
@@ -60,23 +74,48 @@ export default function CustomOrder() {
               ))}
             </div>
           </fieldset>
-          <label>Design brief<textarea name="description" required maxLength={600} rows={4} placeholder="For example, an oval blue sapphire in a simple silver setting…" /></label>
-          <div className="bespoke-grid">
-            <label><span>Size <small>(optional)</small></span><input name="ringSize" maxLength={40} placeholder="US 7, 17 mm, or unsure" /><small>Include the sizing system if you know it.</small></label>
-            <label><span>Budget in LKR <small>(optional)</small></span><input name="budget" maxLength={60} placeholder="15,000 – 25,000" /></label>
+          <label>
+            <span>Your idea</span>
+            <textarea name="description" required maxLength={600} rows={3}
+              aria-invalid={invalidField === 'description' || undefined}
+              aria-describedby={invalidField === 'description' ? 'bespoke-error bespoke-design-help' : 'bespoke-design-help'} />
+            <small id="bespoke-design-help">For example, an oval blue sapphire in a simple silver setting.</small>
+          </label>
+          <label>
+            <span>Your name</span>
+            <input name="name" autoComplete="name" required maxLength={90}
+              aria-invalid={invalidField === 'name' || undefined}
+              aria-describedby={invalidField === 'name' ? 'bespoke-error' : undefined} />
+          </label>
+          <details className="bespoke-optional" open>
+            <summary>Optional details</summary>
+            <div className="bespoke-grid">
+              <label><span>Budget in LKR</span><input name="budget" maxLength={60} placeholder="e.g. 15,000–25,000" /></label>
+              <label hidden={type !== 'Ring'} className="bespoke-size">
+                <span>Ring size</span>
+                <input name="ringSize" disabled={type !== 'Ring'} maxLength={40} placeholder="e.g. US 7 or 17 mm" />
+              </label>
+              {type === 'Ring' && <RingSizing />}
+            </div>
+          </details>
+          {error && <p className="bespoke-error" id="bespoke-error" role="alert">{error}</p>}
+          <div className="bespoke-actions">
+            <button className="btn-primary" type="submit" disabled={submitting}>
+              {submitting ? 'Opening WhatsApp…' : 'Continue to WhatsApp'}
+            </button>
+            <p className="bespoke-handoff">Review and send your message in WhatsApp.</p>
           </div>
-          {type === 'Ring' && <RingSizing />}
-        </fieldset>
-        <fieldset>
-          <legend>Contact details</legend>
-          <label>Full name<input name="name" autoComplete="name" required maxLength={90} /></label>
-        </fieldset>
-        {error && <p className="bespoke-error" role="alert">{error}</p>}
-        <p className="bespoke-handoff">Review your message in WhatsApp, then send it to start the conversation.</p>
-        <button className="bespoke-submit" type="submit" disabled={submitting}>
-          {submitting ? 'Opening WhatsApp…' : 'Continue to WhatsApp'}
-        </button>
-      </form>
+        </form>
+        <section className="bespoke-process" aria-labelledby="bespoke-process-title">
+          <h2 id="bespoke-process-title">What happens next</h2>
+          <ol>
+            <li><strong>We discuss your idea</strong><span>We’ll talk through the gemstone, setting and fit with you.</span></li>
+            <li><strong>You approve the details</strong><span>We confirm the design, price and timing with you before we start.</span></li>
+            <li><strong>We make your piece</strong><span>Your design is handcrafted and finished in sterling silver.</span></li>
+          </ol>
+          <a href="/#collection">See our Signature Creations <span aria-hidden="true">↗</span></a>
+        </section>
+      </div>
     </section>
   )
 }

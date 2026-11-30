@@ -37,8 +37,8 @@ export default function NotFound({ onNavigate }) {
         </p>
 
         <div className="l404-actions">
-          <a className="l404-btn l404-btn--primary" href="/collection" onClick={(event) => followLink(event, '/collection')}>
-            Explore Collection
+          <a className="l404-btn l404-btn--primary" href="/jewellery" onClick={(event) => followLink(event, '/jewellery')}>
+            Explore Jewellery
           </a>
           <a className="l404-btn l404-btn--secondary" href="/" onClick={(event) => followLink(event, '/')}>
             Back to Home

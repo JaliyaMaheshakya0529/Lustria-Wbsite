@@ -1,18 +1,32 @@
+import { useEffect, useState } from 'react'
+import '../styles/ScrollToTop.css'
 
-import { useLayoutEffect } from "react";
-import { useLocation } from "react-router-dom";
+export default function ScrollToTop({ onScrollToTop }) {
+  const [pastTop, setPastTop] = useState(false)
+  const [scrollLocked, setScrollLocked] = useState(false)
 
-export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  useEffect(() => {
+    const updateVisibility = () => setPastTop(window.scrollY >= 400)
+    const updateScrollLock = event => setScrollLocked(Boolean(event.detail?.locked))
 
-  useLayoutEffect(() => {
-    // Reset browser scroll position immediately.
-    window.scrollTo(0, 0);
+    updateVisibility()
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    window.addEventListener('lustria:scroll-lock', updateScrollLock)
+    return () => {
+      window.removeEventListener('scroll', updateVisibility)
+      window.removeEventListener('lustria:scroll-lock', updateScrollLock)
+    }
+  }, [])
 
-    // Also reset the document scroll position.
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  }, [pathname]);
+  if (!pastTop || scrollLocked) return null
 
-  return null;
+  return (
+    <button className="back-to-top" type="button" aria-label="Back to top" onClick={onScrollToTop}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 19V5m-6 6 6-6 6 6" />
+      </svg>
+      <span>Back to top</span>
+    </button>
+  )
 }

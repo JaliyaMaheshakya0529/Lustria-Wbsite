@@ -12,7 +12,7 @@ export default function SignatureCreations({ onExplore, onNavigate }) {
     <section className="signatures-section" id="collection">
       <div className="signatures-container">
         <div className="signatures-header">
-          <h2 className="signatures-heading">SIGNATURE CREATIONS</h2>
+          <h2 className="signatures-heading">Signature Creations</h2>
           <p className="signatures-sub">
             Natural gemstones and handcrafted sterling silver.
           </p>
@@ -30,8 +30,8 @@ export default function SignatureCreations({ onExplore, onNavigate }) {
         </div>
 
         <div className="signatures-action">
-          <a href="/collection" className="btn-signatures-view" onClick={(event) => followLink(event, onExplore)}>
-            View All Pieces
+          <a href="/jewellery" className="btn-signatures-view" onClick={(event) => followLink(event, onExplore)}>
+            View All Jewellery
           </a>
         </div>
       </div>

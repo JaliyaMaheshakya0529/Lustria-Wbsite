@@ -258,10 +258,16 @@ export const collectionFacets = query({
 });
 
 export const collectionPriceBounds = query({
-  args: {},
-  handler: async (ctx) => {
-    const prices = () => ctx.db.query("products")
-      .withIndex("by_available_price", q => q.eq("available", true));
+  args: { looseGemstones: v.optional(v.boolean()) },
+  handler: async (ctx, { looseGemstones }) => {
+    const prices = () => {
+      const available = ctx.db.query("products")
+        .withIndex("by_available_price", q => q.eq("available", true));
+      if (looseGemstones === undefined) return available;
+      return available.filter(q => looseGemstones
+        ? q.eq(q.field("category"), "Gemstones")
+        : q.neq(q.field("category"), "Gemstones"));
+    };
     const [lowest, highest] = await Promise.all([
       prices().order("asc").first(),
       prices().order("desc").first(),
@@ -273,6 +279,7 @@ export const collectionPriceBounds = query({
 export const listCollection = query({
   args: {
     category: v.optional(v.string()),
+    excludeGemstones: v.optional(v.boolean()),
     gemstone: v.optional(v.string()),
     search: v.optional(v.string()),
     minPrice: v.optional(v.number()),
@@ -280,7 +287,7 @@ export const listCollection = query({
     sort: v.union(v.literal("featured"), v.literal("price-low"), v.literal("price-high")),
     paginationOpts: paginationOptsValidator,
   },
-  handler: async (ctx, { category, gemstone, search, minPrice, maxPrice, sort, paginationOpts }) => {
+  handler: async (ctx, { category, excludeGemstones, gemstone, search, minPrice, maxPrice, sort, paginationOpts }) => {
     const table = ctx.db.query("products");
     let products = (sort === "featured"
       ? table.withIndex("by_available_featured_created", q => q.eq("available", true))
@@ -295,6 +302,7 @@ export const listCollection = query({
       }))
       .order(sort === "price-low" ? "asc" : "desc");
     if (category !== undefined) products = products.filter(q => q.eq(q.field("category"), category));
+    if (excludeGemstones) products = products.filter(q => q.neq(q.field("category"), "Gemstones"));
     if (gemstone !== undefined) products = products.filter(q => q.eq(q.field("gemstone"), gemstone));
     if (sort === "featured") {
       if (minPrice !== undefined) products = products.filter(q => q.gte(q.field("price"), minPrice));

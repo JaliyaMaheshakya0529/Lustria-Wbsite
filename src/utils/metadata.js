@@ -9,11 +9,19 @@ export const pageMetadata = {
     title: 'Lustria Gem & Jewellery | Collection',
     description: 'Explore Lustria rings, earrings, necklaces and natural gemstones. Filter by jewellery type or gemstone.',
   },
+  '/jewellery': {
+    title: 'Sterling Silver Jewellery | Lustria',
+    description: 'Browse handcrafted sterling silver rings, earrings and necklaces set with natural gemstones from Lustria.',
+  },
+  '/gemstones': {
+    title: 'Loose Natural Gemstones | Lustria',
+    description: 'Explore loose natural gemstones from Lustria. Browse by stone type and inquire about a gemstone for your next piece.',
+  },
   '/about': {
     title: 'Lustria Gem & Jewellery | About Us',
     description: 'Meet Lustria and discover our handcrafted sterling silver jewellery and natural gemstones.',
   },
-  '/custom-order': { title: 'Custom Jewellery Inquiry | Lustria', description: 'Share your idea for a custom piece of jewellery.' },
+  '/custom-order': { title: 'Custom Jewellery Inquiry | Lustria', description: 'See how Lustria makes custom sterling silver jewellery and share your design idea.' },
   '/customer-care': { title: 'Customer Care | Lustria', description: 'Learn about made-to-order jewellery, sterling silver care and privacy at Lustria.' },
   '/admin': { title: 'Lustria Admin', robots: 'noindex' },
 }
@@ -46,7 +54,7 @@ export function renderMetadata(html, { title, description = '', robots = 'index,
 }
 
 export function renderFallback(html, heading, description) {
-  const links = '<nav><a href="/">Lustria</a> · <a href="/collection">Collection</a> · <a href="/about">About</a> · <a href="/custom-order">Custom inquiry</a> · <a href="/customer-care">Customer care</a></nav>'
+  const links = '<nav><a href="/">Lustria</a> · <a href="/jewellery">Jewellery</a> · <a href="/gemstones">Gemstones</a> · <a href="/custom-order">Custom Jewellery</a> · <a href="/about">About</a> · <a href="/customer-care">Customer care</a></nav>'
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, () =>
     `<div id="root"><noscript><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${links}</main></noscript></div>`)
 }

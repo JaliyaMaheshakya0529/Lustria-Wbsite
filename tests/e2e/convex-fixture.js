@@ -3,13 +3,19 @@ const baseProduct = {
   imageId: 'fixture-image', imageUrl: '/logo.png', available: true, featured: false, revision: 0,
 }
 
-export async function mockCatalogue(context, { unavailable = () => false } = {}) {
+export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null } = {}) {
   const products = [
     { ...baseProduct, _id: 'ring', productNo: 50, name: 'Silver Ring', category: 'Rings', price: 1000, featured: true },
     { ...baseProduct, _id: 'pendant', productNo: 51, name: 'Sapphire Pendant', category: 'Necklaces', price: 5000 },
     { ...baseProduct, _id: 'earrings', productNo: 52, name: 'Sapphire Earrings', category: 'Earrings', price: 9000 },
     { ...baseProduct, _id: 'hidden', productNo: 53, name: 'Hidden Ring', category: 'Rings', price: 7000, available: false },
   ]
+  if (withGemstones) {
+    products.push(
+      { ...baseProduct, _id: 'sapphire', productNo: 54, name: 'Loose Blue Sapphire', category: 'Gemstones', price: 4500, weight: '1.2 ct' },
+      { ...baseProduct, _id: 'garnet', productNo: 55, name: 'Loose Red Garnet', gemstone: 'Garnet', category: 'Gemstones', price: 2500 },
+    )
+  }
   const calls = []
   const tokens = () => {
     const iat = Math.floor(Date.now() / 1000)
@@ -33,15 +39,20 @@ export async function mockCatalogue(context, { unavailable = () => false } = {})
       case 'products:getByLegacyId': return null
       case 'products:collectionFacets': return visible.map(({ category, gemstone }) => ({ category, gemstone, count: 1 }))
       case 'products:collectionPriceBounds': {
-        const prices = visible.map(product => product.price)
-        return { min: Math.min(...prices), max: Math.max(...prices) }
+        const prices = visible.filter(product => args.looseGemstones === undefined ||
+          (product.category === 'Gemstones') === args.looseGemstones).map(product => product.price)
+        return prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null
       }
       case 'products:listCollection': {
         const page = visible.filter(product =>
           (!args.category || product.category === args.category) &&
+          (!args.excludeGemstones || product.category !== 'Gemstones') &&
+          (!args.gemstone || product.gemstone === args.gemstone) &&
           product.price >= (args.minPrice ?? 0) && product.price <= (args.maxPrice ?? Infinity) &&
           (!args.search || product.name.toLowerCase().includes(args.search.toLowerCase())))
-        return { page, isDone: true, continueCursor: '' }
+        if (args.sort === 'price-low') page.sort((a, b) => a.price - b.price)
+        if (args.sort === 'price-high') page.sort((a, b) => b.price - a.price)
+        return { page: page.slice(0, args.paginationOpts.numItems), isDone: true, continueCursor: '' }
       }
       case 'products:adminStatus': return true
       case 'products:listAdmin': return products
@@ -65,9 +76,16 @@ export async function mockCatalogue(context, { unavailable = () => false } = {})
       send({ type: 'Transition', startVersion: version, endVersion, modifications })
       version = endVersion
     }
-    const result = ({ queryId, udfPath, args }) => ({
-      type: 'QueryUpdated', queryId, value: getResult(udfPath, args[0]), logLines: [], journal: null,
-    })
+    const result = ({ queryId, udfPath, args }) => {
+      let error = queryError(udfPath, args[0])
+      if (legacy) {
+        const extraField = ['looseGemstones', 'excludeGemstones'].find(key => Object.hasOwn(args[0], key))
+        if (extraField) error = `ArgumentValidationError: Object contains extra field \`${extraField}\` that is not in the validator.`
+      }
+      return error
+        ? { type: 'QueryFailed', queryId, errorMessage: error, errorData: null, logLines: [], journal: null }
+        : { type: 'QueryUpdated', queryId, value: getResult(udfPath, args[0]), logLines: [], journal: null }
+    }
     socket.onMessage(raw => {
       const message = JSON.parse(raw)
       if (message.type === 'ModifyQuerySet') {

@@ -3,6 +3,11 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/More-pages/Shop/Shop.html"
+  to = "/collection"
+  status = 301
+
+[[redirects]]
   from = "/admin/*"
   to = "/admin/index.html"
   status = 200

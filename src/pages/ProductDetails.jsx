@@ -13,6 +13,7 @@ import { productMetadata } from '../utils/metadata'
 import usePageMetadata from '../hooks/usePageMetadata'
 import { followLink } from '../utils/navigation'
 import RingSizing from '../components/RingSizing'
+import { gemstoneCategory } from '../utils/catalogue'
 import '../styles/ProductCode.css'
 
 export default function ProductDetails({ productId, onNavigate }) {
@@ -41,10 +42,8 @@ export default function ProductDetails({ productId, onNavigate }) {
     }
   }, [product, code, productId])
 
-  const collectionHref = window.history.state?.collection || '/collection'
-
   if (isLoading) {
-    return <CatalogueLoading><ProductPageSkeleton /></CatalogueLoading>
+    return <CatalogueLoading pageTitle="This piece is unavailable"><ProductPageSkeleton /></CatalogueLoading>
   }
   if (!product) {
     // Invalid and deleted product URLs use the SAME site's 404 design,
@@ -52,11 +51,18 @@ export default function ProductDetails({ productId, onNavigate }) {
     return <NotFound onNavigate={onNavigate} />
   }
 
+  const isGemstone = product.category === gemstoneCategory
+  const collectionHref = window.history.state?.collection || (isGemstone ? '/gemstones' : '/jewellery')
+  const collectionLabel = {
+    '/collection': 'Collection',
+    '/jewellery': 'Jewellery',
+    '/gemstones': 'Gemstones',
+  }[collectionHref.split('?')[0]] || 'Collection'
   const price = `LKR ${Number(product.price).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`
   const canonicalPath = code ? `/product/${code}` : null
   const productLink = canonicalPath ? `${window.location.origin}${canonicalPath}` : window.location.href
   const inquiry = [
-    'Hello Lustria, I would like to inquire about this jewellery piece:',
+    isGemstone ? 'Hello Lustria, I would like to inquire about this loose gemstone:' : 'Hello Lustria, I would like to inquire about this jewellery piece:',
     `Product: ${product.name}`,
     ...(code ? [`Product ID: ${code}`] : []),
     `Price: ${price}`,
@@ -67,7 +73,7 @@ export default function ProductDetails({ productId, onNavigate }) {
   const specs = [
     ['Category', product.category],
     ['Gemstone', product.gemstone],
-    ['Metal', product.metal],
+    ['Metal', isGemstone ? null : product.metal],
     ['Dimensions', product.dimensions],
     ['Weight', product.weight],
     ['Size', product.size],
@@ -81,7 +87,7 @@ export default function ProductDetails({ productId, onNavigate }) {
         <nav className="lpd-breadcrumb" aria-label="Breadcrumb">
           <a href="/" onClick={event => followLink(event, () => onNavigate('/'))}>Home</a>
           <span aria-hidden="true">/</span>
-          <a href={collectionHref} onClick={event => followLink(event, () => onNavigate(collectionHref))}>Collection</a>
+          <a href={collectionHref} onClick={event => followLink(event, () => onNavigate(collectionHref))}>{collectionLabel}</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{product.name}</span>
         </nav>
@@ -97,7 +103,7 @@ export default function ProductDetails({ productId, onNavigate }) {
             <h1>{product.name}</h1>
             {code && <p className="lpd-product-code">Product ID: {code}</p>}
             <p className="lpd-price">{price}</p>
-            <span className="lpd-availability">Made to order</span>
+            {!isGemstone && <span className="lpd-availability">Made to order</span>}
             {product.description && <p className="lpd-description">{product.description}</p>}
             {whatsappHref && (
               <a className="lpd-whatsapp" href={whatsappHref} onClick={() => track("product")} target="_blank" rel="noopener noreferrer">
@@ -110,12 +116,14 @@ export default function ProductDetails({ productId, onNavigate }) {
             )}
             <div className="lpd-help">
               {product.dispatch?.trim() && <p><strong>Dispatch estimate</strong> {product.dispatch}</p>}
-              {whatsappHref && <p>Ask us to confirm fit, production time, delivery costs and any return options before ordering.</p>}
+              {whatsappHref && <p>{isGemstone
+                ? 'Ask us to confirm stone details, availability, delivery costs and any return options before ordering.'
+                : 'Ask us to confirm fit, production time, delivery costs and any return options before ordering.'}</p>}
               <a href="/customer-care" onClick={event => followLink(event, () => onNavigate('/customer-care'))}>Delivery and customer care</a>
             </div>
             {specs.length > 0 && (
               <div className="lpd-specs">
-                <h2>Product Details</h2>
+                <h2>{isGemstone ? 'Gemstone Details' : 'Product Details'}</h2>
                 <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               </div>
             )}

@@ -13,6 +13,8 @@ const COLOMBO_OFFSET_MS = 330 * 60 * 1000;
 const PAGE_NAMES: Record<string, string> = {
   "/": "Home",
   "/collection": "Collection",
+  "/jewellery": "Jewellery",
+  "/gemstones": "Gemstones",
   "/custom-order": "Custom inquiries",
   "/customer-care": "Customer care",
   "/about": "About Lustria",

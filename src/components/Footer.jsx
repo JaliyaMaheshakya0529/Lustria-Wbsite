@@ -1,44 +1,41 @@
 import { contactLink, customOrderLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
 import { useInquiryTracking } from '../hooks/useInquiryTracking'
+import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
 import '../styles/Footer.css'
 
 const currentYear = new Date().getFullYear()
-const categories = [
-  ['Gemstones', 'Loose Gemstones'],
-  ['Rings', 'Rings'],
-  ['Necklaces', 'Necklaces'],
-]
 
 export default function Footer({ onNavigate }) {
   const trackInquiry = useInquiryTracking()
   return (
     <footer className="footer" id="contact">
       <div className="footer-content">
-        <div className="footer-col">
-          <h4>Lustria Gem &amp; Jewellery</h4>
-          <p>Handcrafted natural gemstones and bespoke sterling silver jewelry designed with precision and elegance.</p>
+        <div className="footer-col footer-brand">
+          <h2>Lustria Gem &amp; Jewellery</h2>
+          <p>Handcrafted sterling silver jewellery with natural gemstones.</p>
         </div>
 
         <div className="footer-col">
-          <h4>Explore</h4>
+          <h2>Explore</h2>
           <ul>
-            {categories.map(([category, label]) => (
+            {jewelleryCategories.map(category => (
               <li key={category}>
-                <a href={`/collection?category=${category}`}
-                  onClick={(event) => followLink(event, () => onNavigate('/collection', category))}>{label}</a>
+                <a href={jewelleryCategoryHref(category)}
+                  onClick={event => followLink(event, () => onNavigate('/jewellery', category))}>{category}</a>
               </li>
             ))}
+            <li><a href="/gemstones" onClick={event => followLink(event, () => onNavigate('/gemstones'))}>Loose Gemstones</a></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h4>Connect</h4>
+          <h2>Connect</h2>
           <ul>
             {contactLink && <li><a href={contactLink} onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
-            {customOrderLink && <li><a href={customOrderLink}>Custom Inquiries</a></li>}
+            <li><a href={customOrderLink} onClick={event => followLink(event, () => onNavigate(customOrderLink))}>Custom Inquiries</a></li>
             <li>Ja-Ela, Sri Lanka</li>
-            <li><a href="/customer-care">Customer care &amp; privacy</a></li>
+            <li><a href="/customer-care" onClick={event => followLink(event, () => onNavigate('/customer-care'))}>Customer care &amp; privacy</a></li>
           </ul>
         </div>
       </div>

@@ -4,13 +4,13 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/ProductCode.css'
 
-import { usePaginatedQuery, useQuery } from 'convex/react'
+import { usePaginatedQuery, useQueries, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import ProductCard from '../components/ProductCard'
 import PriceRange from '../components/PriceRange'
 import { CatalogueLoading } from '../components/CatalogueData'
+import { gemstoneCategory, jewelleryCategories } from '../utils/catalogue'
 
-const baseCategories = ['All', 'Rings', 'Earrings', 'Necklaces', 'Gemstones']
 const PAGE_SIZE = 24
 
 function readPrice(value) {
@@ -25,9 +25,26 @@ const sortOptions = [
   { value: 'price-high', label: 'Price: High to Low' }
 ]
 
-export default function Collection({ restorePosition, selectedCategory = 'All', onFilterChange, onNavigate }) {
+export default function Collection({ path, restorePosition, selectedCategory, onFilterChange, onNavigate }) {
+  const isGemstones = path === '/gemstones'
+  const isJewellery = path === '/jewellery'
+  const isScoped = isGemstones || isJewellery
   const facets = useQuery(api.products.collectionFacets)
-  const priceBounds = useQuery(api.products.collectionPriceBounds)
+  const boundsRequest = useMemo(() => isScoped ? {
+    scopedBounds: { query: api.products.collectionPriceBounds, args: { looseGemstones: isGemstones } },
+  } : {}, [isScoped, isGemstones])
+  const { scopedBounds } = useQueries(boundsRequest)
+  // Older deployments reject the new argument before running the function.
+  const legacyBackend = scopedBounds instanceof Error &&
+    scopedBounds.message.includes('ArgumentValidationError') && scopedBounds.message.includes('looseGemstones')
+  const globalBounds = useQuery(api.products.collectionPriceBounds, !isScoped || (legacyBackend && isJewellery) ? {} : 'skip')
+  const gemstoneRange = legacyBackend && isGemstones ? { category: gemstoneCategory, paginationOpts: { numItems: 1, cursor: null } } : null
+  const lowest = useQuery(api.products.listCollection, gemstoneRange ? { ...gemstoneRange, sort: 'price-low' } : 'skip')
+  const highest = useQuery(api.products.listCollection, gemstoneRange ? { ...gemstoneRange, sort: 'price-high' } : 'skip')
+  let priceBounds = isScoped && !legacyBackend ? scopedBounds : globalBounds
+  if (lowest?.page.length && highest?.page.length) {
+    priceBounds = { min: lowest.page[0].price, max: highest.page[0].price }
+  }
   const params = new URLSearchParams(window.location.search)
   const [, refresh] = useState(0)
   const selectedGemstone = params.get('gem') || 'All'
@@ -68,15 +85,20 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
   const searching = Boolean(searchTerm || minPrice !== undefined || maxPrice !== undefined)
   const collectionQuery = {
     ...(category !== undefined ? { category } : {}),
+    ...(isJewellery && !legacyBackend ? { excludeGemstones: true } : {}),
     ...(gemstone !== undefined ? { gemstone } : {}),
     ...(appliedFilters.search ? { search: appliedFilters.search } : {}),
     ...(appliedFilters.minPrice !== undefined ? { minPrice: appliedFilters.minPrice } : {}),
     ...(appliedFilters.maxPrice !== undefined ? { maxPrice: appliedFilters.maxPrice } : {}),
     sort: sortBy,
   }
-  const { results: products, status, loadMore } = usePaginatedQuery(api.products.listCollection, collectionQuery, {
+  const { results, status, loadMore } = usePaginatedQuery(api.products.listCollection,
+    isJewellery && scopedBounds === undefined ? 'skip' : collectionQuery, {
     initialNumItems: PAGE_SIZE,
   })
+  const products = useMemo(() => isJewellery && legacyBackend
+    ? results.filter(product => product.category !== gemstoneCategory) : results,
+  [results, isJewellery, legacyBackend])
   const restored = useRef(null)
   useLayoutEffect(() => {
     if (!restorePosition || restored.current === restorePosition || status === 'LoadingFirstPage' || status === 'LoadingMore') return
@@ -88,15 +110,21 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
     window.scrollTo({ top: restorePosition.top, behavior: 'instant' })
   }, [restorePosition, status, products.length, loadMore])
   const isLoading = status === 'LoadingFirstPage'
-  const categories = useMemo(() => [...new Set([...baseCategories, ...(facets ?? []).map(item => item.category)])], [facets])
-  const gemstones = useMemo(() => ['All', ...new Set((facets ?? []).map(item => item.gemstone).filter(Boolean))].sort(
+  const scopedFacets = useMemo(() => (facets ?? []).filter(item => {
+    if (isGemstones) return item.category === gemstoneCategory
+    if (isJewellery) return item.category !== gemstoneCategory
+    return true
+  }), [facets, isGemstones, isJewellery])
+  const categories = ['All', ...new Set([...jewelleryCategories, ...scopedFacets.map(item => item.category),
+    ...(isJewellery ? [] : [gemstoneCategory])])]
+  const gemstones = useMemo(() => ['All', ...new Set(scopedFacets.map(item => item.gemstone).filter(Boolean))].sort(
     (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
-  ), [facets])
-  const total = useMemo(() => facets?.reduce((count, item) => (
+  ), [scopedFacets])
+  const total = scopedFacets.reduce((count, item) => (
     (!category || item.category === category) && (!gemstone || item.gemstone === gemstone)
       ? count + item.count
       : count
-  ), 0), [facets, category, gemstone])
+  ), 0)
 
   // Lock the background while the mobile drawer is open. Support Esc and
   // restore focus to the button that opened the drawer.
@@ -133,22 +161,26 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
 
   useScrollReveal(products)
 
-  const hasActiveFilters = searching || selectedCategory !== 'All' || selectedGemstone !== 'All' || sortBy !== 'featured'
+  const hasActiveFilters = searching || (!isGemstones && selectedCategory !== 'All') || selectedGemstone !== 'All' || sortBy !== 'featured'
 
   const resetFilters = () => {
+    window.history.replaceState(window.history.state, '', path)
     onFilterChange('All')
-    window.history.replaceState(window.history.state, '', '/collection')
-    refresh(version => version + 1)
   }
 
+  const heading = isGemstones ? 'Loose Gemstones' : isJewellery ? category || 'Jewellery' : 'The Entire Collection'
+  const itemLabel = isGemstones ? 'gemstones' : 'creations'
+  const description = isGemstones
+    ? 'Explore natural loose gemstones. Filter by stone type or inquire about a stone for your next piece.'
+    : 'Handcrafted solid 925 sterling silver jewellery set with natural gemstones.'
+
+  if (scopedBounds instanceof Error && !legacyBackend) throw scopedBounds
 
   return (
     <section className="shop-section" data-result-count={products.length}>
       <header className="shop-header reveal-on-scroll">
-        <h1 className="shop-heading">The Entire Collection</h1>
-        <p className="shop-sub">
-          Handcrafted solid 925 sterling silver jewelry set with natural gemstones.
-        </p>
+        <h1 className="shop-heading">{heading}</h1>
+        <p className="shop-sub">{description}</p>
       </header>
 
       <div className="shop-controls-bar">
@@ -178,7 +210,7 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
           {isLoading ? (
             <Skeleton className="skeleton-count" />
           ) : (
-            <>Showing <strong>{products.length}</strong>{!searching && total > products.length ? ` of ${total}` : ''} creations</>
+            <>Showing <strong>{products.length}</strong>{!searching && total > products.length ? ` of ${total}` : ''} {itemLabel}</>
           )}
         </span>
 
@@ -223,10 +255,13 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
             </button>
           </div>
 
-          <label className="filter-group filter-input">Search pieces<input type="search" maxLength={100} value={search} placeholder="Name, stone or product code" onChange={event => update('q',event.target.value)} /></label>
+          <label className="filter-group filter-input">
+            {isGemstones ? 'Search gemstones' : 'Search pieces'}
+            <input type="search" maxLength={100} value={search} placeholder="Name, stone or product code" onChange={event => update('q', event.target.value)} />
+          </label>
           <PriceRange bounds={priceBounds} minPrice={minPrice} maxPrice={maxPrice}
             onChange={(key, value, boundary) => update(key, value === boundary ? '' : value)} />
-          <div className="filter-group">
+          {!isGemstones && <div className="filter-group">
             <h4 className="filter-title">Category</h4>
             <div className="filter-pills">
               {categories.map((cat) => (
@@ -241,7 +276,7 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           <div className="filter-group">
             <h4 className="filter-title">Gemstone</h4>
@@ -271,16 +306,16 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
           {isLoading ? (
             <CatalogueLoading key={JSON.stringify(collectionQuery)}>
               <div className="shop-grid">
-                <LoadingStatus>Loading jewellery collection…</LoadingStatus>
+                <LoadingStatus>{isGemstones ? 'Loading gemstones…' : 'Loading jewellery collection…'}</LoadingStatus>
                 <ProductCardSkeletons count={6} />
               </div>
             </CatalogueLoading>
           ) : products.length === 0 && status === 'Exhausted' ? (
             <div className="shop-empty reveal-on-scroll">
-              <p className="shop-empty-text">No creations match the selected filters.</p>
-              <button type="button" className="btn-primary" onClick={resetFilters}>
+              <p className="shop-empty-text">{hasActiveFilters ? `No ${itemLabel} match the selected filters.` : isGemstones ? 'No loose gemstones are listed at the moment.' : 'No pieces are listed at the moment.'}</p>
+              {hasActiveFilters && <button type="button" className="btn-primary" onClick={resetFilters}>
                 Clear All Filters
-              </button>
+              </button>}
             </div>
           ) : (
             <>
@@ -294,7 +329,7 @@ export default function Collection({ restorePosition, selectedCategory = 'All', 
                 <div className="shop-load-more">
                   {products.length === 0 && status === 'CanLoadMore' && <p>No matches in the products checked so far.</p>}
                   <button type="button" className="btn-primary" disabled={status === 'LoadingMore'} onClick={() => loadMore(PAGE_SIZE)}>
-                    {status === 'LoadingMore' ? 'Loading creations…' : 'Load More'}
+                    {status === 'LoadingMore' ? `Loading ${itemLabel}…` : 'Load More'}
                   </button>
                 </div>
               )}

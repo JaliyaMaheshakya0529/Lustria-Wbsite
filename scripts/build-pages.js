@@ -1,7 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
-import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin } from '../src/utils/metadata.js'
+import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin, escapeHtml } from '../src/utils/metadata.js'
 import { getWhatsappNumber } from '../src/utils/whatsappNumber.js'
+import { compactHeroImages, heroImageSizes, wideHeroImage, wideHeroMedia } from '../src/utils/heroImages.js'
 
 const env = loadEnv('production', process.cwd())
 const convexUrl = env.VITE_CONVEX_URL
@@ -16,12 +17,17 @@ if (process.env.CONTEXT === 'production' && !getWhatsappNumber(env.VITE_WHATSAPP
   throw new Error('Set VITE_WHATSAPP_NUMBER to the business number in international format before deploying.')
 }
 const index = await readFile('dist/index.html', 'utf8')
+const heroPreloads = [
+  ...compactHeroImages.map(({ media, srcSet }) =>
+    `<link rel="preload" as="image" type="image/webp" media="${escapeHtml(media)}" imagesrcset="${srcSet}" imagesizes="${heroImageSizes}" fetchpriority="high">`),
+  `<link rel="preload" as="image" href="${wideHeroImage}" media="${escapeHtml(wideHeroMedia)}" fetchpriority="high">`,
+].join('\n')
 const organization = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Lustria Gem & Jewellery', url: siteOrigin, logo: siteOrigin + '/logo.png', address: { '@type': 'PostalAddress', addressLocality: 'Ja-Ela', addressCountry: 'LK' } }
 for (const [path, metadata] of Object.entries(pageMetadata)) {
   const dir = path === '/' ? 'dist' : 'dist' + path
   await mkdir(dir, { recursive: true })
   const html = metadata.robots ? index : renderFallback(index, metadata.title.split(' | ')[0], metadata.description)
-  const page = path === '/' ? html.replace('</head>', '<link rel="preload" as="image" href="/bg-img.jpg"></head>') : html
+  const page = path === '/' ? html.replace('</head>', `${heroPreloads}\n</head>`) : html
   await writeFile(dir + '/index.html', renderMetadata(page, metadata, metadata.robots ? null : path, path === '/' ? organization : null))
 }
 await writeFile('dist/404.html', renderMetadata(index, notFoundMetadata))

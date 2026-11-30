@@ -2,23 +2,27 @@ import { Component, createContext, useContext, useEffect, useState } from 'react
 
 const RetryContext = createContext(() => {})
 
-function CatalogueUnavailable({ retry }) {
+function CatalogueUnavailable({ retry, pageTitle }) {
+  const Heading = pageTitle ? 'h1' : 'h2'
   return (
-    <div className="catalogue-unavailable">
-      <p role="status">Jewellery is temporarily unavailable.</p>
-      <button type="button" className="btn-primary" onClick={retry}>Try again</button>
+    <div className={`catalogue-unavailable${pageTitle ? ' catalogue-unavailable--page' : ''}`}>
+      <div className="catalogue-unavailable-panel">
+        <Heading>{pageTitle || 'Something went wrong'}</Heading>
+        <p role="status">We couldn’t load these pieces. Check your connection or try again in a moment.</p>
+        <button type="button" className="btn-primary" onClick={retry}>Try again</button>
+      </div>
     </div>
   )
 }
 
-export function CatalogueLoading({ children }) {
+export function CatalogueLoading({ children, pageTitle }) {
   const retry = useContext(RetryContext)
   const [timedOut, setTimedOut] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setTimedOut(true), 8000)
     return () => clearTimeout(timer)
   }, [])
-  return timedOut ? <CatalogueUnavailable retry={retry} /> : children
+  return timedOut ? <CatalogueUnavailable retry={retry} pageTitle={pageTitle} /> : children
 }
 
 export class CatalogueBoundary extends Component {
@@ -31,7 +35,7 @@ export class CatalogueBoundary extends Component {
   retry = () => this.setState(({ attempt }) => ({ failed: false, attempt: attempt + 1 }))
 
   render() {
-    if (this.state.failed) return <CatalogueUnavailable retry={this.retry} />
+    if (this.state.failed) return <CatalogueUnavailable retry={this.retry} pageTitle={this.props.pageTitle} />
     return (
       <RetryContext.Provider value={this.retry} key={this.state.attempt}>
         {this.props.children}

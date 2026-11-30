@@ -11,11 +11,11 @@ const aboutPhotos = import.meta.glob('../assets/about/*.webp', {
 
 function StoryImage({ image, alt, className = '' }) {
   const src = aboutPhotos[`../assets/about/${image}.webp`]
-  if (!src) return null
 
   return (
-    <div className={`about-photo skeleton-media ${className}`}>
-      <LoadingImage key={src} src={src} alt={alt} loading={image === 'hero' ? 'eager' : 'lazy'} />
+    <div className={`about-photo ${className}`}>
+      <span className="about-photo-placeholder" aria-hidden="true" />
+      {src && <LoadingImage key={src} src={src} alt={alt} loading={image === 'hero' ? 'eager' : 'lazy'} />}
     </div>
   )
 }
@@ -63,7 +63,7 @@ export default function About({ onExplore }) {
       <section className="about-hero" aria-labelledby="about-page-heading">
         <div className="about-container about-hero-grid">
           <div className="about-hero-copy reveal-on-scroll">
-            <h1 id="about-page-heading">ABOUT LUSTRIA</h1>
+            <h1 id="about-page-heading">About Lustria</h1>
             <p className="about-script">Jewellery with a story</p>
             <p className="about-lead">
               We believe the most meaningful jewellery begins with something personal:
@@ -77,9 +77,9 @@ export default function About({ onExplore }) {
       <Divider />
 
       <section id="about-story" className="about-section" aria-labelledby="about-story-title">
-        <div className="about-container about-story-grid">
-          <h2 id="about-story-title" className="about-heading reveal-on-scroll">OUR STORY</h2>
-          <div className="about-body reveal-on-scroll">
+        <div className="about-container about-editorial-grid">
+          <div className="about-editorial-copy reveal-on-scroll">
+            <h2 id="about-story-title" className="about-heading">Our Story</h2>
             <p>
               Lustria grew from a love for the beauty and individuality of Sri Lankan gemstones.
               No two natural stones are exactly alike. We wanted our jewellery to celebrate
@@ -92,6 +92,7 @@ export default function About({ onExplore }) {
               creating pieces with a personal connection.
             </p>
           </div>
+          <StoryImage image="story" alt="A blue sapphire and a sterling silver ring on a jeweller’s workbench" className="about-editorial-image about-story-image" />
         </div>
       </section>
 
@@ -101,7 +102,7 @@ export default function About({ onExplore }) {
         <div className="about-container about-editorial-grid">
           <StoryImage image="inspiration" alt="Gemstones and jewellery that inspire Lustria designs" className="about-editorial-image" />
           <div className="about-editorial-copy reveal-on-scroll">
-            <h2 id="about-inspiration-title" className="about-heading">WHERE OUR INSPIRATION COMES FROM</h2>
+            <h2 id="about-inspiration-title" className="about-heading">Where Our Inspiration Comes From</h2>
             <p>
               Inspiration often begins with the gemstone itself: the depth of a sapphire,
               the softness of a rose-toned stone, or the natural variations that make
@@ -119,9 +120,9 @@ export default function About({ onExplore }) {
       <Divider />
 
       <section className="about-section" aria-labelledby="about-solutions-title">
-        <div className="about-container about-editorial-grid about-editorial-reverse">
+        <div className="about-container about-editorial-grid">
           <div className="about-editorial-copy reveal-on-scroll">
-            <h2 id="about-solutions-title" className="about-heading">WHAT WE CAN CREATE FOR YOU</h2>
+            <h2 id="about-solutions-title" className="about-heading">What We Can Create for You</h2>
             <p>
               Finding something meaningful should feel exciting, not difficult.
               Whether you have a clear idea or only a gemstone colour in mind,
@@ -143,7 +144,7 @@ export default function About({ onExplore }) {
       <section className="about-section about-process" aria-labelledby="about-process-title">
         <div className="about-container">
           <div className="about-process-heading reveal-on-scroll">
-            <h2 id="about-process-title" className="about-heading">HOW YOUR JEWELLERY COMES TO LIFE</h2>
+            <h2 id="about-process-title" className="about-heading">How Your Jewellery Comes to Life</h2>
             <p>From the first gemstone to the finished piece, every step begins with intention.</p>
           </div>
           <div className="about-process-grid">
@@ -165,7 +166,7 @@ export default function About({ onExplore }) {
 
       <section className="about-closing about-section" aria-labelledby="about-closing-title">
         <div className="about-container reveal-on-scroll">
-          <h2 id="about-closing-title" className="about-heading">LET'S CREATE SOMETHING PERSONAL</h2>
+          <h2 id="about-closing-title" className="about-heading">Let’s Create Something Personal</h2>
           <p>Discover a design you love, or begin with your own idea. We would love to help bring it to life.</p>
           <button type="button" className="btn-primary" onClick={onExplore}>Discover the Collection</button>
         </div>

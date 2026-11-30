@@ -6,7 +6,46 @@ import Reviews from '../components/Reviews'
 import { CatalogueBoundary } from '../components/CatalogueData'
 import useScrollReveal from '../hooks/useScrollReveal'
 import { customOrderLink } from '../utils/inquiries'
+import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
+import { useQueries } from 'convex/react'
+import { api } from '../../convex/_generated/api'
+import LoadingImage from '../components/LoadingImage'
+import { compactHeroImages, heroImageSizes, wideHeroImage } from '../utils/heroImages'
 import '../styles/Home.css'
+
+const homeCategories = [
+  ...jewelleryCategories.map(category => ({ category, label: category, path: '/jewellery', href: jewelleryCategoryHref(category) })),
+  { category: 'Gemstones', label: 'Loose Gemstones', path: '/gemstones', href: '/gemstones' },
+]
+const categoryPreviews = Object.fromEntries(homeCategories.map(({ category }) => [category, {
+  query: api.products.listCollection,
+  args: { category, sort: 'featured', paginationOpts: { numItems: 1, cursor: null } },
+}]))
+
+function ShopByCategory({ onNavigate }) {
+  const previews = useQueries(categoryPreviews)
+
+  return (
+    <section className="home-categories reveal-on-scroll" aria-labelledby="home-categories-title">
+      <h2 id="home-categories-title">Shop by Category</h2>
+      <ul>
+        {homeCategories.map(({ category, label, path, href }) => {
+          const imageUrl = previews[category]?.page?.[0]?.imageUrl
+          return (
+            <li key={category}>
+              <a href={href} onClick={event => followLink(event, () => onNavigate(path, path === '/jewellery' ? category : null))}>
+                <span className="home-category-image" aria-hidden="true">
+                  {imageUrl && <LoadingImage key={imageUrl} src={imageUrl} alt="" loading="lazy" />}
+                </span>
+                <span className="home-category-label">{label}<span aria-hidden="true">↗</span></span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
 
 export default function Home({ onExplore, onNavigate }) {
   useScrollReveal()
@@ -14,6 +53,12 @@ export default function Home({ onExplore, onNavigate }) {
   return (
     <>
       <section className="hero-minimal">
+        <picture className="hero-background" aria-hidden="true">
+          {compactHeroImages.map(({ media, srcSet }) => (
+            <source key={media} media={media} type="image/webp" srcSet={srcSet} sizes={heroImageSizes} />
+          ))}
+          <img src={wideHeroImage} alt="" fetchPriority="high" decoding="async" />
+        </picture>
         <div className="hero-content reveal-on-scroll">
           <h1 className="hero-brand-name">Lustria Gem &amp; Jewellery</h1>
           <p className="hero-script-tagline">A gem for everyone</p>
@@ -22,28 +67,21 @@ export default function Home({ onExplore, onNavigate }) {
           </p>
           <div className="hero-actions">
             <a
-              href="/collection"
+              href="/jewellery"
               className="btn-primary"
               onClick={event => followLink(event, onExplore)}
             >
-              Explore Collection
+              Explore Jewellery
             </a>
-            {customOrderLink && (
-              <a href={customOrderLink} className="btn-outline">
-                Custom Order
-              </a>
-            )}
+            <a href={customOrderLink} className="btn-outline"
+              onClick={event => followLink(event, () => onNavigate(customOrderLink))}>
+              Custom Jewellery
+            </a>
           </div>
         </div>
       </section>
 
-      <div className="reveal-on-scroll">
-        <span className="ceperate" aria-hidden="true" />
-      </div>
-
-      <div className="reveal-on-scroll">
-        <OurWork />
-      </div>
+      <ShopByCategory onNavigate={onNavigate} />
 
       <div className="reveal-on-scroll">
         <span className="ceperate" aria-hidden="true" />
@@ -57,6 +95,10 @@ export default function Home({ onExplore, onNavigate }) {
 
       <div className="reveal-on-scroll">
         <span className="ceperate" aria-hidden="true" />
+      </div>
+
+      <div className="reveal-on-scroll">
+        <OurWork />
       </div>
 
       <div className="reveal-on-scroll">

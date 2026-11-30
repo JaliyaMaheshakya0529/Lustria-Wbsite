@@ -4,13 +4,13 @@ import { cycleFocus } from '../utils/focus'
 import { contactLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
 import { useInquiryTracking } from '../hooks/useInquiryTracking'
+import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
 import '../styles/Navbar.css'
 
-const categories = [
-  { name: 'Rings', filter: 'Rings' },
-  { name: 'Earrings', filter: 'Earrings' },
-  { name: 'Necklaces', filter: 'Necklaces' },
-  { name: 'Gemstones', filter: 'Gemstones' }
+const secondaryLinks = [
+  { label: 'Gemstones', path: '/gemstones' },
+  { label: 'Custom Jewellery', path: '/custom-order' },
+  { label: 'About', path: '/about' },
 ]
 
 function Chevron({ className = '' }) {
@@ -23,7 +23,7 @@ function Chevron({ className = '' }) {
   )
 }
 
-export default function Navbar({ onNavigate }) {
+export default function Navbar({ path: currentPath, onNavigate }) {
   const trackInquiry = useInquiryTracking()
   const toggleRef = useRef(null)
   const panelRef = useRef(null)
@@ -90,34 +90,36 @@ export default function Navbar({ onNavigate }) {
         aria-label="Close navigation" onClick={closeMenu} tabIndex={-1} />
       <nav ref={panelRef} id="mobile-nav-links" className="mobile-nav-panel"
         aria-label="Mobile navigation" data-lenis-prevent>
-        <a href="/" className="mobile-nav-link" onClick={(e) => go(e, '/')}>Home</a>
+        <a href="/" className="mobile-nav-link" aria-current={currentPath === '/' ? 'page' : undefined}
+          onClick={event => go(event, '/')}>Home</a>
 
         <div className="mobile-nav-collection">
           <div className="mobile-collection-row">
-            <a href="/collection" className="mobile-collection-link"
-              onClick={(e) => go(e, '/collection', 'All')}>Collection</a>
+            <a href="/jewellery" className="mobile-collection-link"
+              aria-current={currentPath === '/jewellery' ? 'page' : undefined}
+              onClick={(e) => go(e, '/jewellery')}>Jewellery</a>
             <button type="button" className={`mobile-collection-toggle ${mobileCollectionOpen ? 'is-active' : ''}`}
-              aria-label={mobileCollectionOpen ? 'Close collection categories' : 'Open collection categories'}
+              aria-label={mobileCollectionOpen ? 'Close jewellery categories' : 'Open jewellery categories'}
               aria-controls="mobile-collection-submenu" aria-expanded={mobileCollectionOpen}
               onClick={() => setMobileCollectionOpen((open) => !open)}>
               <Chevron className="mobile-collection-chevron" />
             </button>
           </div>
-          {mobileCollectionOpen && (
-            <ul className="mobile-collection-submenu" id="mobile-collection-submenu">
-              {categories.map(({ name, filter }) => (
-                <li key={name}>
-                  <a className="mobile-category-link"
-                    href={`/collection?category=${encodeURIComponent(filter)}`}
-                    onClick={(e) => go(e, '/collection', filter)}>{name}</a>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="mobile-collection-submenu" id="mobile-collection-submenu" hidden={!mobileCollectionOpen}>
+            {jewelleryCategories.map(category => (
+              <li key={category}>
+                <a className="mobile-category-link"
+                  href={jewelleryCategoryHref(category)}
+                  onClick={(e) => go(e, '/jewellery', category)}>{category}</a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <a href="/about" className="mobile-nav-link"
-          onClick={(e) => go(e, '/about')}>About</a>
+        {secondaryLinks.map(({ label, path }) => (
+          <a href={path} key={path} className="mobile-nav-link" aria-current={currentPath === path ? 'page' : undefined}
+            onClick={event => go(event, path)}>{label}</a>
+        ))}
       </nav>
     </div>,
     document.body
@@ -135,27 +137,31 @@ export default function Navbar({ onNavigate }) {
         <nav className="desktop-nav" aria-label="Main navigation">
           <ul className="nav-links">
             <li className="nav-item">
-              <a href="/" className="nav-link" onClick={(e) => go(e, '/')}>Home</a>
+              <a href="/" className="nav-link" aria-current={currentPath === '/' ? 'page' : undefined}
+                onClick={event => go(event, '/')}>Home</a>
             </li>
             <li className="nav-item dropdown-item">
-              <a href="/collection" className="nav-link desktop-collection-link"
-                onClick={(e) => go(e, '/collection', 'All')}>
-                Collection <Chevron className="dropdown-chevron" />
+              <a href="/jewellery" className="nav-link desktop-collection-link"
+                aria-current={currentPath === '/jewellery' ? 'page' : undefined}
+                onClick={(e) => go(e, '/jewellery')}>
+                Jewellery <Chevron className="dropdown-chevron" />
               </a>
               <ul className="dropdown-menu">
-                {categories.map(({ name, filter }) => (
-                  <li key={name}>
+                {jewelleryCategories.map(category => (
+                  <li key={category}>
                     <a className="dropdown-link"
-                      href={`/collection?category=${encodeURIComponent(filter)}`}
-                      onClick={(e) => go(e, '/collection', filter)}>{name}</a>
+                      href={jewelleryCategoryHref(category)}
+                      onClick={(e) => go(e, '/jewellery', category)}>{category}</a>
                   </li>
                 ))}
               </ul>
             </li>
-            <li className="nav-item">
-              <a href="/about" className="nav-link"
-                onClick={(e) => go(e, '/about')}>About</a>
-            </li>
+            {secondaryLinks.map(({ label, path }) => (
+              <li key={path} className="nav-item">
+                <a href={path} className="nav-link" aria-current={currentPath === path ? 'page' : undefined}
+                  onClick={event => go(event, path)}>{label}</a>
+              </li>
+            ))}
           </ul>
         </nav>
 

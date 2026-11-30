@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import "../styles/Reviews.css";
 // Customer-supplied excerpts. Recommendations are not star ratings.
 const reviews = [
@@ -16,49 +17,90 @@ const reviews = [
     quote: "My ring is so stunning and looking is elegant. Thankyou so much ❤️",
   },
 ];
-export default function Reviews() {
+const scrollSpeed = 28
+
+function ReviewCard({ review }) {
+  const initials = review.author.split(' ').slice(0, 2).map(name => name[0]).join('')
   return (
-    <section
-      className="reviews-section"
-      id="reviews"
-      aria-labelledby="reviews-title"
-    >
-      <div className="reviews-container">
-        <header className="reviews-heading">
-          <div>
-            <h2 id="reviews-title">Customer Experiences</h2>
-          </div>
-          <p>
-            A few words from the people who made our creations part of their
-            story.
-          </p>
-        </header>
-        <div className="reviews-grid">
-          {reviews.map((review) => (
-            <article className="review-card" key={review.author}>
-              <div className="review-card-top">
-                <span aria-hidden="true" className="review-quote-mark">
-                  “
-                </span>
-                </div>
-              <blockquote>{review.quote}</blockquote>
-              <footer>
-                <span className="review-avatar" aria-hidden="true">
-                  {review.author
-                    .split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-                <div>
-                  <strong>{review.author}</strong>
-                  <span>Customer story</span>
-                </div>
-              </footer>
-            </article>
-          ))}
+    <li className="review-card">
+      <span aria-hidden="true" className="review-quote-mark">“</span>
+      <blockquote>{review.quote}</blockquote>
+      <div className="review-author">
+        <span className="review-avatar" aria-hidden="true">{initials}</span>
+        <strong>{review.author}</strong>
+      </div>
+    </li>
+  )
+}
+
+export default function Reviews() {
+  const viewportRef = useRef(null)
+  const groupRef = useRef(null)
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    const group = groupRef.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let visible = false
+    let previous = 0
+    let carry = 0
+    let loopWidth = group.getBoundingClientRect().width
+
+    function advance(now) {
+      const elapsed = Math.min(50, now - (previous || now))
+      previous = now
+      if (loopWidth > 0) {
+        carry += elapsed * scrollSpeed / 1000
+        const pixels = Math.floor(carry)
+        if (pixels) {
+          carry -= pixels
+          viewport.scrollLeft = (viewport.scrollLeft + pixels) % loopWidth
+        }
+      }
+      frame = requestAnimationFrame(advance)
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame)
+      previous = 0
+      if (visible && !motion.matches) frame = requestAnimationFrame(advance)
+    }
+
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    const resize = new ResizeObserver(() => {
+      loopWidth = group.getBoundingClientRect().width
+    })
+    intersection.observe(viewport)
+    resize.observe(group)
+    motion.addEventListener('change', sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      intersection.disconnect()
+      resize.disconnect()
+      motion.removeEventListener('change', sync)
+    }
+  }, [])
+
+  return (
+    <section className="reviews-section" id="reviews" aria-labelledby="reviews-title">
+      <header className="reviews-heading">
+        <h2 id="reviews-title">Customer Experiences</h2>
+      </header>
+      <div className="reviews-viewport" ref={viewportRef}
+        tabIndex={0} role="region" aria-label="Customer reviews" data-lenis-prevent-horizontal>
+        <div className="reviews-track">
+          <ul className="reviews-group" ref={groupRef}>
+            {reviews.map(review => <ReviewCard key={review.author} review={review} />)}
+          </ul>
+          <ul className="reviews-group reviews-repeat" aria-hidden="true">
+            {reviews.map(review => <ReviewCard key={review.author} review={review} />)}
+          </ul>
         </div>
       </div>
     </section>
-  );
+  )
 }

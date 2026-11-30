@@ -2,6 +2,8 @@
   --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-script: 'Alex Brush', cursive;
+  --heading-size: clamp(2rem, 4.25vw, 3rem);
+  --subheading-size: clamp(1.25rem, 2.2vw, 1.65rem);
 
   --color-bg: #fdfbf7;
   --color-surface: #f9f6f0;
@@ -14,6 +16,19 @@
   --max-width: 1200px;
   --nav-height: 92px;
   --nav-height-mobile: 68px;
+}
+
+#main-content :is(h1, h2, h3, h4):not(.hero-brand-name), .footer .footer-col h2 {
+  font-family: var(--font-serif);
+  font-size: var(--heading-size);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#main-content :is(h3, h4), .footer .footer-col h2 {
+  --heading-size: var(--subheading-size);
 }
 
 *,
@@ -65,7 +80,6 @@ html.lenis body {
 }
 
 .ring-sizing {
-  padding: .75rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
@@ -74,15 +88,20 @@ html.lenis body {
 }
 
 .ring-sizing summary {
-  min-height: 24px;
+  min-height: 44px;
+  padding: .65rem .8rem;
   cursor: pointer;
   font-weight: 600;
 }
 
+.ring-sizing summary::marker { color: var(--color-gold-text); }
+
 .ring-sizing ol {
-  margin-top: .65rem;
-  padding-inline-start: 1.25rem;
+  margin: 0 .8rem .8rem;
+  padding-inline-start: 1.4rem;
 }
+
+.ring-sizing li + li { margin-top: .35rem; }
 
 .care-topics .ring-sizing { margin-top: .75rem; }
 

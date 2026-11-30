@@ -7,10 +7,12 @@ import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import Footer from './components/Footer'
+import ScrollToTop from './components/ScrollToTop'
 import SiteAnalyticsTracker from './components/SiteAnalyticsTracker'
 import usePageMetadata from './hooks/usePageMetadata'
 import { pageMetadata } from './utils/metadata'
 import { CatalogueBoundary } from './components/CatalogueData'
+import { cataloguePaths, gemstoneCategory } from './utils/catalogue'
 
 const Collection = lazy(() => import('./pages/Collection'))
 const CustomOrder = lazy(() => import('./pages/CustomOrder'))
@@ -20,9 +22,11 @@ const ProductDetails = lazy(() => import('./pages/ProductDetails'))
 const Admin = lazy(() => import('./pages/Admin'))
 
 function readLocation() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const category = new URLSearchParams(window.location.search).get('category') || 'All'
   return {
-    path: window.location.pathname.replace(/\/+$/, '') || '/',
-    category: new URLSearchParams(window.location.search).get('category') || 'All',
+    path,
+    category: path === '/gemstones' ? gemstoneCategory : path === '/jewellery' && category === gemstoneCategory ? 'All' : category,
   }
 }
 
@@ -38,7 +42,7 @@ function LoadingPage({ path, productId }) {
     <div className="page-loading skeleton-route">
       <LoadingStatus>Loading page…</LoadingStatus>
       <Skeleton className="skeleton-title skeleton-medium skeleton-route-heading" />
-      {path === '/collection' ? (
+      {cataloguePaths.includes(path) ? (
         <div className="shop-layout">
           <div className="shop-sidebar skeleton-stack" aria-hidden="true">
             <Skeleton className="skeleton-control" />
@@ -68,7 +72,8 @@ export default function App() {
   const lenisRef = useRef(null)
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
   const productId = readProductId(path)
-  const staticPage = path === '/' || path === '/collection' || path === '/about' || path === '/custom-order' || path === '/customer-care'
+  const isCatalogue = cataloguePaths.includes(path)
+  const staticPage = Boolean(pageMetadata[path]) && !isAdmin
   usePageMetadata(isAdmin ? pageMetadata['/admin'] : pageMetadata[path])
 
   const restoreScroll = useCallback(() => {
@@ -87,7 +92,7 @@ export default function App() {
     window.history.scrollRestoration = 'manual'
     const onPopState = () => {
       const location = readLocation()
-      const saved = location.path === '/collection' && window.history.state?.collectionPosition
+      const saved = cataloguePaths.includes(location.path) && window.history.state?.collectionPosition
       setLocation({ ...location, collectionPosition: saved })
       if (!saved) requestAnimationFrame(restoreScroll)
     }
@@ -126,11 +131,11 @@ export default function App() {
       ? `${nextPath}?category=${encodeURIComponent(nextCategory)}`
       : nextPath
     if (window.location.pathname + window.location.search + window.location.hash !== url) {
-      if (path === '/collection') {
+      if (isCatalogue) {
         const count = Number(document.querySelector('.shop-section')?.dataset.resultCount) || 0
         window.history.replaceState({ ...window.history.state, collectionPosition: { top: window.scrollY, count } }, '')
       }
-      window.history.pushState({ collection: path === '/collection' ? window.location.pathname + window.location.search : undefined }, '', url)
+      window.history.pushState({ collection: isCatalogue && readProductId(nextPath) ? window.location.pathname + window.location.search : undefined }, '', url)
     }
     setLocation(readLocation())
     restoreScroll()
@@ -153,7 +158,18 @@ export default function App() {
     previousPath.current = path
   }, [path])
 
-  const explore = () => navigateTo('/collection')
+  const explore = () => navigateTo('/jewellery')
+  const backToTop = () => {
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true })
+      else window.scrollTo({ top: 0, behavior: 'instant' })
+    } else if (lenisRef.current) {
+      lenisRef.current.scrollTo(0)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   if (isAdmin) return <Suspense fallback={<AdminAccessSkeleton />}><Admin /></Suspense>
 
@@ -161,21 +177,21 @@ export default function App() {
     <>
       {staticPage && <SiteAnalyticsTracker path={path} />}
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar onNavigate={navigateTo} />
+      <Navbar path={path} onNavigate={navigateTo} />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<LoadingPage path={path} productId={productId} />}>
           {path === '/' ? (
             <Home onExplore={explore} onNavigate={navigateTo} />
-          ) : path === '/collection' ? (
-            <CatalogueBoundary key="collection">
-              <Collection restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
+          ) : isCatalogue ? (
+            <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The jewellery catalogue is unavailable'}>
+              <Collection path={path} restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
             </CatalogueBoundary>
           ) : path === '/customer-care' ? <CustomerCare /> : path === '/about' ? (
             <About onExplore={explore} />
           ) : path === '/custom-order' ? (
             <CustomOrder />
           ) : productId ? (
-            <CatalogueBoundary key={productId}>
+            <CatalogueBoundary key={productId} pageTitle="This piece is unavailable">
               <ProductDetails productId={productId} onNavigate={navigateTo} />
             </CatalogueBoundary>
           ) : (
@@ -184,6 +200,7 @@ export default function App() {
         </Suspense>
       </main>
       <Footer onNavigate={navigateTo} />
+      <ScrollToTop onScrollToTop={backToTop} />
     </>
   )
 }

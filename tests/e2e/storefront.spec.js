@@ -98,8 +98,8 @@ test('mobile filters support keyboard focus and pass the collection accessibilit
 
 test('public pages pass the automated accessibility scan', async ({ page, context }) => {
   test.setTimeout(90_000)
-  await mockCatalogue(context)
-  for (const path of ['/', '/collection', '/product/LUS-00050', '/custom-order', '/about', '/customer-care']) {
+  await mockCatalogue(context, { withGemstones: true })
+  for (const path of ['/', '/collection', '/jewellery', '/gemstones', '/product/LUS-00050', '/product/LUS-00054', '/custom-order', '/about', '/customer-care']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const { violations } = await new AxeBuilder({ page })
@@ -108,6 +108,77 @@ test('public pages pass the automated accessibility scan', async ({ page, contex
       id, targets: nodes.map(node => node.target),
     })), path).toEqual([])
   }
+})
+
+test('homepage and desktop navigation lead to scoped catalogues with working product breadcrumbs', async ({ page, context }) => {
+  await mockCatalogue(context, { withGemstones: true })
+  await page.setViewportSize({ width: 869, height: 900 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main navigation' })
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  const header = page.getByRole('banner')
+  const inquiry = await header.getByRole('link', { name: 'Inquire', exact: true }).boundingBox()
+  expect(inquiry.x + inquiry.width).toBeLessThanOrEqual(869)
+  const categorySection = page.getByRole('region', { name: 'Shop by Category' })
+  await expect(categorySection.locator('img')).toHaveCount(4)
+  await categorySection.getByRole('link', { name: 'Earrings' }).click()
+  await expect(page).toHaveURL(/\/jewellery\?category=Earrings$/)
+  await expect(page.getByRole('heading', { name: 'Earrings', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Sapphire Earrings/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Silver Ring|Loose Blue Sapphire/ })).toHaveCount(0)
+  await nav.getByRole('link', { name: 'Jewellery', exact: true }).click()
+  await expect(page).toHaveURL(/\/jewellery$/)
+  await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toHaveCount(0)
+
+  await nav.getByRole('link', { name: 'Gemstones', exact: true }).click()
+  await expect(page).toHaveURL(/\/gemstones$/)
+  await expect(page.getByRole('heading', { name: 'Loose Gemstones' })).toBeVisible()
+  await expect(page.getByRole('slider', { name: 'Minimum price' })).toHaveValue('2500')
+  await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('4500')
+  await page.getByRole('button', { name: 'Sapphire', exact: true }).click()
+  await expect(page).toHaveURL(/\/gemstones\?gem=Sapphire$/)
+  await expect(page.getByRole('link', { name: /Loose Red Garnet|Silver Ring/ })).toHaveCount(0)
+  await page.getByRole('link', { name: /Loose Blue Sapphire/ }).click()
+  await expect(page.getByRole('heading', { name: 'Gemstone Details' })).toBeVisible()
+  await expect(page.getByText('Made to order', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Inquire via WhatsApp' })).toHaveAttribute('href', /loose%20gemstone.*LUS-00054/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/gemstones\?gem=Sapphire$/)
+  await page.getByRole('link', { name: /Loose Blue Sapphire/ }).click()
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Gemstones' }).click()
+  await expect(page).toHaveURL(/\/gemstones\?gem=Sapphire$/)
+  await page.getByRole('button', { name: 'Clear All Filters' }).click()
+  await expect(page).toHaveURL(/\/gemstones$/)
+  await expect(page.getByRole('link', { name: /Loose Red Garnet/ })).toBeVisible()
+
+  await page.goto('/collection?category=Gemstones')
+  await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Silver Ring/ })).toHaveCount(0)
+})
+
+test('mobile navigation exposes jewellery categories and the custom jewellery inquiry', async ({ page, context }) => {
+  await mockCatalogue(context, { withGemstones: true })
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/')
+  const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
+  const open = page.getByRole('button', { name: 'Open navigation' })
+  await open.click()
+  await expect(menu.getByRole('link', { name: 'Rings', exact: true })).toHaveCount(0)
+  await menu.getByRole('button', { name: 'Open jewellery categories' }).click()
+  await expect(menu.getByRole('button', { name: 'Close jewellery categories' })).toHaveAttribute('aria-expanded', 'true')
+  await menu.getByRole('link', { name: 'Rings', exact: true }).click()
+  await expect(page).toHaveURL(/\/jewellery\?category=Rings$/)
+  await expect(menu).toHaveCount(0)
+  await open.click()
+  await menu.getByRole('link', { name: 'Gemstones', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Loose Gemstones' })).toBeVisible()
+  await open.click()
+  await menu.getByRole('link', { name: 'Custom Jewellery', exact: true }).click()
+  const form = page.getByRole('form', { name: 'Tell us about your piece' })
+  await expect(form.getByRole('textbox', { name: 'Your idea' })).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'What happens next' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue to WhatsApp' })).toBeEnabled()
 })
 
 test('product, general, and custom WhatsApp links record their handoffs', async ({ page, context }) => {
@@ -127,16 +198,101 @@ test('product, general, and custom WhatsApp links record their handoffs', async 
   await page.getByRole('link', { name: 'Custom Inquiries' }).click()
   await page.getByText('How to measure ring size').click()
   await expect(page.getByText(/Measure straight across/)).toBeVisible()
-  await page.getByRole('textbox', { name: 'Design brief' }).fill('   ')
-  await page.getByRole('textbox', { name: 'Full name' }).fill('Customer Example')
+  await page.getByRole('textbox', { name: 'Your idea' }).fill('   ')
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Customer Example')
   await page.getByRole('button', { name: 'Continue to WhatsApp' }).click()
   await expect(page.getByRole('alert')).toHaveText('Enter your name and a short description of your design.')
-  await page.getByRole('textbox', { name: 'Design brief' }).fill('An oval sapphire ring')
-  await page.getByRole('textbox', { name: 'Full name' }).fill('Customer Example')
+  await expect(page.getByRole('textbox', { name: 'Your idea' })).toBeFocused()
+  await page.getByRole('textbox', { name: 'Your idea' }).fill('An oval sapphire ring')
+  await page.getByRole('textbox', { name: 'Ring size' }).fill('US 7')
+  await page.getByRole('radio', { name: 'Pendant' }).check()
+  await expect(page.getByRole('textbox', { name: 'Ring size' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Continue to WhatsApp' }).click()
   await expect(page).toHaveURL(/https:\/\/wa\.me\/12025550123\?text=.*Customer%20Example/)
+  expect(new URL(page.url()).searchParams.get('text')).not.toContain('US 7')
   expect(calls.filter(call => call.path === 'analytics:recordPageView' && call.args.path.startsWith('/inquiry/'))
     .map(call => call.args.path)).toEqual(['/inquiry/product', '/inquiry/general', '/inquiry/general', '/inquiry/custom'])
+})
+
+test('customer reviews loop without controls and respect reduced motion', async ({ page, context }) => {
+  await mockCatalogue(context)
+  await page.setViewportSize({ width: 427, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const reviews = page.getByRole('region', { name: 'Customer reviews' })
+  await reviews.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: /pause reviews|play reviews/i })).toHaveCount(0)
+  await expect(reviews).toHaveCSS('scrollbar-width', 'none')
+  const position = () => reviews.evaluate(element => element.scrollLeft)
+  const loopEnd = await reviews.evaluate(element => element.querySelector('.reviews-group').getBoundingClientRect().width)
+  await expect.poll(position).toBeGreaterThan(0)
+  await reviews.hover()
+  await reviews.focus()
+  await reviews.evaluate((element, end) => { element.scrollLeft = end - 4 }, loopEnd)
+  await expect.poll(position).toBeLessThan(loopEnd / 2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(reviews.getByRole('listitem')).toHaveCount(3)
+})
+
+test('footer, custom form and About placeholders fit narrow viewports', async ({ page, context }) => {
+  await mockCatalogue(context)
+  for (const width of [320, 427]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/custom-order')
+    const details = page.locator('.bespoke-optional')
+    await expect(details).toHaveAttribute('open', '')
+    await expect(page.getByRole('textbox', { name: 'Ring size' })).toBeVisible()
+    const widths = await page.getByRole('radio').evaluateAll(radios => radios.map(radio => radio.getBoundingClientRect().width))
+    expect(widths).toHaveLength(6)
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1)
+    const footer = page.getByRole('contentinfo')
+    const explore = await footer.getByRole('heading', { name: 'Explore' }).boundingBox()
+    const connect = await footer.getByRole('heading', { name: 'Connect' }).boundingBox()
+    expect(connect.x).toBeGreaterThan(explore.x)
+    expect(connect.y).toBeCloseTo(explore.y, 0)
+    await page.goto('/about')
+    const placeholders = page.locator('.about-photo')
+    await expect(placeholders).toHaveCount(8)
+    const placeholderBoxes = await placeholders.evaluateAll(elements => elements.map(element => {
+      const { width, height, left, right } = element.getBoundingClientRect()
+      return { width, height, left, right }
+    }))
+    expect(placeholderBoxes.every(box => box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= width)).toBe(true)
+    const storyImage = page.getByRole('img', { name: /blue sapphire and a sterling silver ring/ })
+    await storyImage.scrollIntoViewIfNeeded()
+    await expect.poll(() => storyImage.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('scoped catalogues stay usable with older Convex validators', async ({ page, context }) => {
+  const calls = await mockCatalogue(context, { legacy: true, withGemstones: true })
+  await page.goto('/jewellery')
+  await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toHaveCount(0)
+  expect(calls.filter(call => call.path === 'products:listCollection').every(call => !('excludeGemstones' in call.args))).toBe(true)
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Gemstones' }).click()
+  await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toBeVisible()
+  await expect(page.getByRole('slider', { name: 'Minimum price' })).toHaveValue('2500')
+  await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('4500')
+})
+
+test('catalogue server errors stay below the navbar and retry successfully', async ({ page, context }) => {
+  let interrupted = true
+  await mockCatalogue(context, { queryError: path => interrupted && path === 'products:collectionPriceBounds' ? 'Catalogue temporarily unavailable' : null })
+  for (const width of [1360, 390]) {
+    interrupted = true
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/jewellery')
+    const title = page.getByRole('heading', { name: 'The jewellery catalogue is unavailable' })
+    const retry = page.getByRole('button', { name: 'Try again' })
+    await expect(title).toBeInViewport()
+    await expect(retry).toBeInViewport()
+    const header = await page.getByRole('banner').boundingBox()
+    expect((await title.boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height)
+    interrupted = false
+    await retry.click()
+    await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
+  }
 })
 
 test('catalogue timeout provides a retry and recovers once the service responds', async ({ page, context }) => {
@@ -182,6 +338,46 @@ test('sizing guide shares the body column on desktop and mobile', async ({ page,
     expect(guide.x).toBeCloseTo(copy.x, 0)
     expect(guide.width).toBeCloseTo(copy.width, 0)
     expect(guide.y).toBeGreaterThanOrEqual(copy.y + copy.height)
+  }
+})
+
+test('custom ring sizing aligns under the optional fields', async ({ page, context }) => {
+  await mockCatalogue(context)
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/custom-order')
+    const budget = page.getByRole('textbox', { name: 'Budget in LKR' })
+    const ringSize = page.getByRole('textbox', { name: 'Ring size' })
+    const guide = page.locator('.bespoke-grid .ring-sizing')
+    await expect(guide).toBeVisible()
+    const budgetBox = await budget.boundingBox()
+    const sizeBox = await ringSize.boundingBox()
+    const collapsed = await guide.boundingBox()
+    expect(collapsed.x).toBeCloseTo(budgetBox.x, 0)
+    expect(collapsed.x + collapsed.width).toBeCloseTo(sizeBox.x + sizeBox.width, 0)
+    expect(collapsed.y).toBeGreaterThanOrEqual(sizeBox.y + sizeBox.height)
+    await guide.locator('summary').click()
+    await expect(guide.getByText(/Measure straight across/)).toBeVisible()
+    const expanded = await guide.boundingBox()
+    expect(expanded.width).toBeCloseTo(collapsed.width, 0)
+    expect(expanded.height).toBeGreaterThan(collapsed.height)
+    await page.getByRole('radio', { name: 'Pendant' }).check()
+    await expect(guide).toHaveCount(0)
+  }
+})
+
+test('homepage selects a portrait, square or wide hero image for the viewport', async ({ page, context }) => {
+  await mockCatalogue(context)
+  for (const [width, height, image] of [
+    [390, 844, '/hero/portrait-480.webp'],
+    [820, 1180, '/hero/square-1248.webp'],
+    [1440, 900, '/bg-img.jpg'],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const artwork = page.locator('.hero-background img')
+    await expect(artwork).toHaveAttribute('fetchpriority', 'high')
+    await expect.poll(() => artwork.evaluate(element => element.naturalWidth && new URL(element.currentSrc).pathname)).toBe(image)
   }
 })
 

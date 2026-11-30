@@ -69,6 +69,7 @@ function fixture() {
           const filter = {
             field: name => name,
             eq: (field, value) => row => row[field] === value,
+            neq: (field, value) => row => row[field] !== value,
             gte: (field, value) => row => row[field] >= value,
             lte: (field, value) => row => row[field] <= value,
           }
@@ -223,6 +224,22 @@ test('catalogue filters, sort and pagination keep hidden products out', async ()
     sort: 'featured', search: 'lus-00050', paginationOpts: { numItems: 24, cursor: null },
   })
   assert.deepEqual(byCode.page.map(product => product.name), [ring.name])
+})
+
+test('catalogue scopes separate loose gemstones from jewellery and give each its own price range', async () => {
+  const { admin, publicContext } = fixture()
+  await products.create._handler(admin, ring)
+  await products.create._handler(admin, { ...ring, name: 'Loose Sapphire', category: 'Gemstones', price: 8500 })
+  await products.create._handler(admin, { ...ring, category: 'Gemstones', price: 100, available: false })
+  const request = { sort: 'price-high', paginationOpts: { numItems: 24, cursor: null } }
+  const jewellery = await products.listCollection._handler(publicContext, { ...request, excludeGemstones: true })
+  const gemstones = await products.listCollection._handler(publicContext, { ...request, category: 'Gemstones' })
+  const entireCollection = await products.listCollection._handler(publicContext, request)
+  assert.deepEqual(jewellery.page.map(product => product.category), ['Rings'])
+  assert.deepEqual(gemstones.page.map(product => product.category), ['Gemstones'])
+  assert.deepEqual(entireCollection.page.map(product => product.category), ['Gemstones', 'Rings'])
+  assert.deepEqual(await products.collectionPriceBounds._handler(publicContext, { looseGemstones: false }), { min: 6000, max: 6000 })
+  assert.deepEqual(await products.collectionPriceBounds._handler(publicContext, { looseGemstones: true }), { min: 8500, max: 8500 })
 })
 
 test('legacy product traffic remains attributed after deletion and old events expire', async () => {
