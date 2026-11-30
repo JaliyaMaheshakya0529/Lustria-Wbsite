@@ -7,7 +7,7 @@
   place-items: center;
   padding: 16px;
   background: rgba(20, 18, 16, 0.68);
-  color: #2d2923;
+  color: var(--admin-text);
   font-family: "DM Sans", Arial, sans-serif;
 }
 .lbatch-backdrop *,
@@ -25,8 +25,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid #e7e0d6;
+  background: var(--admin-white);
+  border: 1px solid var(--admin-border);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 25px 85px #0004;
@@ -38,12 +38,12 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #eee9e1;
+  border-bottom: 1px solid var(--admin-border);
   flex-shrink: 0;
 }
 .lbatch-kicker {
   display: block;
-  color: #a3824e;
+  color: var(--admin-gold);
   font-size: 10px;
   letter-spacing: 1.75px;
   font-weight: 700;
@@ -57,7 +57,7 @@
 .lbatch-header p,
 .lbatch-section-title p,
 .lbatch-review-title p {
-  color: #858076;
+  color: var(--admin-muted);
   font-size: 12px;
   margin: 0;
   line-height: 1.5;
@@ -66,26 +66,26 @@
   width: 35px;
   height: 35px;
   flex-shrink: 0;
-  background: #fff;
-  border: 1px solid #e9e2d9;
+  background: var(--admin-white);
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
   font-size: 23px !important;
   line-height: 1;
-  color: #575047;
+  color: var(--admin-muted);
 }
 .lbatch-progress {
   display: flex;
   align-items: center;
   gap: 13px;
   padding: 12px 27px;
-  background: #fbfaf8;
-  border-bottom: 1px solid #eee9e1;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
   flex-shrink: 0;
 }
 .lbatch-progress > button {
   border: 0;
   background: transparent;
-  color: #958e81;
+  color: var(--admin-muted);
   font-size: 12px !important;
   display: flex;
   align-items: center;
@@ -98,27 +98,27 @@
   height: 22px;
   display: grid;
   place-items: center;
-  border: 1px solid #d8cebf;
+  border: 1px solid var(--admin-border);
   border-radius: 50%;
   font-size: 11px;
-  color: #8a806f;
+  color: var(--admin-muted);
 }
 .lbatch-progress > button.is-active {
-  color: #3c342a;
+  color: var(--admin-text);
 }
 .lbatch-progress > button.is-active span {
-  background: #2b2924;
-  border-color: #2b2924;
+  background: var(--admin-primary);
+  border-color: var(--admin-border);
   color: white;
 }
 .lbatch-progress-line {
   height: 1px;
   width: 26px;
-  background: #d8cebf;
+  background: var(--admin-border);
 }
 .lbatch-progress-count {
   margin-left: auto;
-  color: #8a8277;
+  color: var(--admin-muted);
   font-size: 11px;
 }
 .lbatch-body {
@@ -135,16 +135,16 @@
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  border: 1.5px dashed #c6b69e;
-  background: #fcfaf7;
+  border: 1.5px dashed var(--admin-border);
+  background: var(--admin-surface);
   border-radius: 12px;
   transition:
     background 0.15s,
     border-color 0.15s;
 }
 .lbatch-dropzone.is-dragging {
-  background: #f6ecda;
-  border-color: #a3824e;
+  background: var(--admin-selected);
+  border-color: var(--admin-gold);
 }
 .lbatch-drop-symbol {
   width: 43px;
@@ -153,8 +153,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: #eee6d9;
-  color: #9a7644;
+  background: var(--admin-surface);
+  color: var(--admin-gold);
   font-size: 29px;
 }
 .lbatch-dropzone strong {
@@ -162,15 +162,15 @@
 }
 .lbatch-dropzone p {
   margin: 5px 0 0;
-  color: #888074;
+  color: var(--admin-muted);
   font-size: 11px;
 }
 .lbatch-primary-light {
   margin-left: auto;
   white-space: nowrap;
-  background: #fff;
-  color: #4b3c29;
-  border: 1px solid #ccbea8;
+  background: var(--admin-white);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
   padding: 10px 15px;
   font-weight: 650 !important;
@@ -196,18 +196,18 @@
 .lbatch-metrics span {
   font-size: 11px;
   padding: 5px 8px;
-  background: #eef5ee;
+  background: var(--admin-success-bg);
   border-radius: 30px;
-  color: #497149;
+  color: var(--admin-success);
 }
 .lbatch-metrics .is-warning {
-  background: #fff2e5;
-  color: #985d27;
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning);
 }
 .lbatch-outline {
-  border: 1px solid #e0d8cc !important;
-  background: #fff !important;
-  color: #514b42 !important;
+  border: 1px solid var(--admin-border) !important;
+  background: var(--admin-white) !important;
+  color: var(--admin-muted) !important;
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 12px !important;
@@ -216,7 +216,7 @@
 }
 .lbatch-outline:hover,
 .lbatch-primary-light:hover {
-  background: #f6f2ec !important;
+  background: var(--admin-surface) !important;
 }
 .lbatch-outline:disabled,
 .lbatch-dark:disabled {
@@ -225,8 +225,8 @@
 }
 .lbatch-bulk {
   padding: 18px;
-  background: #fbfaf8;
-  border: 1px solid #ebe4da;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
   border-radius: 11px;
   margin: 5px 0 18px;
 }
@@ -305,9 +305,9 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border: 1px solid #e4ddd3;
-  background: #fff;
-  color: #312c25;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-white);
+  color: var(--admin-text);
   border-radius: 8px;
   font:
     12px "DM Sans",
@@ -324,12 +324,12 @@
 .lbatch-backdrop select:focus-visible,
 .lbatch-backdrop textarea:focus-visible,
 .lbatch-backdrop button:focus-visible {
-  outline: 2px solid #b99b68;
+  outline: 2px solid var(--admin-gold);
   outline-offset: 1px;
 }
 .lbatch-backdrop input.is-invalid {
-  border-color: #bc7459 !important;
-  background: #fffaf7 !important;
+  border-color: var(--admin-border) !important;
+  background: var(--admin-selected) !important;
 }
 .lbatch-bulk-actions {
   display: flex;
@@ -340,11 +340,11 @@
 }
 .lbatch-bulk-actions span {
   font-size: 11px;
-  color: #81786d;
+  color: var(--admin-muted);
 }
 .lbatch-dark {
-  border: 1px solid #302e28;
-  background: #302e28;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-primary);
   color: #fff;
   border-radius: 8px;
   padding: 10px 17px;
@@ -353,19 +353,19 @@
   white-space: nowrap;
 }
 .lbatch-dark:not(:disabled):hover {
-  background: #4c4538;
+  background: var(--admin-primary-hover);
 }
 .lbatch-workbench {
   display: grid;
   grid-template-columns: minmax(275px, 38%) minmax(0, 1fr);
-  border: 1px solid #e8e2d9;
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
   overflow: hidden;
   min-height: 420px;
 }
 .lbatch-product-list {
-  background: #fbfaf8;
-  border-right: 1px solid #e8e2d9;
+  background: var(--admin-surface);
+  border-right: 1px solid var(--admin-border);
   min-width: 0;
 }
 .lbatch-list-top,
@@ -377,14 +377,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee9e1;
+  border-bottom: 1px solid var(--admin-border);
 }
 .lbatch-list-top strong {
   font-size: 13px;
 }
 .lbatch-list-top span {
   font-size: 11px;
-  color: #867c6d;
+  color: var(--admin-muted);
 }
 .lbatch-list-controls {
   display: grid;
@@ -398,7 +398,7 @@
 .lbatch-selection-bar button {
   border: 0;
   background: transparent;
-  color: #9b7d50;
+  color: var(--admin-gold);
   font-size: 11px !important;
   padding: 0;
   text-decoration: underline;
@@ -414,12 +414,12 @@
   align-items: center;
   gap: 9px;
   padding: 8px 12px;
-  border-top: 1px solid #eee9e1;
+  border-top: 1px solid var(--admin-border);
   min-width: 0;
 }
 .lbatch-product-row.is-current {
-  background: #f1ece3;
-  border-left: 3px solid #b19870;
+  background: var(--admin-surface);
+  border-left: 3px solid var(--admin-border);
   padding-left: 9px;
 }
 .lbatch-row-button {
@@ -438,7 +438,7 @@
   height: 56px;
   object-fit: cover;
   border-radius: 8px;
-  background: white;
+  background: var(--admin-white);
   flex-shrink: 0;
 }
 .lbatch-row-info {
@@ -456,7 +456,7 @@
 }
 .lbatch-row-info small {
   font-size: 10px;
-  color: #857c6f;
+  color: var(--admin-muted);
 }
 .lbatch-status-dot {
   width: 8px;
@@ -465,14 +465,14 @@
   flex-shrink: 0;
 }
 .lbatch-status-dot.is-ok {
-  background: #56936b;
+  background: var(--admin-success);
 }
 .lbatch-status-dot.is-bad {
-  background: #d18a52;
+  background: var(--admin-warning);
 }
 .lbatch-noresults {
   padding: 20px;
-  color: #8d8578;
+  color: var(--admin-muted);
   font-size: 12px;
   text-align: center;
 }
@@ -495,14 +495,14 @@
 }
 .lbatch-detail-header p {
   font-size: 10px;
-  color: #958c7e;
+  color: var(--admin-muted);
   margin: 0;
   overflow-wrap: anywhere;
 }
 .lbatch-remove {
   border: 0;
   background: transparent;
-  color: #ad514a;
+  color: var(--admin-danger);
   font-size: 11px !important;
   padding: 5px;
 }
@@ -512,14 +512,14 @@
   gap: 12px;
   margin: 0 0 16px;
   padding: 9px;
-  background: #faf8f4;
+  background: var(--admin-surface);
   border-radius: 9px;
 }
 .lbatch-detail-overview img {
   width: 80px;
   height: 80px;
   object-fit: contain;
-  background: #fff;
+  background: var(--admin-white);
   border-radius: 7px;
 }
 .lbatch-detail-overview > div {
@@ -531,7 +531,7 @@
   font-size: 12px;
 }
 .lbatch-detail-overview span {
-  color: #897e70;
+  color: var(--admin-muted);
   font-size: 11px;
 }
 .lbatch-item-grid {
@@ -548,10 +548,10 @@
   flex-wrap: wrap;
   margin-top: 17px;
   padding: 15px 0;
-  border-top: 1px solid #eee9e1;
+  border-top: 1px solid var(--admin-border);
 }
 .lbatch-flags small {
-  color: #928777;
+  color: var(--admin-muted);
 }
 .lbatch-editor-nav {
   display: flex;
@@ -561,7 +561,7 @@
 .lbatch-empty {
   margin-top: 18px;
   padding: 42px 20px;
-  border: 1px dashed #e8e2d9;
+  border: 1px dashed var(--admin-border);
   border-radius: 11px;
   text-align: center;
 }
@@ -570,7 +570,7 @@
 }
 .lbatch-empty p {
   font-size: 12px;
-  color: #897f73;
+  color: var(--admin-muted);
   max-width: 450px;
   margin: 10px auto 0;
   line-height: 1.6;
@@ -597,7 +597,7 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  border: 1px solid #e9e3d8;
+  border: 1px solid var(--admin-border);
   border-radius: 10px;
   padding: 16px;
 }
@@ -608,22 +608,22 @@
 }
 .lbatch-review-stats span {
   font-size: 11px;
-  color: #888074;
+  color: var(--admin-muted);
 }
 .lbatch-review-stats > .is-warning {
-  border-color: #dbab85;
-  background: #fff9f4;
+  border-color: var(--admin-border);
+  background: var(--admin-selected);
 }
 .lbatch-review-warning {
-  background: #fff5e9;
-  color: #8f5d35;
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning);
   padding: 13px;
   border-radius: 9px;
   font-size: 12px;
   margin-bottom: 12px;
 }
 .lbatch-review-list {
-  border: 1px solid #eae4dc;
+  border: 1px solid var(--admin-border);
   border-radius: 11px;
   overflow: hidden;
 }
@@ -632,7 +632,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border-bottom: 1px solid #eee9e1;
+  border-bottom: 1px solid var(--admin-border);
 }
 .lbatch-review-item:last-child {
   border-bottom: 0;
@@ -658,7 +658,7 @@
 }
 .lbatch-review-item > div span {
   font-size: 10px;
-  color: #897e70;
+  color: var(--admin-muted);
 }
 .lbatch-review-price {
   font-size: 12px;
@@ -671,16 +671,16 @@
   white-space: nowrap;
 }
 .lbatch-review-indicator.is-ok {
-  background: #edf5ee;
-  color: #39734f;
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
 }
 .lbatch-review-indicator.is-bad {
-  background: #fff0e3;
-  color: #a35e28;
+  background: var(--admin-warning-bg);
+  color: var(--admin-warning);
 }
 .lbatch-review-note {
   font-size: 11px;
-  color: #8e8478;
+  color: var(--admin-muted);
   line-height: 1.7;
   margin: 16px 0;
 }
@@ -692,12 +692,12 @@
   margin: 15px 0 0;
 }
 .lbatch-notice {
-  background: #edf6ef;
-  color: #3c784d;
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
 }
 .lbatch-error {
-  background: #fff0ef;
-  color: #a0413b;
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger);
 }
 .lbatch-footer {
   display: flex;
@@ -705,8 +705,8 @@
   justify-content: space-between;
   gap: 15px;
   padding: 16px 27px;
-  border-top: 1px solid #eee9e1;
-  background: #fff;
+  border-top: 1px solid var(--admin-border);
+  background: var(--admin-white);
   flex-shrink: 0;
 }
 .lbatch-footer-status {
@@ -719,7 +719,7 @@
 }
 .lbatch-footer-status span {
   font-size: 11px;
-  color: #8c8275;
+  color: var(--admin-muted);
 }
 .lbatch-footer-actions {
   display: flex;
@@ -799,7 +799,7 @@
   }
   .lbatch-product-list {
     border-right: 0;
-    border-bottom: 1px solid #eee9e1;
+    border-bottom: 1px solid var(--admin-border);
   }
   .lbatch-product-rows {
     display: flex;
@@ -813,11 +813,11 @@
   .lbatch-product-row {
     flex-shrink: 0;
     width: 210px;
-    border: 1px solid #e8e2d9;
+    border: 1px solid var(--admin-border);
     border-radius: 9px;
   }
   .lbatch-product-row.is-current {
-    border: 1px solid #b19870;
+    border: 1px solid var(--admin-border);
     padding-left: 12px;
   }
   .lbatch-row-button img {

@@ -5,17 +5,19 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "../../convex/_generated/api";
 import ProductNumberInitializer from "./ProductNumberInitializer";
 
-function Login() {
+function Login({ themeToggle }) {
   const { signIn } = useAuthActions();
 
   const [signup, setSignup] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [setupCode, setSetupCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
 
@@ -24,6 +26,7 @@ function Login() {
       form.set("email", email.trim());
       form.set("password", password);
       form.set("flow", signup ? "signUp" : "signIn");
+      if (signup) form.set("setupCode", setupCode);
 
       await signIn("password", form);
     } catch {
@@ -36,14 +39,14 @@ function Login() {
   return (
     <div className="ladmin-auth">
       <div className="ladmin-login-card">
+        <div className="ladmin-auth-tools">{themeToggle}</div>
         <div className="ladmin-brand">
           <h1>LUSTRIA</h1>
           <span>ADMINISTRATION</span>
         </div>
 
         <div className="ladmin-login-heading">
-          <span className="ladmin-eyebrow">PRIVATE ACCESS</span>
-          <h2>{signup ? "Create Account" : "Welcome Back"}</h2>
+          <h2>{signup ? "Set up an account" : "Admin sign-in"}</h2>
           <p>
             Sign in to manage your jewellery collection.
           </p>
@@ -60,6 +63,12 @@ function Login() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@example.com"
           />
+
+          {signup && <>
+            <label htmlFor="admin-setup-code">Setup code</label>
+            <input id="admin-setup-code" type="password" autoComplete="off" required minLength={32}
+              value={setupCode} onChange={event => setSetupCode(event.target.value)} />
+          </>}
 
           <label htmlFor="admin-password">Password</label>
           <input
@@ -94,11 +103,13 @@ function Login() {
           onClick={() => {
             setSignup(!signup);
             setError("");
+            setPassword("");
+            setSetupCode("");
           }}
         >
           {signup
             ? "Already have an account? Sign in"
-            : "First time? Create an account"}
+            : "Set up an account"}
         </button>
 
         <a href="/" className="ladmin-return">
@@ -113,13 +124,14 @@ function Login() {
 // ACCESS DENIED
 // ==========================================
 
-function AccessDenied() {
+function AccessDenied({ themeToggle }) {
   const { signOut } = useAuthActions();
   const userId = useQuery(api.products.currentUserId);
 
   return (
     <div className="ladmin-auth">
       <div className="ladmin-login-card">
+        <div className="ladmin-auth-tools">{themeToggle}</div>
         <div className="ladmin-brand">
           <h1>LUSTRIA</h1>
           <span>ADMINISTRATION</span>
@@ -133,8 +145,7 @@ function AccessDenied() {
             approved as a Lustria administrator.
           </p>
           <p>
-            Open Convex Dashboard, find your account in the
-            users table, and add its ID to the admins table.
+            Share the account ID below with the person who manages admin access.
           </p>
           {userId && <p>Account ID <code>{userId}</code></p>}
         </div>
@@ -169,15 +180,14 @@ class AdminErrorBoundary extends React.Component {
       return (
         <div className="ladmin-auth">
           <div className="ladmin-login-card">
+            <div className="ladmin-auth-tools">{this.props.themeToggle}</div>
             <div className="ladmin-brand">
               <h1>LUSTRIA</h1>
               <span>ADMINISTRATION</span>
             </div>
 
             <h2>Admin Service Unavailable</h2>
-            <p className="ladmin-error">
-              {this.state.error.message}
-            </p>
+            <p className="ladmin-error" role="alert">The admin panel could not load. Try again in a moment.</p>
 
             <button
               className="ladmin-primary"
@@ -198,7 +208,7 @@ class AdminErrorBoundary extends React.Component {
 // ADMIN ACCESS
 // ==========================================
 
-function AuthorizedAdmin({ children }) {
+function AuthorizedAdmin({ children, themeToggle }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
 
   const isAdmin = useQuery(
@@ -210,17 +220,17 @@ function AuthorizedAdmin({ children }) {
     return <AdminAccessSkeleton />;
   }
 
-  if (!isAuthenticated) return <Login />;
+  if (!isAuthenticated) return <Login themeToggle={themeToggle} />;
 
   if (isAdmin === undefined) {
     return <AdminAccessSkeleton label="Checking administrator permissions…" />;
   }
 
-  if (!isAdmin) return <AccessDenied />;
+  if (!isAdmin) return <AccessDenied themeToggle={themeToggle} />;
 
   return <><ProductNumberInitializer />{children}</>;
 }
 
-export default function AdminAccess({ children }) {
-  return <AdminErrorBoundary><AuthorizedAdmin>{children}</AuthorizedAdmin></AdminErrorBoundary>;
+export default function AdminAccess({ children, themeToggle }) {
+  return <AdminErrorBoundary themeToggle={themeToggle}><AuthorizedAdmin themeToggle={themeToggle}>{children}</AuthorizedAdmin></AdminErrorBoundary>;
 }

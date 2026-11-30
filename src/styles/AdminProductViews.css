@@ -65,7 +65,7 @@
   align-items: center;
   gap: 3px;
   padding: 4px;
-  background: #f6f4ef;
+  background: var(--admin-surface);
   border: 1px solid var(--lapv-border);
   border-radius: 10px;
 }
@@ -79,7 +79,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: #777168;
+  color: var(--admin-muted);
   font-size: 12px;
   font-weight: 500;
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
@@ -90,9 +90,9 @@
 }
 
 .lapv-view-switcher button.is-active {
-  background: #fff;
-  color: #8e7146;
-  border-color: #eee8dd;
+  background: var(--admin-white);
+  color: var(--admin-gold);
+  border-color: var(--admin-border);
   box-shadow: 0 2px 7px rgba(30, 25, 15, 0.05);
 }
 
@@ -120,7 +120,7 @@
 }
 
 .lapv-scroll::-webkit-scrollbar-thumb {
-  background: #c9bba3;
+  background: var(--admin-chart);
   border-radius: 20px;
 }
 
@@ -139,7 +139,7 @@
 
 .lapv-image {
   overflow: hidden;
-  background: #f8f6f2;
+  background: var(--admin-surface);
   border-radius: 9px;
   flex-shrink: 0;
 }
@@ -210,31 +210,31 @@
 }
 
 .lapv-availability.is-available {
-  background: #eaf5ed;
-  color: #437651;
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
 }
 
 .lapv-availability.is-hidden {
-  background: #f9eded;
-  color: #a45757;
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger);
 }
 
 .lapv-feature {
   gap: 6px;
-  background: #fff;
-  color: #8b8171;
-  border: 1px solid #e6dfd1;
+  background: var(--admin-white);
+  color: var(--admin-muted);
+  border: 1px solid var(--admin-border);
 }
 
 .lapv-feature:hover:not(:disabled) {
-  background: #fdfaf3;
-  color: #94703b;
+  background: var(--admin-selected);
+  color: var(--admin-gold);
 }
 
 .lapv-feature.is-featured {
-  background: #f7f0df;
-  color: #96773d;
-  border-color: #f1e4c6;
+  background: var(--admin-warning-bg);
+  color: var(--admin-gold);
+  border-color: var(--admin-border);
 }
 
 .lapv-actions button {
@@ -242,23 +242,23 @@
   min-height: 34px;
   border: 1px solid var(--lapv-border);
   border-radius: 7px;
-  background: #fff;
-  color: #4b463e;
+  background: var(--admin-white);
+  color: var(--admin-text);
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .lapv-actions button:hover {
-  background: #f8f6f2;
+  background: var(--admin-surface);
 }
 
 .lapv-actions .lapv-delete {
-  color: #b34d4d;
+  color: var(--admin-danger);
 }
 
 .lapv-actions .lapv-delete:hover {
-  background: #fdf1f1;
+  background: var(--admin-danger-bg);
 }
 
 /* ROWS VIEW */
@@ -297,7 +297,7 @@
   padding: 14px;
   border: 1px solid var(--lapv-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--admin-white);
 }
 
 .lapv-mode-cards .lapv-image {
@@ -399,7 +399,7 @@
   padding: 11px 18px;
   border: 0;
   border-radius: 7px;
-  background: #292720;
+  background: var(--admin-primary);
   color: #fff;
 }
 

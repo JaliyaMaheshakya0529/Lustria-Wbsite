@@ -9,13 +9,6 @@
 .ladmin-auth,
 .ladmin-loading,
 .ladmin-overlay {
-  --admin-bg: #f8f7f4;
-  --admin-white: #ffffff;
-  --admin-text: #28251f;
-  --admin-muted: #827d73;
-  --admin-border: #e8e4dc;
-  --admin-gold: #a98a56;
-
   font-family: "DM Sans", sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -81,13 +74,13 @@
   width: 100%;
   min-height: 100dvh;
   padding: 20px;
-  background: #f7f5f0;
+  background: var(--admin-bg);
 }
 
 .ladmin-login-card {
   width: min(100%, 430px);
   padding: 42px;
-  background: #fff;
+  background: var(--admin-white);
   border: 1px solid var(--admin-border);
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(30, 25, 15, 0.06);
@@ -161,7 +154,7 @@
   width: 100%;
   min-width: 0;
   padding: 13px 14px;
-  background: #fff;
+  background: var(--admin-white);
   color: var(--admin-text);
   border: 1px solid var(--admin-border);
   border-radius: 8px;
@@ -191,19 +184,19 @@
 }
 
 .ladmin-primary {
-  background: #292720;
+  background: var(--admin-primary);
   color: #fff;
-  border: 1px solid #292720;
+  border: 1px solid var(--admin-border);
 }
 
 .ladmin-primary:hover:not(:disabled) {
-  background: #806a49;
-  border-color: #806a49;
+  background: var(--admin-primary-hover);
+  border-color: var(--admin-border);
 }
 
 .ladmin-secondary {
-  background: #fff;
-  color: #3f3a32;
+  background: var(--admin-white);
+  color: var(--admin-text);
   border: 1px solid var(--admin-border);
 }
 
@@ -214,7 +207,7 @@
   padding: 8px;
   border: none;
   background: transparent;
-  color: #947749;
+  color: var(--admin-gold);
   font-size: 12px;
 }
 
@@ -228,7 +221,7 @@
 }
 
 .ladmin-error {
-  color: #b94b4b;
+  color: var(--admin-danger);
   font-size: 12px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -252,7 +245,7 @@
   width: 250px;
   height: 100dvh;
   padding: 35px 24px;
-  background: #fff;
+  background: var(--admin-white);
   border-right: 1px solid var(--admin-border);
 }
 
@@ -291,13 +284,13 @@
   gap: 13px;
   padding: 14px;
   border-radius: 8px;
-  color: #777167;
+  color: var(--admin-muted);
   font-size: 13px;
 }
 
 .ladmin-nav-item.active {
-  background: #f4f0e8;
-  color: #8b714a;
+  background: var(--admin-selected);
+  color: var(--admin-gold);
   font-weight: 600;
 }
 
@@ -316,7 +309,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #777167;
+  color: var(--admin-muted);
   font-size: 12px;
   text-decoration: none;
 }
@@ -360,13 +353,13 @@
   flex-direction: column;
   gap: 14px;
   padding: 25px;
-  background: #fff;
+  background: var(--admin-white);
   border: 1px solid var(--admin-border);
   border-radius: 12px;
 }
 
 .ladmin-stat span {
-  color: #777168;
+  color: var(--admin-muted);
   font-size: 12px;
 }
 
@@ -385,7 +378,7 @@
 
 .ladmin-panel {
   padding: 28px;
-  background: #fff;
+  background: var(--admin-white);
   border: 1px solid var(--admin-border);
   border-radius: 13px;
 }
@@ -422,7 +415,7 @@
   padding: 0 13px;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
-  color: #888;
+  color: var(--admin-muted);
 }
 
 .ladmin-search input {
@@ -440,7 +433,7 @@
   padding: 12px;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--admin-white);
   color: var(--admin-text);
   font-size: 12px;
 }
@@ -462,7 +455,7 @@
   height: 75px;
   flex-shrink: 0;
   overflow: hidden;
-  background: #f5f2ec;
+  background: var(--admin-surface);
   border-radius: 9px;
 }
 
@@ -510,18 +503,18 @@
 }
 
 .ladmin-badge.available {
-  background: #eaf5ed;
-  color: #437651;
+  background: var(--admin-success-bg);
+  color: var(--admin-success);
 }
 
 .ladmin-badge.hidden {
-  background: #f9eded;
-  color: #a45757;
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger);
 }
 
 .ladmin-badge.featured {
-  background: #f7f0df;
-  color: #96773d;
+  background: var(--admin-warning-bg);
+  color: var(--admin-gold);
 }
 
 .ladmin-product-actions {
@@ -536,13 +529,13 @@
   padding: 10px 13px;
   border: 1px solid var(--admin-border);
   border-radius: 7px;
-  background: #fff;
-  color: #4b463e;
+  background: var(--admin-white);
+  color: var(--admin-text);
   font-size: 12px;
 }
 
 .ladmin-product-actions button.danger {
-  color: #b34d4d;
+  color: var(--admin-danger);
 }
 
 .ladmin-empty {
@@ -568,8 +561,8 @@
   gap: 12px;
   padding: 14px 18px;
   margin-bottom: 22px;
-  background: #f4f0e8;
-  color: #806a49;
+  background: var(--admin-selected);
+  color: var(--admin-gold);
   border-radius: 8px;
   font-size: 12px;
 }
@@ -601,7 +594,7 @@
   flex-direction: column;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: #fff;
+  background: var(--admin-white);
   border-radius: 14px;
   color: var(--admin-text);
 }
@@ -630,7 +623,7 @@
   height: 36px;
   border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--admin-white);
   color: var(--admin-text);
 }
 
@@ -676,9 +669,9 @@
   position: relative;
   min-height: 96px;
   overflow: hidden;
-  border: 1px dashed #c9bfae;
+  border: 1px dashed var(--admin-border);
   border-radius: 10px;
-  background: #faf9f6;
+  background: var(--admin-surface);
   cursor: pointer;
 }
 
@@ -702,7 +695,7 @@
   bottom: .7rem;
   padding: .3rem .6rem;
   border-radius: 5px;
-  background: #fff;
+  background: var(--admin-white);
   pointer-events: none;
 }
 
@@ -717,7 +710,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: #81796c;
+  color: var(--admin-muted);
 }
 
 .ladmin-upload-placeholder span {
@@ -918,9 +911,9 @@
   bottom: 22px;
   width: min(390px, calc(100vw - 32px));
   overflow: hidden;
-  background: #fff;
-  color: #292720;
-  border: 1px solid #e8e4dc;
+  background: var(--admin-white);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
   border-radius: 14px;
   box-shadow: 0 14px 50px rgba(20, 17, 12, 0.19);
   font-family: "DM Sans", sans-serif;
@@ -939,13 +932,13 @@
 .ladmin-queue-heading { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .ladmin-queue-heading > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ladmin-queue-heading strong { font-size: 13px; font-weight: 700; line-height: 1.3; }
-.ladmin-queue-heading small { font-size: 11px; color: #827d73; }
+.ladmin-queue-heading small { font-size: 11px; color: var(--admin-muted); }
 .ladmin-queue-indicator {
   width: 10px;
   height: 10px;
   flex: 0 0 10px;
   border-radius: 50%;
-  background: #a98a56;
+  background: var(--admin-chart);
   box-shadow: 0 0 0 4px #f6f0e6;
 }
 .ladmin-queue-toggle {
@@ -955,40 +948,40 @@
   width: 32px;
   height: 32px;
   flex: 0 0 32px;
-  border: 1px solid #e8e4dc;
+  border: 1px solid var(--admin-border);
   border-radius: 8px;
-  background: #fff;
-  color: #292720;
+  background: var(--admin-white);
+  color: var(--admin-text);
   font: inherit;
   font-size: 19px;
   cursor: pointer;
 }
 .ladmin-queue-overall { display: flex; align-items: center; gap: 12px; padding: 0 17px 14px; }
-.ladmin-queue-overall > small { flex: 0 0 auto; color: #827d73; font-size: 10px; }
+.ladmin-queue-overall > small { flex: 0 0 auto; color: var(--admin-muted); font-size: 10px; }
 .ladmin-queue-track {
   width: 100%;
   height: 6px;
   overflow: hidden;
-  background: #ede9e1;
+  background: var(--admin-surface);
   border-radius: 20px;
 }
 .ladmin-queue-track > span {
   display: block;
   height: 100%;
-  background: #a98a56;
+  background: var(--admin-chart);
   border-radius: inherit;
   transition: width 0.16s ease;
 }
-.ladmin-queue-track.done > span { background: #528663; }
-.ladmin-queue-track.failed > span { background: #b65b55; }
+.ladmin-queue-track.done > span { background: var(--admin-success); }
+.ladmin-queue-track.failed > span { background: var(--admin-danger); }
 .ladmin-queue-body {
   max-height: min(330px, 45dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 1px solid #eeeae3;
+  border-top: 1px solid var(--admin-border);
   padding: 3px 17px 12px;
 }
-.ladmin-queue-job { padding: 12px 0; border-bottom: 1px solid #f0ede7; }
+.ladmin-queue-job { padding: 12px 0; border-bottom: 1px solid var(--admin-border); }
 .ladmin-queue-job-top, .ladmin-queue-job-bottom {
   display: flex;
   align-items: center;
@@ -997,21 +990,21 @@
 }
 .ladmin-queue-job-top { margin-bottom: 8px; }
 .ladmin-queue-job-top span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
-.ladmin-queue-job-top small { flex: 0 0 auto; font-size: 11px; color: #827d73; }
+.ladmin-queue-job-top small { flex: 0 0 auto; font-size: 11px; color: var(--admin-muted); }
 .ladmin-queue-job-bottom { margin-top: 7px; }
-.ladmin-queue-job-bottom small { color: #827d73; font-size: 11px; overflow-wrap: anywhere; }
+.ladmin-queue-job-bottom small { color: var(--admin-muted); font-size: 11px; overflow-wrap: anywhere; }
 .ladmin-queue-job-bottom button, .ladmin-queue-footer button {
   padding: 3px 7px;
   border: 0;
-  background: #f5efe5;
+  background: var(--admin-selected);
   border-radius: 5px;
-  color: #856b43;
+  color: var(--admin-gold);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 .ladmin-queue-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
-.ladmin-queue-footer span { color: #827d73; font-size: 10px; text-align: right; }
+.ladmin-queue-footer span { color: var(--admin-muted); font-size: 10px; text-align: right; }
 @media (max-width: 480px) {
   .ladmin-queue { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
   .ladmin-queue-body { max-height: 36dvh; }
@@ -1044,32 +1037,32 @@
   width: 100%; border: 0; background: transparent; text-align: left;
   font: inherit; cursor: pointer; transition: background .18s ease, color .18s ease;
 }
-.ladmin-navigation button.ladmin-nav-item:hover { background: #f8f5ef; }
-.ladmin-navigation button.ladmin-nav-item.active { background: #f4f0e8; color: #8b714a; }
+.ladmin-navigation button.ladmin-nav-item:hover { background: var(--admin-surface); }
+.ladmin-navigation button.ladmin-nav-item.active { background: var(--admin-selected); color: var(--admin-gold); }
 .ladmin-navigation button.ladmin-nav-item:focus-visible,
 .ladmin-featured-toggle:focus-visible, .ladmin-page-buttons button:focus-visible {
-  outline: 2px solid #a98a56; outline-offset: 2px;
+  outline: 2px solid var(--admin-gold); outline-offset: 2px;
 }
 .ladmin-featured-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 7px 10px; border: 1px solid #e6dfd1; border-radius: 6px;
-  background: #fff; color: #8b8171; font: inherit; font-size: 11px;
+  padding: 7px 10px; border: 1px solid var(--admin-border); border-radius: 6px;
+  background: var(--admin-white); color: var(--admin-muted); font: inherit; font-size: 11px;
   font-weight: 600; cursor: pointer; white-space: nowrap;
   transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
-.ladmin-featured-toggle:hover:not(:disabled) { border-color: #b89758; color: #94703b; background: #fdfaf3; }
-.ladmin-featured-toggle.is-featured { background: #f7f0df; color: #96773d; border-color: #f1e4c6; }
+.ladmin-featured-toggle:hover:not(:disabled) { border-color: var(--admin-gold); color: var(--admin-gold); background: var(--admin-selected); }
+.ladmin-featured-toggle.is-featured { background: var(--admin-warning-bg); color: var(--admin-gold); border-color: var(--admin-border); }
 .ladmin-featured-toggle.is-featured svg { fill: currentColor; }
 .ladmin-featured-toggle:disabled { opacity: .65; cursor: wait; }
 .ladmin-pagination {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 12px; padding-top: 12px; margin-top: auto; border-top: 1px solid #e8e4dc;
-  color: #827d73; font-size: 11px;
+  gap: 12px; padding-top: 12px; margin-top: auto; border-top: 1px solid var(--admin-border);
+  color: var(--admin-muted); font-size: 11px;
 }
 .ladmin-page-buttons { display: flex; align-items: center; gap: 12px; }
 .ladmin-page-buttons button {
-  padding: 7px 12px; border: 1px solid #e8e4dc; border-radius: 7px;
-  background: white; color: #292720; font: inherit; font-size: 11px; cursor: pointer;
+  padding: 7px 12px; border: 1px solid var(--admin-border); border-radius: 7px;
+  background: var(--admin-white); color: var(--admin-text); font: inherit; font-size: 11px; cursor: pointer;
 }
 .ladmin-page-buttons button:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 850px) {
@@ -1095,31 +1088,31 @@
 .ladmin-analytics { display:flex; flex-direction:column; gap:20px; min-height:0; flex:1; }
 .ladmin-analytics-intro { display:flex; justify-content:space-between; align-items:center; gap:16px; }
 .ladmin-analytics-intro h2 { font-size:20px; font-weight:600; margin:0 0 5px; }
-.ladmin-analytics-intro p { font-size:12px; color:#827d73; margin:0; }
-.ladmin-analytics-live { font-size:11px; color:#527b60; background:#eaf4ed; padding:7px 11px; border-radius:30px; white-space:nowrap; }
+.ladmin-analytics-intro p { font-size:12px; color: var(--admin-muted); margin:0; }
+.ladmin-analytics-live { font-size:11px; color: var(--admin-success); background: var(--admin-success-bg); padding:7px 11px; border-radius:30px; white-space:nowrap; }
 .ladmin-analytics-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
-.ladmin-analytics-kpi { display:flex; flex-direction:column; gap:12px; padding:22px; background:#fff; border:1px solid #e8e4dc; border-radius:13px; }
-.ladmin-analytics-kpi > span { color:#827d73; font-size:12px; }
+.ladmin-analytics-kpi { display:flex; flex-direction:column; gap:12px; padding:22px; background: var(--admin-white); border: 1px solid var(--admin-border); border-radius:13px; }
+.ladmin-analytics-kpi > span { color: var(--admin-muted); font-size:12px; }
 .ladmin-analytics-kpi strong { font-size:clamp(24px,2.5vw,36px); font-weight:600; line-height:1; }
-.ladmin-analytics-kpi small { color:#827d73; font-size:11px; }
+.ladmin-analytics-kpi small { color: var(--admin-muted); font-size:11px; }
 .ladmin-analytics-bottom { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:16px; min-height:0; }
-.ladmin-analytics-card { min-width:0; padding:25px; background:#fff; border:1px solid #e8e4dc; border-radius:13px; }
+.ladmin-analytics-card { min-width:0; padding:25px; background: var(--admin-white); border: 1px solid var(--admin-border); border-radius:13px; }
 .ladmin-analytics-card-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:26px; }
 .ladmin-analytics-card-head h3 { font-size:16px; font-weight:600; margin:0; }
-.ladmin-analytics-card-head > span { color:#827d73; font-size:11px; }
-.ladmin-analytics-chart { height:185px; display:flex; align-items:flex-end; gap:5px; padding-bottom:1px; border-bottom:1px solid #e8e4dc; }
+.ladmin-analytics-card-head > span { color: var(--admin-muted); font-size:11px; }
+.ladmin-analytics-chart { height:185px; display:flex; align-items:flex-end; gap:5px; padding-bottom:1px; border-bottom: 1px solid var(--admin-border); }
 .ladmin-analytics-bar-column { height:100%; flex:1; display:flex; align-items:flex-end; min-width:0; }
-.ladmin-analytics-bar { width:100%; min-height:1px; background:#b89758; border-radius:3px 3px 0 0; transition:height .3s ease; }
-.ladmin-analytics-bar-column:hover .ladmin-analytics-bar { background:#8c713f; }
-.ladmin-analytics-chart-labels { display:flex; justify-content:space-between; color:#827d73; font-size:11px; margin-top:12px; }
+.ladmin-analytics-bar { width:100%; min-height:1px; background: var(--admin-chart); border-radius:3px 3px 0 0; transition:height .3s ease; }
+.ladmin-analytics-bar-column:hover .ladmin-analytics-bar { background: var(--admin-chart-highlight); }
+.ladmin-analytics-chart-labels { display:flex; justify-content:space-between; color: var(--admin-muted); font-size:11px; margin-top:12px; }
 .ladmin-analytics-page { margin:20px 0; }
 .ladmin-analytics-page-top { display:flex; justify-content:space-between; font-size:13px; margin-bottom:9px; }
 .ladmin-analytics-page-top strong { font-weight:600; }
-.ladmin-analytics-page-track { height:7px; background:#f2eee7; border-radius:9px; overflow:hidden; }
-.ladmin-analytics-page-track span { display:block; height:100%; background:#b89758; border-radius:9px; }
-.ladmin-analytics-footnote, .ladmin-analytics-empty { font-size:12px; color:#827d73; line-height:1.6; }
-.ladmin-analytics-disclaimer { font-size:11px; color:#827d73; line-height:1.6; }
-.ladmin-analytics-placeholder { background:#fff; border:1px solid #e8e4dc; border-radius:13px; padding:35px; color:#827d73; }
+.ladmin-analytics-page-track { height:7px; background: var(--admin-surface); border-radius:9px; overflow:hidden; }
+.ladmin-analytics-page-track span { display:block; height:100%; background: var(--admin-chart); border-radius:9px; }
+.ladmin-analytics-footnote, .ladmin-analytics-empty { font-size:12px; color: var(--admin-muted); line-height:1.6; }
+.ladmin-analytics-disclaimer { font-size:11px; color: var(--admin-muted); line-height:1.6; }
+.ladmin-analytics-placeholder { background: var(--admin-white); border: 1px solid var(--admin-border); border-radius:13px; padding:35px; color: var(--admin-muted); }
 @media (min-width: 851px) { .ladmin-analytics { overflow-y:auto; scrollbar-width:thin; } }
 @media (max-width: 1050px) { .ladmin-analytics-bottom { grid-template-columns:1fr; } }
 @media (max-width: 850px) { .ladmin-analytics-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .ladmin-analytics { overflow:visible; } }
@@ -1143,9 +1136,9 @@
   display: inline-flex;
   gap: 3px;
   padding: 4px;
-  border: 1px solid #e8e4dc;
+  border: 1px solid var(--admin-border);
   border-radius: 9px;
-  background: #f6f4ef;
+  background: var(--admin-surface);
 }
 .ladmin-product-view-switch button {
   display: inline-flex;
@@ -1156,25 +1149,25 @@
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #756e64;
+  color: var(--admin-muted);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .ladmin-product-view-switch button.active {
-  border-color: #e8e1d4;
-  background: #fff;
-  color: #917044;
+  border-color: var(--admin-border);
+  background: var(--admin-white);
+  color: var(--admin-gold);
   box-shadow: 0 1px 5px rgba(0,0,0,.04);
 }
 .ladmin-product-view-switch button:focus-visible,
 .ladmin-product-scroll:focus-visible {
-  outline: 2px solid #a98a56;
+  outline: 2px solid var(--admin-gold);
   outline-offset: 2px;
 }
 .ladmin-product-toolbar-count,
 .ladmin-product-footnote {
-  color: #827d73;
+  color: var(--admin-muted);
   font-size: 11px;
 }
 .ladmin-product-scroll {
@@ -1189,7 +1182,7 @@
 }
 .ladmin-product-scroll::-webkit-scrollbar { width: 7px; }
 .ladmin-product-scroll::-webkit-scrollbar-thumb {
-  background: #c6b9a2;
+  background: var(--admin-chart);
   border-radius: 10px;
 }
 .ladmin-product-scroll .ladmin-products {
@@ -1206,14 +1199,14 @@
   gap: 16px;
   min-height: 104px;
   padding: 14px 4px;
-  border-bottom: 1px solid #e8e4dc;
+  border-bottom: 1px solid var(--admin-border);
 }
 .ladmin-product-scroll .ladmin-product-image {
   width: 70px;
   height: 70px;
   overflow: hidden;
   border-radius: 8px;
-  background: #f8f6f2;
+  background: var(--admin-surface);
 }
 .ladmin-product-scroll .ladmin-product-image img {
   width: 100%;
@@ -1224,7 +1217,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  color: #827d73;
+  color: var(--admin-muted);
   font-size: 10px;
 }
 .ladmin-product-scroll .ladmin-product-info {
@@ -1251,7 +1244,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  border-top: 1px solid #e8e4dc;
+  border-top: 1px solid var(--admin-border);
   padding-top: 11px;
   margin-top: 8px;
 }
@@ -1268,9 +1261,9 @@
   gap: 12px;
   min-height: 0;
   padding: 13px;
-  border: 1px solid #e8e4dc;
+  border: 1px solid var(--admin-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--admin-white);
 }
 .ladmin-product-scroll.ladmin-view-cards .ladmin-product-image {
   width: 100%;
@@ -1281,7 +1274,7 @@
   margin-top: auto;
 }
 .ladmin-product-scroll.ladmin-view-cards .ladmin-product-actions {
-  border-top: 1px solid #e8e4dc;
+  border-top: 1px solid var(--admin-border);
   padding-top: 10px;
 }
 .ladmin-product-scroll.ladmin-view-cards .ladmin-product-actions button {
@@ -1448,29 +1441,29 @@
 
 /* Batch upload entry point — admin only */
 .ladmin-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-.ladmin-header-actions .ladmin-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 17px; border: 1px solid #ded8cc; border-radius: 8px; background: #fff; color: #4b463e; font-size: 12px; font-weight: 600; }
-.ladmin-header-actions .ladmin-secondary:hover { background: #f7f4ee; }
+.ladmin-header-actions .ladmin-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 17px; border: 1px solid var(--admin-border); border-radius: 8px; background: var(--admin-white); color: var(--admin-text); font-size: 12px; font-weight: 600; }
+.ladmin-header-actions .ladmin-secondary:hover { background: var(--admin-surface); }
 @media (max-width: 520px) { .ladmin-header-actions { width: 100%; } .ladmin-header-actions button { flex: 1; } }
 
 /* Per-page analytics: scoped to the existing admin design */
-.ladmin-breakdown-label { margin:18px 0 10px; font-size:12px; font-weight:600; color:#39352f; }
+.ladmin-breakdown-label { margin:18px 0 10px; font-size:12px; font-weight:600; color: var(--admin-text); }
 .ladmin-breakdown-table-wrap { width:100%; overflow-x:auto; }
 .ladmin-breakdown-table { width:100%; border-collapse:collapse; font-size:12px; min-width:350px; }
-.ladmin-breakdown-table th { text-align:right; white-space:nowrap; font-size:11px; font-weight:500; color:#827d73; padding:10px 6px; border-bottom:1px solid #e8e4dc; }
+.ladmin-breakdown-table th { text-align:right; white-space:nowrap; font-size:11px; font-weight:500; color: var(--admin-muted); padding:10px 6px; border-bottom: 1px solid var(--admin-border); }
 .ladmin-breakdown-table th:first-child { text-align:left; }
-.ladmin-breakdown-table td { padding:12px 6px; text-align:right; border-bottom:1px solid #f1eee8; font-variant-numeric:tabular-nums; color:#544e46; }
+.ladmin-breakdown-table td { padding:12px 6px; text-align:right; border-bottom: 1px solid var(--admin-border); font-variant-numeric:tabular-nums; color: var(--admin-muted); }
 .ladmin-breakdown-table td:first-child { text-align:left; max-width:220px; overflow-wrap:anywhere; }
-.ladmin-breakdown-table td strong { font-weight:600; color:#292722; }
-.ladmin-breakdown-table td small { display:block; font-size:10px; color:#938c80; margin-top:4px; }
+.ladmin-breakdown-table td strong { font-weight:600; color: var(--admin-text); }
+.ladmin-breakdown-table td small { display:block; font-size:10px; color: var(--admin-muted); margin-top:4px; }
 .ladmin-product-breakdown-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:22px; }
-.ladmin-product-breakdown-head input { min-width:0; width:165px; max-width:55%; border:1px solid #e8e4dc; border-radius:8px; padding:9px 11px; background:white; font:inherit; font-size:12px; color:#292722; }
-.ladmin-product-breakdown-head input:focus { outline:2px solid #b89758; outline-offset:1px; }
+.ladmin-product-breakdown-head input { min-width:0; width:165px; max-width:55%; border: 1px solid var(--admin-border); border-radius:8px; padding:9px 11px; background:var(--admin-white); font:inherit; font-size:12px; color: var(--admin-text); }
+.ladmin-product-breakdown-head input:focus { outline: 2px solid var(--admin-gold); outline-offset:1px; }
 .ladmin-product-table-wrap { max-height:340px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
 @media(max-width:480px) { .ladmin-product-breakdown-head { align-items:stretch; flex-direction:column; } .ladmin-product-breakdown-head input { width:100%; max-width:none; } }
 
 /* Permanent item ID in the existing Products list — no layout redesign. */
 .ladmin-product-info .ladmin-product-id {
-  display: block; color: #9c845c; font-size: 10px; font-weight: 600;
+  display: block; color: var(--admin-gold); font-size: 10px; font-weight: 600;
   letter-spacing: .07em; margin: 3px 0 5px;
 }
 
@@ -1485,16 +1478,16 @@
   flex-direction:column;
   align-items:flex-start;
   gap:8px;
-  border:1px solid #e5dfd4;
-  background:#faf9f6;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
   border-radius:12px;
   padding:16px;
-  color:#736b60
+  color: var(--admin-muted)
 }
 .ladmin-collection-summary button.selected {
-  border-color:#a6854d;
-  background:#f5eddf;
-  color:#71562d
+  border-color: var(--admin-gold);
+  background: var(--admin-selected);
+  color: var(--admin-gold)
 }
 .ladmin-collection-summary strong {
   font-size:26px;
@@ -1512,10 +1505,10 @@
 }
 .ladmin-browse-controls select,.ladmin-browse-controls button {
   padding:9px 12px;
-  border:1px solid #e5dfd4;
+  border: 1px solid var(--admin-border);
   border-radius:8px;
-  background:white;
-  color:#66573f
+  background:var(--admin-white);
+  color: var(--admin-gold)
 }
 .ladmin-browse-controls label {
   display:flex;
@@ -1523,7 +1516,7 @@
   align-items:center
 }
 .ladmin-collection-summary button:focus-visible {
-  outline:2px solid #a6854d;
+  outline: 2px solid var(--admin-gold);
   outline-offset:3px
 }
 @media(max-width:600px) {

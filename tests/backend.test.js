@@ -16,6 +16,25 @@ async function loadHandlers(file) {
 
 const products = await loadHandlers('products')
 const analytics = await loadHandlers('analytics')
+const { adminPasswordProfile } = await loadHandlers('adminSignup')
+
+test('admin setup requires the configured code and leaves existing sign-in compatible', () => {
+  const previous = process.env.ADMIN_SIGNUP_CODE
+  const email = 'existing-admin@example.invalid'
+  const setupCode = 'test-only-a9tqzx4mrxwv1euw7jv6cy5302'
+  try {
+    delete process.env.ADMIN_SIGNUP_CODE
+    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email, setupCode }), /setup is unavailable/)
+    assert.deepEqual(adminPasswordProfile({ flow: 'signIn', email }), { email })
+    process.env.ADMIN_SIGNUP_CODE = setupCode
+    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email }), /setup is unavailable/)
+    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email, setupCode: 'x'.repeat(setupCode.length) }), /setup is unavailable/)
+    assert.deepEqual(adminPasswordProfile({ flow: 'signUp', email, setupCode }), { email })
+  } finally {
+    if (previous === undefined) delete process.env.ADMIN_SIGNUP_CODE
+    else process.env.ADMIN_SIGNUP_CODE = previous
+  }
+})
 
 const indexFields = {
   by_productNo: ['productNo'],
@@ -131,6 +150,19 @@ const ring = {
   name: 'Silver Ring', category: 'Rings', gemstone: 'Sapphire', metal: 'Sterling Silver',
   description: '', price: 6000, imageId: 'shared', available: true, featured: false,
 }
+
+test('private product data and analytics require an approved admin', async () => {
+  const { admin, publicContext } = fixture()
+  const unapproved = {
+    ...admin,
+    auth: { getUserIdentity: async () => ({ subject: 'unapproved|fixture-session' }) },
+  }
+  await assert.rejects(products.listAdmin._handler(publicContext, {}), /sign in/i)
+  await assert.rejects(products.listAdmin._handler(unapproved, {}), /approved administrator/i)
+  await assert.rejects(analytics.overview._handler(publicContext, {}), /sign in/i)
+  await assert.rejects(analytics.overview._handler(unapproved, {}), /admin access/i)
+  assert.deepEqual(await products.listAdmin._handler(admin, {}), [])
+})
 
 test('product specifications survive older edits and can be cleared explicitly', async () => {
   const { admin, publicContext } = fixture()

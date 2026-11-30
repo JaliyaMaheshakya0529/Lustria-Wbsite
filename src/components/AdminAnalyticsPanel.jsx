@@ -8,7 +8,7 @@ const fmt = (number) => Number(number || 0).toLocaleString('en-LK')
 const CSV_ESCAPE = (value) => {
   const text = String(value ?? '')
   // Prevent CSV formula execution in spreadsheet applications.
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
+  const safe = /^[\t\r\n]|^\s*[=+\-@＝＋－＠]/u.test(text) ? `'${text}` : text
   return `"${safe.replace(/"/g, '""')}"`
 }
 
@@ -81,7 +81,6 @@ function AnalyticsContent() {
 
   return (
     <section className="ladmin-analytics la2" aria-label="Website analytics" data-lenis-prevent onScroll={() => setTooltip(null)}>
-      {analytics?.handoffs && <p>WhatsApp handoffs in the last 30 days · Product {fmt(analytics.handoffs.product)} · Custom {fmt(analytics.handoffs.custom)} · General {fmt(analytics.handoffs.general ?? 0)}</p>}
       {tooltip && <div className="la2-cursor-tooltip" role="tooltip" style={{ left: tooltip.x, top: tooltip.y }}><span>{tooltip.date}</span><strong>{fmt(tooltip.views)} <small>views</small></strong></div>}
       <div className="la2-topline">
         <div>
@@ -124,6 +123,17 @@ function AnalyticsContent() {
               </div>
             ))}
           </div>
+
+          {analytics.handoffs && <div className="la2-panel la2-handoffs">
+            <div className="la2-panel-head"><div><h3>WhatsApp inquiries</h3><p>Opens in the last 30 days</p></div></div>
+            <dl>{[
+              ['Product', analytics.handoffs.product],
+              ['Custom', analytics.handoffs.custom],
+              ['General', analytics.handoffs.general],
+            ].map(([label, count]) => (
+              <div key={label}><dt>{label}</dt><dd>{fmt(count)}</dd></div>
+            ))}</dl>
+          </div>}
 
           <div className="la2-panel la2-trend">
             <div className="la2-panel-head">

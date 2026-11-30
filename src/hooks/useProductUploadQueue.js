@@ -90,7 +90,7 @@ export default function useProductUploadQueue() {
       }
       updateJob(job.id, { status: "done", stage: "Saved successfully", progress: 100 });
     } catch (err) {
-      let error = typeof err?.data === "string" ? err.data : err?.message || "Unexpected error";
+      let error = "Could not save this product. Check the details and try again.";
       let canRetry = true;
       switch (err?.data) {
         case "PRODUCT_CHANGED":

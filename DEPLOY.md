@@ -4,7 +4,7 @@
 2. Verify the development environment first. Configure production Convex Auth with `JWT_PRIVATE_KEY` and `JWKS` as needed, then deploy the backend with `npx convex deploy`. The updated frontend requires the new catalogue and admin functions.
 3. In Netlify, set `VITE_CONVEX_URL` to the production Convex deployment URL in both the **Builds** and **Functions** scopes. The Edge Function uses the Functions value to check product routes and set their HTTP status and metadata.
 4. Set `VITE_WHATSAPP_NUMBER` in the **Builds** scope to the customer-facing business number, including the country code. The inquiry links are shown when this number is configured.
-5. Deploy the frontend. Sign in at `/admin` and approve the account by adding its user ID to the production deployment's `admins` table.
+5. Deploy the frontend. Approve administrator access in the production deployment's `admins` table. For new accounts, follow the setup-code provisioning steps in [README.md](README.md).
 6. Check direct loads of `/collection`, `/about`, `/admin`, and an available product. Check that a missing page and a missing or hidden product return HTTP 404 on Netlify, and verify that an inquiry opens the correct WhatsApp conversation. In the development deployment, verify publishing and editing a product, replacing an image, and viewing analytics.
 7. On the preview, verify that the collection price handles filter results and survive a reload. Check the security headers, sitemap, and keyboard navigation. The analytics dashboard shows a notice while recent historical events are backfilled.
 

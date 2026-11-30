@@ -56,7 +56,7 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
       }
       case 'products:adminStatus': return true
       case 'products:listAdmin': return products
-      case 'analytics:overview': return { totalViews: 0, todayViews: 0, weekViews: 0, uniqueSessions: 0, daily: [], pages: [] }
+      case 'analytics:overview': return { totalViews: 0, todayViews: 0, weekViews: 0, uniqueSessions: 0, daily: [], pages: [], handoffs: { product: 0, custom: 0, general: 0 } }
       default: throw new Error('Unexpected fixture query ' + path)
     }
   }

@@ -9,6 +9,7 @@ import "../styles/Admin.css";
 import AdminBatchUpload from "../components/AdminBatchUpload";
 import { productCode } from "../utils/productCodes";
 import AdminAnalyticsPanel from "../components/AdminAnalyticsPanel";
+import AdminTheme from "../components/AdminTheme";
 import AdminAccess from "../components/AdminAccess";
 import useProductUploadQueue from "../hooks/useProductUploadQueue";
 
@@ -134,7 +135,7 @@ function Icon({ name, size = 20 }) {
   );
 }
 
-function Dashboard() {
+function Dashboard({ themeToggle }) {
   const { signOut } = useAuthActions();
 
   const products = useQuery(api.products.listAdmin);
@@ -179,37 +180,6 @@ function Dashboard() {
     doneCount, overallProgress, recentlyFinished, pendingNewFeatured,
     enqueue, countPendingFeatured, retryJob, dismissJob, clearFinished,
   } = useProductUploadQueue();
-
-  // Keep mouse-wheel scrolling native inside Products even when a site-wide
-  // smooth-scroll library (for example Lenis) is active.
-  useEffect(() => {
-    if (activeView !== "products") return;
-    const element = productScrollRef.current;
-    if (!element) return;
-
-    const handleWheel = (event) => {
-      // Only intercept vertical wheel movement if this area can scroll.
-      // At the top/bottom, allow the event to propagate normally.
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      const maxScroll = element.scrollHeight - element.clientHeight;
-      if (maxScroll <= 1) return;
-      const delta = event.deltaMode === 1
-        ? event.deltaY * 16
-        : event.deltaMode === 2
-          ? event.deltaY * element.clientHeight
-          : event.deltaY;
-      const canMove = delta > 0
-        ? element.scrollTop < maxScroll - 1
-        : element.scrollTop > 1;
-      if (!canMove) return;
-      event.preventDefault();
-      event.stopPropagation();
-      element.scrollTop = Math.max(0, Math.min(maxScroll, element.scrollTop + delta));
-    };
-
-    element.addEventListener("wheel", handleWheel, { passive: false });
-    return () => element.removeEventListener("wheel", handleWheel);
-  }, [activeView]);
 
   const allProducts = products || [];
 
@@ -283,7 +253,7 @@ function Dashboard() {
         : `Added “${product.name}” to Featured.`);
     } catch (err) {
       setNotice(err?.data === "PRODUCT_NOT_FOUND" ? "This product was deleted."
-        : `Could not update Featured: ${err?.data || err?.message || "Unknown error"}`);
+        : "Could not update Featured. Refresh the product list or try again.");
     } finally {
       featuredBusyRef.current.delete(id);
       setFeaturedBusy((prev) => ({ ...prev, [id]: false }));
@@ -504,14 +474,14 @@ function Dashboard() {
     try {
       await deleteProduct({ id: product._id });
       setNotice("Product deleted successfully.");
-    } catch (err) {
-      setNotice(err.message || "Unable to delete product.");
+    } catch {
+      setNotice("Could not delete this product. Refresh the product list or try again.");
     }
   }
 
 
   return (
-    <div className="ladmin-layout">
+    <div className="ladmin-layout" data-admin-view={activeView}>
       {/* SIDEBAR */}
 
       <aside className="ladmin-sidebar">
@@ -519,10 +489,10 @@ function Dashboard() {
           <a href="/" className="ladmin-logo">
             LUSTRIA
           </a>
-          <span>ADMINISTRATION</span>
+          <span>Admin workspace</span>
         </div>
 
-        <nav className="ladmin-navigation">
+        <nav className="ladmin-navigation" aria-label="Admin navigation">
           <button type="button"
             className={`ladmin-nav-item ${activeView === "dashboard" ? "active" : ""}`}
             aria-current={activeView === "dashboard" ? "page" : undefined}
@@ -557,22 +527,21 @@ function Dashboard() {
       <main className="ladmin-main">
         <header className="ladmin-header">
           <div>
-
-
             <h1>{activeView === "dashboard" ? "Dashboard" : "Products"}</h1>
-            <p>{activeView === "dashboard" ? "Your website performance at a glance." : "Manage your jewellery collection."}</p>
+            <p>{activeView === "dashboard" ? "Traffic and WhatsApp inquiries" : "Manage catalogue listings and visibility."}</p>
           </div>
 
-          {activeView === "products" && (
-            <div className="ladmin-header-actions">
+          <div className="ladmin-heading-tools">
+            {themeToggle}
+            {activeView === "products" && <div className="ladmin-header-actions">
               <button type="button" className="ladmin-secondary" onClick={() => setBatchOpen(true)}>
                 <Icon name="package" size={17} /> Batch Upload
               </button>
               <button type="button" className="ladmin-primary ladmin-add-button" onClick={openNew}>
                 <Icon name="plus" size={17} /> Add Product
               </button>
-            </div>
-          )}
+            </div>}
+          </div>
         </header>
 
         {/* Isolated from the product manager: analytics errors cannot crash admin. */}
@@ -606,7 +575,7 @@ function Dashboard() {
           </div>
           <div className="ladmin-panel-header">
             <div>
-              <h2>{activeView === "dashboard" ? "Recent Products" : "Product Collection"}</h2>
+              <h2>Product Collection</h2>
               <p>{products === undefined ? <Skeleton className="skeleton-count" /> : <>{filteredProducts.length} products · {featuredCount}/{MAX_FEATURED} featured</>}</p>
             </div>
 
@@ -1077,6 +1046,8 @@ function Dashboard() {
 
 export default function Admin() {
   return (
-    <AdminAccess><Dashboard /></AdminAccess>
+    <AdminTheme>{themeToggle => (
+      <AdminAccess themeToggle={themeToggle}><Dashboard themeToggle={themeToggle} /></AdminAccess>
+    )}</AdminTheme>
   );
 }
