@@ -9,11 +9,11 @@ import { useInquiryTracking } from '../hooks/useInquiryTracking'
 import NotFound from './NotFound'
 import { productCode, parseProductCode } from '../utils/productCodes'
 import { whatsappLink } from '../utils/inquiries'
-import { productMetadata } from '../utils/metadata'
+import { productMetadata, unavailableProductMetadata } from '../utils/metadata'
 import usePageMetadata from '../hooks/usePageMetadata'
 import { followLink } from '../utils/navigation'
 import RingSizing from '../components/RingSizing'
-import { gemstoneCategory } from '../utils/catalogue'
+import { cataloguePaths, gemstoneCategory, redirectRetiredCatalogue } from '../utils/catalogue'
 import '../styles/ProductCode.css'
 
 export default function ProductDetails({ productId, onNavigate }) {
@@ -43,7 +43,7 @@ export default function ProductDetails({ productId, onNavigate }) {
   }, [product, code, productId])
 
   if (isLoading) {
-    return <CatalogueLoading pageTitle="This piece is unavailable"><ProductPageSkeleton /></CatalogueLoading>
+    return <CatalogueLoading pageTitle="This piece is unavailable" metadata={unavailableProductMetadata}><ProductPageSkeleton /></CatalogueLoading>
   }
   if (!product) {
     // Invalid and deleted product URLs use the SAME site's 404 design,
@@ -52,12 +52,12 @@ export default function ProductDetails({ productId, onNavigate }) {
   }
 
   const isGemstone = product.category === gemstoneCategory
-  const collectionHref = window.history.state?.collection || (isGemstone ? '/gemstones' : '/jewellery')
-  const collectionLabel = {
-    '/collection': 'Collection',
-    '/jewellery': 'Jewellery',
-    '/gemstones': 'Gemstones',
-  }[collectionHref.split('?')[0]] || 'Collection'
+  const defaultCatalogue = isGemstone ? '/gemstones' : '/jewellery'
+  const from = URL.parse(window.history.state?.collection || defaultCatalogue, window.location.origin) || new URL(defaultCatalogue, window.location.origin)
+  redirectRetiredCatalogue(from)
+  const collectionPath = cataloguePaths.includes(from.pathname) ? from.pathname : defaultCatalogue
+  const collectionHref = collectionPath === from.pathname ? collectionPath + from.search : collectionPath
+  const collectionLabel = collectionPath === '/gemstones' ? 'Gemstones' : 'Jewellery'
   const price = `LKR ${Number(product.price).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`
   const canonicalPath = code ? `/product/${code}` : null
   const productLink = canonicalPath ? `${window.location.origin}${canonicalPath}` : window.location.href

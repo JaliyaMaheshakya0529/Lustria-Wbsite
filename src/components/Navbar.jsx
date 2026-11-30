@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cycleFocus } from '../utils/focus'
-import { contactLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
-import { useInquiryTracking } from '../hooks/useInquiryTracking'
 import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
 import '../styles/Navbar.css'
 
@@ -24,7 +22,6 @@ function Chevron({ className = '' }) {
 }
 
 export default function Navbar({ path: currentPath, onNavigate }) {
-  const trackInquiry = useInquiryTracking()
   const toggleRef = useRef(null)
   const panelRef = useRef(null)
   const [isScrolled, setIsScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20)
@@ -166,9 +163,8 @@ export default function Navbar({ path: currentPath, onNavigate }) {
         </nav>
 
         <div className="nav-actions">
-          {contactLink && (
-            <a href={contactLink} className="nav-cta" onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">Inquire</a>
-          )}
+          <a href="/contact" className="nav-cta" aria-current={currentPath === '/contact' ? 'page' : undefined}
+            onClick={event => go(event, '/contact')}>Contact</a>
           <button type="button" ref={toggleRef} className="mobile-toggle"
             aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
             aria-controls="mobile-nav-links" aria-expanded={mobileMenuOpen}

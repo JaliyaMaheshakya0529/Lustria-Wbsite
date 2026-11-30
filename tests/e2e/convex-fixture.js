@@ -3,7 +3,7 @@ const baseProduct = {
   imageId: 'fixture-image', imageUrl: '/logo.png', available: true, featured: false, revision: 0,
 }
 
-export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null } = {}) {
+export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [] } = {}) {
   const products = [
     { ...baseProduct, _id: 'ring', productNo: 50, name: 'Silver Ring', category: 'Rings', price: 1000, featured: true },
     { ...baseProduct, _id: 'pendant', productNo: 51, name: 'Sapphire Pendant', category: 'Necklaces', price: 5000 },
@@ -56,7 +56,7 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
       }
       case 'products:adminStatus': return true
       case 'products:listAdmin': return products
-      case 'analytics:overview': return { totalViews: 0, todayViews: 0, weekViews: 0, uniqueSessions: 0, daily: [], pages: [], handoffs: { product: 0, custom: 0, general: 0 } }
+      case 'analytics:overview': return { totalViews: 0, todayViews: 0, weekViews: 0, uniqueSessions: 0, daily: [], pages: analyticsPages, handoffs: { product: 0, custom: 0, general: 0 } }
       default: throw new Error('Unexpected fixture query ' + path)
     }
   }

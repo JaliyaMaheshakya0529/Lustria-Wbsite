@@ -34,7 +34,7 @@ export default function Footer({ onNavigate }) {
           <ul>
             {contactLink && <li><a href={contactLink} onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
             <li><a href={customOrderLink} onClick={event => followLink(event, () => onNavigate(customOrderLink))}>Custom Inquiries</a></li>
-            <li>Ja-Ela, Sri Lanka</li>
+            <li><a href="/contact" onClick={event => followLink(event, () => onNavigate('/contact'))}>Contact &amp; location</a></li>
             <li><a href="/customer-care" onClick={event => followLink(event, () => onNavigate('/customer-care'))}>Customer care &amp; privacy</a></li>
           </ul>
         </div>

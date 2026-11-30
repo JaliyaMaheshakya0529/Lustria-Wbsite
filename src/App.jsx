@@ -10,13 +10,14 @@ import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import SiteAnalyticsTracker from './components/SiteAnalyticsTracker'
 import usePageMetadata from './hooks/usePageMetadata'
-import { pageMetadata } from './utils/metadata'
+import { pageMetadata, unavailableProductMetadata } from './utils/metadata'
 import { CatalogueBoundary } from './components/CatalogueData'
-import { cataloguePaths, gemstoneCategory } from './utils/catalogue'
+import { cataloguePaths, gemstoneCategory, redirectRetiredCatalogue } from './utils/catalogue'
 
 const Collection = lazy(() => import('./pages/Collection'))
 const CustomOrder = lazy(() => import('./pages/CustomOrder'))
 const CustomerCare = lazy(() => import('./pages/CustomerCare'))
+const Contact = lazy(() => import('./pages/Contact'))
 const About = lazy(() => import('./pages/About'))
 const ProductDetails = lazy(() => import('./pages/ProductDetails'))
 const Admin = lazy(() => import('./pages/Admin'))
@@ -91,6 +92,8 @@ export default function App() {
     const previousRestoration = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     const onPopState = () => {
+      const url = new URL(window.location.href)
+      if (redirectRetiredCatalogue(url)) window.history.replaceState(window.history.state, '', url)
       const location = readLocation()
       const saved = cataloguePaths.includes(location.path) && window.history.state?.collectionPosition
       setLocation({ ...location, collectionPosition: saved })
@@ -186,12 +189,12 @@ export default function App() {
             <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The jewellery catalogue is unavailable'}>
               <Collection path={path} restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
             </CatalogueBoundary>
-          ) : path === '/customer-care' ? <CustomerCare /> : path === '/about' ? (
+          ) : path === '/customer-care' ? <CustomerCare /> : path === '/contact' ? <Contact /> : path === '/about' ? (
             <About onExplore={explore} />
           ) : path === '/custom-order' ? (
             <CustomOrder />
           ) : productId ? (
-            <CatalogueBoundary key={productId} pageTitle="This piece is unavailable">
+            <CatalogueBoundary key={productId} pageTitle="This piece is unavailable" metadata={unavailableProductMetadata}>
               <ProductDetails productId={productId} onNavigate={navigateTo} />
             </CatalogueBoundary>
           ) : (

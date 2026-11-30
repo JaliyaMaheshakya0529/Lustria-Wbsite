@@ -4,6 +4,10 @@ import './styles/variables.css'
 import App from './App.jsx'
 import { ConvexReactClient } from 'convex/react'
 import { ConvexAuthProvider } from '@convex-dev/auth/react'
+import { redirectRetiredCatalogue } from './utils/catalogue'
+
+const url = new URL(window.location.href)
+if (redirectRetiredCatalogue(url)) window.history.replaceState(window.history.state, '', url)
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL
 if (!convexUrl) throw new Error('Missing VITE_CONVEX_URL in .env.local')

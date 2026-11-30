@@ -47,6 +47,14 @@ function ShopByCategory({ onNavigate }) {
   )
 }
 
+function finishHomeLoading() {
+  window.dispatchEvent(new Event('lustria:home-ready'))
+}
+
+function checkHeroImage(image) {
+  if (image?.complete) finishHomeLoading()
+}
+
 export default function Home({ onExplore, onNavigate }) {
   useScrollReveal()
 
@@ -57,13 +65,13 @@ export default function Home({ onExplore, onNavigate }) {
           {compactHeroImages.map(({ media, srcSet }) => (
             <source key={media} media={media} type="image/webp" srcSet={srcSet} sizes={heroImageSizes} />
           ))}
-          <img src={wideHeroImage} alt="" fetchPriority="high" decoding="async" />
+          <img ref={checkHeroImage} src={wideHeroImage} alt="" fetchPriority="high" decoding="async" onLoad={finishHomeLoading} onError={finishHomeLoading} />
         </picture>
         <div className="hero-content reveal-on-scroll">
           <h1 className="hero-brand-name">Lustria Gem &amp; Jewellery</h1>
           <p className="hero-script-tagline">A gem for everyone</p>
           <p className="hero-subtext">
-            Authentic natural gemstones, handcrafted in solid sterling silver.
+            Custom sterling silver jewellery with natural gemstones, made to order in Sri Lanka.
           </p>
           <div className="hero-actions">
             <a

@@ -1,7 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
-import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin, escapeHtml } from '../src/utils/metadata.js'
+import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin, siteName, escapeHtml } from '../src/utils/metadata.js'
 import { getWhatsappNumber } from '../src/utils/whatsappNumber.js'
+import { businessContact } from '../src/utils/businessContact.js'
 import { compactHeroImages, heroImageSizes, wideHeroImage, wideHeroMedia } from '../src/utils/heroImages.js'
 
 const env = loadEnv('production', process.cwd())
@@ -19,16 +20,37 @@ if (process.env.CONTEXT === 'production' && !getWhatsappNumber(env.VITE_WHATSAPP
 const index = await readFile('dist/index.html', 'utf8')
 const heroPreloads = [
   ...compactHeroImages.map(({ media, srcSet }) =>
-    `<link rel="preload" as="image" type="image/webp" media="${escapeHtml(media)}" imagesrcset="${srcSet}" imagesizes="${heroImageSizes}" fetchpriority="high">`),
-  `<link rel="preload" as="image" href="${wideHeroImage}" media="${escapeHtml(wideHeroMedia)}" fetchpriority="high">`,
+    `<link data-home-hero rel="preload" as="image" type="image/webp" media="${escapeHtml(media)}" imagesrcset="${srcSet}" imagesizes="${heroImageSizes}" fetchpriority="high">`),
+  `<link data-home-hero rel="preload" as="image" href="${wideHeroImage}" media="${escapeHtml(wideHeroMedia)}" fetchpriority="high">`,
 ].join('\n')
-const organization = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Lustria Gem & Jewellery', url: siteOrigin, logo: siteOrigin + '/logo.png', address: { '@type': 'PostalAddress', addressLocality: 'Ja-Ela', addressCountry: 'LK' } }
+const organizationId = siteOrigin + '/#organization'
+const { telephone, email, locality, country, mapUrl } = businessContact(env)
+const organization = { '@type': 'Organization', '@id': organizationId, name: siteName, url: siteOrigin + '/', logo: siteOrigin + '/logo.png',
+  address: { '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'LK' },
+  ...(telephone && { telephone }), ...(email && { email }),
+}
+const homeSchema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', '@id': siteOrigin + '/#website', name: siteName, alternateName: 'Lustria', url: siteOrigin + '/', publisher: { '@id': organizationId } },
+  organization,
+] }
+const contactUrl = siteOrigin + '/contact'
+const contactSchema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'ContactPage', '@id': contactUrl + '#page', url: contactUrl, name: pageMetadata['/contact'].title, about: { '@id': organizationId } },
+  organization,
+] }
+const contactDetails = [
+  telephone && `<p>Mobile <a href="tel:${escapeHtml(telephone)}">${escapeHtml(telephone)}</a></p>`,
+  email && `<p>Email ${escapeHtml(email)}</p>`,
+  `<p>${escapeHtml(locality)}, ${escapeHtml(country)} · <a href="${escapeHtml(mapUrl)}">Open in Google Maps</a></p>`,
+].filter(Boolean).join('')
 for (const [path, metadata] of Object.entries(pageMetadata)) {
   const dir = path === '/' ? 'dist' : 'dist' + path
   await mkdir(dir, { recursive: true })
-  const html = metadata.robots ? index : renderFallback(index, metadata.title.split(' | ')[0], metadata.description)
+  const heading = path === '/' ? siteName : metadata.title.slice(siteName.length + 3)
+  const html = metadata.robots ? index : renderFallback(index, heading, metadata.description, path === '/contact' ? contactDetails : '')
   const page = path === '/' ? html.replace('</head>', `${heroPreloads}\n</head>`) : html
-  await writeFile(dir + '/index.html', renderMetadata(page, metadata, metadata.robots ? null : path, path === '/' ? organization : null))
+  const schema = path === '/' ? homeSchema : path === '/contact' ? contactSchema : null
+  await writeFile(dir + '/index.html', renderMetadata(page, metadata, metadata.robots ? null : path, schema))
 }
 await writeFile('dist/404.html', renderMetadata(index, notFoundMetadata))
 await writeFile('dist/robots.txt', (await readFile('public/robots.txt', 'utf8')).trimEnd() + '\nSitemap: ' + siteOrigin + '/sitemap.xml\n')
@@ -39,9 +61,11 @@ const policy = [
   "default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'",
   "form-action 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com", `img-src 'self' data: blob: ${backend.origin}`,
+  'frame-src https://www.google.com/maps',
   `connect-src 'self' ${backend.origin} ${websocket.origin}`,
 ].join('; ')
 const headers = ['/*', '  Content-Security-Policy: ' + policy, '  X-Content-Type-Options: nosniff', '  X-Frame-Options: DENY', '  Referrer-Policy: strict-origin-when-cross-origin', '  Permissions-Policy: camera=(), microphone=(), geolocation=()']
 if (process.env.CONTEXT && process.env.CONTEXT !== 'production') headers.push('  X-Robots-Tag: noindex')
 headers.push('/assets/*', '  Cache-Control: public, max-age=31536000, immutable')
+headers.push('/admin', '  X-Robots-Tag: noindex', '/admin/*', '  X-Robots-Tag: noindex')
 await writeFile('dist/_headers', headers.join('\n') + '\n')

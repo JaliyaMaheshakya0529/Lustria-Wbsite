@@ -1,5 +1,39 @@
-import { notFoundMetadata, productMetadata, renderMetadata, renderFallback, siteOrigin } from '../../src/utils/metadata.js'
-import { parseProductCode, productUrl } from '../../src/utils/productCodes.js'
+import { escapeHtml, notFoundMetadata, unavailableProductMetadata, productMetadata, renderMetadata, renderFallback, siteName, siteOrigin } from '../../src/utils/metadata.js'
+import { parseProductCode, productCode, productUrl } from '../../src/utils/productCodes.js'
+import { gemstoneCategory } from '../../src/utils/catalogue.js'
+
+const withoutHeroPreloads = html => html.replace(/<link data-home-hero\b[^>]*>/g, '')
+
+function productMarkup(product, metadata, url) {
+  const isGemstone = product.category === gemstoneCategory
+  const cataloguePath = isGemstone ? '/gemstones' : '/jewellery'
+  const catalogueName = isGemstone ? 'Loose Gemstones' : 'Jewellery'
+  const sku = productCode(product.productNo)
+  const price = Number.isFinite(product.price) && product.price > 0
+    ? new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2, useGrouping: false }).format(product.price)
+    : null
+  const image = metadata.image
+  const schema = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Product', '@id': url + '#product', name: product.name, description: metadata.description, url,
+      brand: { '@type': 'Brand', name: siteName },
+      ...(image && { image }), ...(sku && { sku }),
+      ...(product.category && { category: product.category }),
+      ...(!isGemstone && product.metal && { material: product.metal }),
+      ...(price && { offers: { '@type': 'Offer', url, priceCurrency: 'LKR', price } }),
+    },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteOrigin + '/' },
+      { '@type': 'ListItem', position: 2, name: catalogueName, item: siteOrigin + cataloguePath },
+      { '@type': 'ListItem', position: 3, name: product.name, item: url },
+    ] },
+  ] }
+  const details = [
+    image && `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" width="320">`,
+    price && `<p>Price: LKR ${escapeHtml(price)}</p>`,
+    !isGemstone && '<p>Made to order</p>',
+  ].filter(Boolean).join('')
+  return { schema, details }
+}
 
 async function findProduct(pathname, deploymentUrl) {
   const match = /^\/product\/([^/]+)$/.exec(pathname.replace(/\/+$/, ''))
@@ -32,7 +66,8 @@ async function temporaryFailure(request, context) {
   for (const header of ['content-length', 'content-encoding', 'etag']) headers.delete(header)
   headers.set('cache-control', 'no-store')
   headers.set('retry-after', '60')
-  return new Response(request.method === 'HEAD' ? null : await shell.text(), { status: 503, headers })
+  const body = request.method === 'HEAD' ? null : renderMetadata(withoutHeroPreloads(await shell.text()), unavailableProductMetadata)
+  return new Response(body, { status: 503, headers })
 }
 
 export default async function productPage(request, context) {
@@ -58,10 +93,8 @@ export default async function productPage(request, context) {
   let body = null
   if (request.method !== 'HEAD') {
     const metadata = product ? productMetadata(product) : notFoundMetadata
-    const html = renderFallback((await response.text()).replace('<link rel="preload" as="image" href="/bg-img.jpg">', ''), product?.name ?? metadata.title, metadata.description ?? '')
-    const schema = product && { '@context': 'https://schema.org', '@type': 'Product',
-      name: product.name, description: metadata.description, image: product.imageUrl,
-      sku: path.split('/').pop(), url: new URL(path, siteOrigin).href }
+    const { schema, details } = product ? productMarkup(product, metadata, new URL(path, siteOrigin).href) : {}
+    const html = renderFallback(withoutHeroPreloads(await response.text()), product?.name ?? 'Page not found', metadata.description ?? '', details)
     body = renderMetadata(html, metadata, path, schema)
   }
   return new Response(body, { status: product ? response.status : 404, headers })

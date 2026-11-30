@@ -1,8 +1,10 @@
 import { Component, createContext, useContext, useEffect, useState } from 'react'
+import usePageMetadata from '../hooks/usePageMetadata'
 
 const RetryContext = createContext(() => {})
 
-function CatalogueUnavailable({ retry, pageTitle }) {
+function CatalogueUnavailable({ retry, pageTitle, metadata }) {
+  usePageMetadata(metadata)
   const Heading = pageTitle ? 'h1' : 'h2'
   return (
     <div className={`catalogue-unavailable${pageTitle ? ' catalogue-unavailable--page' : ''}`}>
@@ -15,14 +17,14 @@ function CatalogueUnavailable({ retry, pageTitle }) {
   )
 }
 
-export function CatalogueLoading({ children, pageTitle }) {
+export function CatalogueLoading({ children, pageTitle, metadata }) {
   const retry = useContext(RetryContext)
   const [timedOut, setTimedOut] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setTimedOut(true), 8000)
     return () => clearTimeout(timer)
   }, [])
-  return timedOut ? <CatalogueUnavailable retry={retry} pageTitle={pageTitle} /> : children
+  return timedOut ? <CatalogueUnavailable retry={retry} pageTitle={pageTitle} metadata={metadata} /> : children
 }
 
 export class CatalogueBoundary extends Component {
@@ -35,7 +37,7 @@ export class CatalogueBoundary extends Component {
   retry = () => this.setState(({ attempt }) => ({ failed: false, attempt: attempt + 1 }))
 
   render() {
-    if (this.state.failed) return <CatalogueUnavailable retry={this.retry} pageTitle={this.props.pageTitle} />
+    if (this.state.failed) return <CatalogueUnavailable retry={this.retry} pageTitle={this.props.pageTitle} metadata={this.props.metadata} />
     return (
       <RetryContext.Provider value={this.retry} key={this.state.attempt}>
         {this.props.children}

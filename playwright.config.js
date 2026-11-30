@@ -15,6 +15,8 @@ export default defineConfig({
     env: {
       VITE_CONVEX_URL: 'https://catalogue.example.invalid',
       VITE_WHATSAPP_NUMBER: '12025550123',
+      VITE_CONTACT_MOBILE: '12025550124',
+      VITE_CONTACT_EMAIL: 'contact@example.invalid',
     },
   },
 })

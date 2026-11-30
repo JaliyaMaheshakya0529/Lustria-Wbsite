@@ -1177,7 +1177,6 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #c6b9a2 transparent;
   padding-right: 8px;
 }
 .ladmin-product-scroll::-webkit-scrollbar { width: 7px; }

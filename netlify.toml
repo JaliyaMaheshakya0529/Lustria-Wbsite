@@ -4,8 +4,22 @@
 
 [[redirects]]
   from = "/More-pages/Shop/Shop.html"
-  to = "/collection"
+  to = "/jewellery"
   status = 301
+
+[[redirects]]
+  from = "/More-pages/Gallary/Gallary.html"
+  to = "/#collection"
+  status = 301
+
+[[redirects]]
+  from = "/More-pages/Contact/Contact.html"
+  to = "/contact"
+  status = 301
+
+[[edge_functions]]
+  pattern = "^/collection/*$"
+  function = "retired-catalogue"
 
 [[redirects]]
   from = "/admin/*"

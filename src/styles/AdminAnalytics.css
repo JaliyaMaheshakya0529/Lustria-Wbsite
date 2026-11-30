@@ -48,7 +48,7 @@
 .la2-controls { margin-bottom:14px; }
 .la2-tabs { display:flex; padding:3px; gap:2px; border: 1px solid var(--admin-border); border-radius:9px; background: var(--admin-surface); }
 .la2-tabs button { white-space:nowrap; }
-.la2-search { display:flex; align-items:center; gap:8px; min-width:220px; flex:0 1 305px; padding:9px 12px; border: 1px solid var(--admin-border); border-radius:9px; color: var(--admin-muted); background: var(--admin-white); }
+.la2-search { position:relative; display:flex; align-items:center; gap:8px; min-width:220px; flex:0 1 305px; padding:9px 12px; border: 1px solid var(--admin-border); border-radius:9px; color: var(--admin-muted); background: var(--admin-white); }
 .la2-search:focus-within { border-color: var(--admin-gold); }
 .la2-search input { border:none; background:transparent; color: var(--admin-text); font-size:12px; flex:1; min-width:0; outline:0 !important; }
 .la2-search input::placeholder { color: var(--admin-muted); }
@@ -161,16 +161,6 @@
 .la2-pagination button:disabled {
   opacity:.4;
   cursor:not-allowed
-}
-.la2-table th {
-  position:sticky;
-  top:0;
-  background: var(--admin-surface);
-  z-index:1
-}
-.la2-table-wrap {
-  max-height:570px;
-  overflow:auto
 }
 .la2-stat {
   border-top: 3px solid var(--admin-border)

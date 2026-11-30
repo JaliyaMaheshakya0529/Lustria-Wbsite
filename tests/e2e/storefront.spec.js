@@ -2,13 +2,78 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mockCatalogue } from './convex-fixture.js'
 
+test('homepage keeps the branded loader visible for its minimum duration', async ({ page, context }) => {
+  await mockCatalogue(context)
+  await page.route('https://fonts.googleapis.com/**', route => route.abort())
+  const time = new Date()
+  await page.clock.install({ time })
+  await page.clock.pauseAt(new Date(time.getTime() + 1000))
+  await page.goto('/')
+  await expect(page.locator('.home-loader-logo')).toBeVisible()
+  await expect(page.locator('.home-loader-glint')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('#root')).toHaveJSProperty('inert', true)
+  await page.evaluate(() => window.dispatchEvent(new Event('lustria:home-ready')))
+  await page.clock.runFor(1390)
+  await expect(page.locator('#home-loader')).toBeVisible()
+  await page.clock.runFor(20)
+  await expect(page.locator('#home-loader')).toHaveCount(0)
+  await expect(page.locator('#root')).toHaveJSProperty('inert', false)
+})
+
+for (const { width, hero, fail } of [
+  { width: 1496, hero: '**/bg-img.jpg', fail: false },
+  { width: 390, hero: '**/hero/portrait-*.webp', fail: true },
+]) {
+  test(`homepage loader blocks interaction until the hero ${fail ? 'fails' : 'loads'} at ${width}px`, async ({ page, context }) => {
+    await mockCatalogue(context)
+    await page.route('https://fonts.googleapis.com/**', route => route.abort())
+    const height = fail ? 800 : 642
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const { promise: resumeHero, resolve: releaseHero } = Promise.withResolvers()
+    await page.route(hero, async route => {
+      await resumeHero
+      await (fail ? route.abort() : route.continue())
+    })
+
+    try {
+      await page.goto('/', { waitUntil: 'domcontentloaded' })
+      const root = page.locator('#root')
+      await expect(page.locator('#home-loader')).toBeVisible()
+      await expect(page.locator('.home-loader-logo')).toHaveJSProperty('naturalWidth', 640)
+      await expect(page.locator('.home-loader-glint')).toHaveCSS('animation-name', 'home-loader-glint')
+      const group = await page.locator('.home-loader-content').boundingBox()
+      expect(group.x + group.width / 2).toBeCloseTo(width / 2, 0)
+      expect(group.y + group.height / 2).toBeCloseTo(height / 2, 0)
+      await expect(root).toHaveJSProperty('inert', true)
+      await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
+      const explore = page.locator('.hero-actions a').first()
+      await expect(explore).toBeAttached()
+      const target = await explore.boundingBox()
+      await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2)
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('PageDown')
+      await page.mouse.wheel(0, 700)
+      expect(await page.evaluate(() => ({ scroll: window.scrollY, focused: document.querySelector('#root').contains(document.activeElement) }))).toEqual({ scroll: 0, focused: false })
+      await expect(page).toHaveURL(/\/$/)
+    } finally {
+      releaseHero()
+    }
+
+    await expect(page.locator('#home-loader')).toHaveCount(0)
+    await expect(page.locator('#root')).toHaveJSProperty('inert', false)
+    await page.getByRole('link', { name: 'Explore Jewellery', exact: true }).click()
+    await expect(page).toHaveURL(/\/jewellery$/)
+  })
+}
+
 test('navbar inquiry shrinks on scroll at desktop and mobile widths', async ({ page, context }) => {
   await mockCatalogue(context)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   for (const width of [1280, 390, 375]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
-    const button = page.getByRole('link', { name: 'Inquire', exact: true })
+    const button = page.getByRole('link', { name: 'Contact', exact: true })
     await expect(button).toBeVisible()
     await expect(button).toHaveCSS('transition-property', /padding/)
     const expanded = await button.boundingBox()
@@ -26,7 +91,7 @@ test('navbar inquiry shrinks on scroll at desktop and mobile widths', async ({ p
 
 test('search and both price handles filter the catalogue and preserve the URL', async ({ page, context }) => {
   const calls = await mockCatalogue(context)
-  await page.goto('/collection')
+  await page.goto('/jewellery')
   const minimum = page.getByRole('slider', { name: 'Minimum price' })
   const maximum = page.getByRole('slider', { name: 'Maximum price' })
   await expect(minimum).toHaveValue('1000')
@@ -46,7 +111,7 @@ test('search and both price handles filter the catalogue and preserve the URL', 
   await expect(maximum).toHaveValue('8999')
   await pendant.click()
   await expect(page.getByRole('heading', { name: 'Sapphire Pendant' })).toBeVisible()
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Collection' }).click()
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Jewellery' }).click()
   await expect(page).toHaveURL(/min=1001&max=8999&q=pendant/)
   await page.getByRole('button', { name: 'Clear All Filters' }).click()
   await expect(minimum).toHaveValue('1000')
@@ -56,22 +121,22 @@ test('search and both price handles filter the catalogue and preserve the URL', 
 
 test('canonical product redirects preserve the path back to filtered results', async ({ page, context }) => {
   await mockCatalogue(context)
-  await page.goto('/collection?category=Rings&max=6000')
+  await page.goto('/jewellery?category=Rings&max=6000')
   await page.evaluate(() => {
     history.pushState({ collection: '/collection?category=Rings&max=6000' }, '', '/product/LUS-000050?ref=collection')
     dispatchEvent(new PopStateEvent('popstate'))
   })
   await expect(page).toHaveURL(/\/product\/LUS-00050\?ref=collection$/)
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-  await breadcrumb.getByRole('link', { name: 'Collection' }).click()
-  await expect(page).toHaveURL(/\/collection\?category=Rings&max=6000$/)
+  await breadcrumb.getByRole('link', { name: 'Jewellery' }).click()
+  await expect(page).toHaveURL(/\/jewellery\?category=Rings&max=6000$/)
   await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('6000')
 })
 
 test('mobile filters support keyboard focus and pass the collection accessibility scan', async ({ page, context }) => {
   await mockCatalogue(context)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/collection')
+  await page.goto('/jewellery')
   const filters = page.getByRole('button', { name: 'Filters' })
   await filters.click()
   const panel = page.getByRole('dialog', { name: 'Collection filters' })
@@ -99,9 +164,14 @@ test('mobile filters support keyboard focus and pass the collection accessibilit
 test('public pages pass the automated accessibility scan', async ({ page, context }) => {
   test.setTimeout(90_000)
   await mockCatalogue(context, { withGemstones: true })
-  for (const path of ['/', '/collection', '/jewellery', '/gemstones', '/product/LUS-00050', '/product/LUS-00054', '/custom-order', '/about', '/customer-care']) {
+  for (const [path, title] of [
+    ['/', 'Home'], ['/jewellery', 'Jewellery'], ['/gemstones', 'Loose Gemstones'],
+    ['/product/LUS-00050', 'Silver Ring'], ['/product/LUS-00054', 'Loose Blue Sapphire'],
+    ['/custom-order', 'Custom Jewellery'], ['/about', 'About Us'], ['/customer-care', 'Customer Care'], ['/contact', 'Contact'],
+  ]) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page).toHaveTitle(`Lustria Gem & Jewellery | ${title}`)
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect.soft(violations.map(({ id, nodes }) => ({
@@ -117,7 +187,7 @@ test('homepage and desktop navigation lead to scoped catalogues with working pro
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   const header = page.getByRole('banner')
-  const inquiry = await header.getByRole('link', { name: 'Inquire', exact: true }).boundingBox()
+  const inquiry = await header.getByRole('link', { name: 'Contact', exact: true }).boundingBox()
   expect(inquiry.x + inquiry.width).toBeLessThanOrEqual(869)
   const categorySection = page.getByRole('region', { name: 'Shop by Category' })
   await expect(categorySection.locator('img')).toHaveCount(4)
@@ -153,6 +223,7 @@ test('homepage and desktop navigation lead to scoped catalogues with working pro
   await expect(page.getByRole('link', { name: /Loose Red Garnet/ })).toBeVisible()
 
   await page.goto('/collection?category=Gemstones')
+  await expect(page).toHaveURL(/\/gemstones$/)
   await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Silver Ring/ })).toHaveCount(0)
 })
@@ -193,7 +264,14 @@ test('product, general, and custom WhatsApp links record their handoffs', async 
   const productInquiry = page.getByRole('link', { name: 'Inquire via WhatsApp' })
   await expect(productInquiry).toHaveAttribute('href', /https:\/\/wa\.me\/12025550123\?text=.*LUS-00050/)
   await openWhatsapp(productInquiry)
-  await openWhatsapp(page.getByRole('link', { name: 'Inquire', exact: true }))
+  await page.getByRole('banner').getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('link', { name: '+12025550124' })).toHaveAttribute('href', 'tel:+12025550124')
+  const email = page.getByRole('link', { name: 'contact@example.invalid' })
+  await expect(email).toHaveAttribute('href', 'https://mail.google.com/mail/?view=cm&fs=1&to=contact%40example.invalid')
+  await expect(email).toHaveAttribute('target', '_blank')
+  await expect(page.getByTitle('Map of Lustria Gem & Jewellery')).toHaveAttribute('src', /7\.0702052%2C79\.8912724/)
+  await openWhatsapp(page.getByRole('link', { name: 'Open WhatsApp' }))
   await openWhatsapp(page.getByRole('link', { name: 'WhatsApp Support' }))
   await page.getByRole('link', { name: 'Custom Inquiries' }).click()
   await page.getByText('How to measure ring size').click()
@@ -298,12 +376,44 @@ test('catalogue server errors stay below the navbar and retry successfully', asy
 test('catalogue timeout provides a retry and recovers once the service responds', async ({ page, context }) => {
   let unavailable = true
   await mockCatalogue(context, { unavailable: () => unavailable })
-  await page.goto('/collection')
+  await page.goto('/jewellery')
   const retry = page.getByRole('button', { name: 'Try again' })
   await expect(retry).toBeVisible({ timeout: 12_000 })
   unavailable = false
   await retry.click()
   await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
+})
+
+test('desktop admin keeps dashboard scrolling in the main panel and themes the scrollbars', async ({ page, context }) => {
+  const analyticsPages = Array.from({ length: 11 }, (_, index) => ({
+    label: `Product ${index + 1}`, path: `/product/fixture-${index + 1}`, type: 'product',
+    today: 0, week: 0, views: 0,
+  }))
+  await mockCatalogue(context, { analyticsPages })
+  await page.setViewportSize({ width: 1536, height: 729 })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/admin')
+  await expect(page).toHaveTitle('Lustria Gem & Jewellery | Admin')
+  await page.getByLabel('Email Address').fill('store-admin@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password')
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+
+  const main = page.getByRole('main')
+  const tableWrap = page.locator('.la2-table-wrap')
+  const next = page.getByRole('button', { name: 'Next', exact: true })
+  await expect(next).toBeEnabled()
+  await expect(main).toHaveCSS('scrollbar-color', 'rgb(135, 124, 106) rgb(242, 240, 235)')
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  await expect(main).toHaveCSS('scrollbar-color', 'rgb(131, 141, 154) rgb(34, 38, 44)')
+  await expect(tableWrap).toHaveCSS('scrollbar-color', 'rgb(131, 141, 154) rgb(34, 38, 44)')
+
+  await main.hover()
+  await page.mouse.wheel(0, 5000)
+  await expect(next).toBeInViewport()
+  expect(await tableWrap.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+  expect(await page.evaluate(() => ({ scroll: window.scrollY, gap: document.documentElement.scrollHeight - window.innerHeight }))).toEqual({ scroll: 0, gap: 0 })
+  await next.click()
+  await expect(next).toBeDisabled()
 })
 
 test('admin theme persists and applies to the mobile workspace and dialogs', async ({ page, context }) => {
@@ -321,6 +431,7 @@ test('admin theme persists and applies to the mobile workspace and dialogs', asy
   await page.getByRole('button', { name: 'Sign In', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
   await expect(page.locator('.admin-shell')).toHaveCSS('color-scheme', 'dark')
+  await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgb(131, 141, 154) rgb(34, 38, 44)')
   await expect(page.locator('.ladmin-sidebar')).toHaveCSS('background-color', 'rgb(34, 38, 44)')
   await page.getByRole('navigation', { name: 'Admin navigation' }).getByRole('button', { name: 'Products' }).click()
   await expect(page.getByRole('heading', { name: 'Products', exact: true })).toBeVisible()
@@ -331,6 +442,7 @@ test('admin theme persists and applies to the mobile workspace and dialogs', asy
   await expect(page.locator('.admin-shell')).toHaveCSS('color-scheme', 'light')
   await page.goto('/')
   await expect(page.locator('.admin-shell')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgb(196, 167, 104) rgb(253, 251, 247)')
 })
 
 test('an approved admin can publish a hidden product through the editor', async ({ page, context }) => {
@@ -410,10 +522,10 @@ test('homepage selects a portrait, square or wide hero image for the viewport', 
 
 test('shared price limits, keyboard sort and catalogue Back are consistent', async ({ page, context }) => {
   await mockCatalogue(context)
-  await page.goto('/collection?max=500')
+  await page.goto('/jewellery?max=500')
   await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('500')
   await expect(page.getByText('No creations match the selected filters.')).toBeVisible()
-  await page.goto('/collection?min=8000&max=500')
+  await page.goto('/jewellery?min=8000&max=500')
   await expect(page).toHaveURL(/min=500&max=8000/)
   const sort = page.getByRole('combobox', { name: 'Sort by:' })
   await sort.focus()

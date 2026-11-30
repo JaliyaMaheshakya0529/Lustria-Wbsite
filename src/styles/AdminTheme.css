@@ -1,3 +1,16 @@
+:root:has(.admin-shell[data-theme="light"]) {
+  --scrollbar-thumb: #877c6a;
+  --scrollbar-track: #f2f0eb;
+  --scrollbar-hover: #745323;
+}
+
+:root:has(.admin-shell[data-theme="dark"]) {
+  color-scheme: dark;
+  --scrollbar-thumb: #838d9a;
+  --scrollbar-track: #22262c;
+  --scrollbar-hover: #b5bdc8;
+}
+
 .admin-shell {
   color-scheme: light;
   --admin-bg: #f2f0eb;
@@ -89,7 +102,12 @@
 .la2-handoffs dd { font-size: 1.35rem; font-weight: 700; margin: .15rem 0 0; }
 
 @media (min-width: 851px) {
+  html:has(.admin-shell .ladmin-layout),
+  body:has(.admin-shell .ladmin-layout) { height: 100%; overflow: clip; }
+
+  .admin-shell .ladmin-sidebar { overflow-y: auto; }
   .admin-shell .ladmin-layout[data-admin-view="dashboard"] .ladmin-main { overflow-y: auto; }
+  .admin-shell .ladmin-layout[data-admin-view="dashboard"] .ladmin-header { flex-shrink: 0; }
   .admin-shell .ladmin-layout .ladmin-analytics.la2 { flex: none; overflow: visible; scrollbar-gutter: auto; padding-inline-end: 0; }
 }
 

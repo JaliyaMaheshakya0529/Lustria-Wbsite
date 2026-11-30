@@ -27,21 +27,20 @@ const sortOptions = [
 
 export default function Collection({ path, restorePosition, selectedCategory, onFilterChange, onNavigate }) {
   const isGemstones = path === '/gemstones'
-  const isJewellery = path === '/jewellery'
-  const isScoped = isGemstones || isJewellery
+  const isJewellery = !isGemstones
   const facets = useQuery(api.products.collectionFacets)
-  const boundsRequest = useMemo(() => isScoped ? {
+  const boundsRequest = useMemo(() => ({
     scopedBounds: { query: api.products.collectionPriceBounds, args: { looseGemstones: isGemstones } },
-  } : {}, [isScoped, isGemstones])
+  }), [isGemstones])
   const { scopedBounds } = useQueries(boundsRequest)
   // Older deployments reject the new argument before running the function.
   const legacyBackend = scopedBounds instanceof Error &&
     scopedBounds.message.includes('ArgumentValidationError') && scopedBounds.message.includes('looseGemstones')
-  const globalBounds = useQuery(api.products.collectionPriceBounds, !isScoped || (legacyBackend && isJewellery) ? {} : 'skip')
+  const globalBounds = useQuery(api.products.collectionPriceBounds, legacyBackend && isJewellery ? {} : 'skip')
   const gemstoneRange = legacyBackend && isGemstones ? { category: gemstoneCategory, paginationOpts: { numItems: 1, cursor: null } } : null
   const lowest = useQuery(api.products.listCollection, gemstoneRange ? { ...gemstoneRange, sort: 'price-low' } : 'skip')
   const highest = useQuery(api.products.listCollection, gemstoneRange ? { ...gemstoneRange, sort: 'price-high' } : 'skip')
-  let priceBounds = isScoped && !legacyBackend ? scopedBounds : globalBounds
+  let priceBounds = legacyBackend ? globalBounds : scopedBounds
   if (lowest?.page.length && highest?.page.length) {
     priceBounds = { min: lowest.page[0].price, max: highest.page[0].price }
   }
@@ -110,13 +109,10 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     window.scrollTo({ top: restorePosition.top, behavior: 'instant' })
   }, [restorePosition, status, products.length, loadMore])
   const isLoading = status === 'LoadingFirstPage'
-  const scopedFacets = useMemo(() => (facets ?? []).filter(item => {
-    if (isGemstones) return item.category === gemstoneCategory
-    if (isJewellery) return item.category !== gemstoneCategory
-    return true
-  }), [facets, isGemstones, isJewellery])
-  const categories = ['All', ...new Set([...jewelleryCategories, ...scopedFacets.map(item => item.category),
-    ...(isJewellery ? [] : [gemstoneCategory])])]
+  const scopedFacets = useMemo(() => (facets ?? []).filter(item =>
+    (item.category === gemstoneCategory) === isGemstones
+  ), [facets, isGemstones])
+  const categories = ['All', ...new Set([...jewelleryCategories, ...scopedFacets.map(item => item.category)])]
   const gemstones = useMemo(() => ['All', ...new Set(scopedFacets.map(item => item.gemstone).filter(Boolean))].sort(
     (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
   ), [scopedFacets])
@@ -168,7 +164,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     onFilterChange('All')
   }
 
-  const heading = isGemstones ? 'Loose Gemstones' : isJewellery ? category || 'Jewellery' : 'The Entire Collection'
+  const heading = isGemstones ? 'Loose Gemstones' : category || 'Jewellery'
   const itemLabel = isGemstones ? 'gemstones' : 'creations'
   const description = isGemstones
     ? 'Explore natural loose gemstones. Filter by stone type or inquire about a stone for your next piece.'

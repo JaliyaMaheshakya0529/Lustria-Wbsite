@@ -128,7 +128,6 @@
   overscroll-behavior: contain;
   padding: 20px 27px 25px;
   scrollbar-width: thin;
-  scrollbar-color: #cbbda9 transparent;
 }
 .lbatch-dropzone {
   display: flex;

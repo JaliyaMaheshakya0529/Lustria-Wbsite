@@ -1,6 +1,7 @@
 import { getWhatsappNumber } from './whatsappNumber'
+import { businessNumber } from './businessContact'
 
-const whatsappNumber = getWhatsappNumber(import.meta.env.VITE_WHATSAPP_NUMBER)
+export const whatsappNumber = getWhatsappNumber(import.meta.env.VITE_WHATSAPP_NUMBER || businessNumber)
 
 export function whatsappLink(message) {
   return whatsappNumber

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { siteOrigin } from '../utils/metadata'
+import { sharingTags, siteOrigin } from '../utils/metadata'
 
 export default function usePageMetadata(metadata, path = window.location.pathname) {
-  const { title, description = '', robots = 'index,follow', type = 'website', image } = metadata ?? {}
+  const { title, description = '', robots = 'index,follow', type = 'website', image, imageAlt } = metadata ?? {}
   useEffect(() => {
     if (!title) return
     const url = new URL(path.replace(/\/+$/, '') || '/', siteOrigin).href
@@ -10,7 +10,8 @@ export default function usePageMetadata(metadata, path = window.location.pathnam
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('meta[name="robots"]')?.setAttribute('content', robots)
     let canonical = document.querySelector('link[rel="canonical"]')
-    if (robots.includes('noindex')) canonical?.remove()
+    const indexable = !robots.includes('noindex')
+    if (!indexable) canonical?.remove()
     else {
       if (!canonical) {
         canonical = document.createElement('link')
@@ -19,16 +20,20 @@ export default function usePageMetadata(metadata, path = window.location.pathnam
       }
       canonical.href = url
     }
-    for (const [key, value] of Object.entries({ title, description, type, url, image: image || siteOrigin + '/logo.png' })) {
-      let tag = document.querySelector(`meta[property="og:${key}"]`)
+    for (const [attribute, key, value] of sharingTags({ title, description, type, image, imageAlt }, indexable ? url : null)) {
+      let tag = document.querySelector(`meta[${attribute}="${key}"]`)
+      if (!value) {
+        tag?.remove()
+        continue
+      }
       if (!tag) {
         tag = document.createElement('meta')
-        tag.setAttribute('property', 'og:' + key)
+        tag.setAttribute(attribute, key)
         document.head.append(tag)
       }
       tag.content = value
     }
-    const data = document.querySelector('script[type="application/ld+json"]')
-    if (data && new URL(JSON.parse(data.textContent).url).href !== url) data.remove()
-  }, [title, description, robots, type, image, path])
+    const data = document.querySelector('script[data-page-schema]')
+    if (data && (!indexable || data.dataset.pageSchema !== url)) data.remove()
+  }, [title, description, robots, type, image, imageAlt, path])
 }

@@ -53,7 +53,7 @@ export default function CustomOrder() {
     <section className="bespoke-page" aria-labelledby="custom-order-title">
       <header className="bespoke-intro">
         <h1 id="custom-order-title">Custom Jewellery</h1>
-        <p>Share your idea for a sterling silver piece. A favourite gemstone or colour is enough to get started.</p>
+        <p>Start with an idea, a favourite gemstone or a design you’ve seen. You can share a reference photo when the conversation opens in WhatsApp.</p>
       </header>
       <div className="bespoke-layout">
         <form id="custom-inquiry" aria-label="Tell us about your piece" className="bespoke-form" tabIndex={-1} onSubmit={submit}

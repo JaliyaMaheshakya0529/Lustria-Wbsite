@@ -10,13 +10,14 @@ const RETENTION_DAYS = 90;
 const SESSION_LIMIT_PER_MINUTE = 30;
 const SITE_LIMIT_PER_SECOND = 40;
 const COLOMBO_OFFSET_MS = 330 * 60 * 1000;
+const RETIRED_COLLECTION = "/collection";
 const PAGE_NAMES: Record<string, string> = {
   "/": "Home",
-  "/collection": "Collection",
   "/jewellery": "Jewellery",
   "/gemstones": "Gemstones",
   "/custom-order": "Custom inquiries",
   "/customer-care": "Customer care",
+  "/contact": "Contact",
   "/about": "About Lustria",
 };
 
@@ -45,7 +46,7 @@ async function aggregateEvent(ctx: MutationCtx, event: {
   path: string; timestamp: number; sessionId: string; productLabel?: string;
 }) {
   const { path, timestamp, sessionId, productLabel } = event;
-  if (!handoffKind(path) && !Object.hasOwn(PAGE_NAMES, path) && parseProductNumber(path) === null) return;
+  if (!handoffKind(path) && path !== RETIRED_COLLECTION && !Object.hasOwn(PAGE_NAMES, path) && parseProductNumber(path) === null) return;
   const day = startOfDay(timestamp);
   const bucket = await ctx.db.query("analyticsDailyPages")
     .withIndex("by_day_path", q => q.eq("day", day).eq("path", path)).unique();
@@ -193,7 +194,7 @@ export const overview = query({
 
     // Keep historical events even after a product is removed from the catalogue.
     const canonicalize = (path: string): string | null => {
-      if (Object.prototype.hasOwnProperty.call(PAGE_NAMES, path)) return path;
+      if (path === RETIRED_COLLECTION || Object.hasOwn(PAGE_NAMES, path)) return path;
       const number = parseProductNumber(path);
       if (number === null) return null;
       const alias = aliasByNo.get(number);
@@ -274,7 +275,7 @@ export const overview = query({
       })),
       pages: Object.entries(byPage).map(([path, counts]) => ({
         path,
-        label: PAGE_NAMES[path] || names.get(path) || eventLabels.get(path)?.name || `Product ${path.slice(9)}`,
+        label: path === RETIRED_COLLECTION ? "Collection (retired)" : PAGE_NAMES[path] || names.get(path) || eventLabels.get(path)?.name || `Product ${path.slice(9)}`,
         available: availablePaths.has(path),
         ...counts,
         type: path.startsWith("/product/") ? "product" : "page",

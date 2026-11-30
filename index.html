@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lustria Gem &amp; Jewellery</title>
+    <title>Lustria Gem &amp; Jewellery | Home</title>
     <meta name="description" content="Discover handcrafted sterling silver jewellery set with natural gemstones." />
     <meta name="robots" content="index,follow" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,9 +13,58 @@
       href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap"
       rel="stylesheet"
     />
+    <style>
+      html.home-loading, html.home-loading body { overflow: hidden; overscroll-behavior: none; }
+      #home-loader:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: radial-gradient(ellipse at center, #ffffff, #f3e6d0 85%);
+        color: #755722;
+        font: .875rem system-ui, sans-serif;
+        text-align: center;
+        touch-action: none;
+      }
+      .home-loader-content {
+        --home-loader-logo-size: clamp(6rem, 34vmin, 11rem);
+        display: grid;
+        justify-items: center;
+        gap: .5rem;
+      }
+      .home-loader-logo {
+        display: block;
+        width: var(--home-loader-logo-size);
+        height: auto;
+        /* Allow for the transparent margins around the artwork. */
+        margin-block: calc(-.09 * var(--home-loader-logo-size));
+        transform: translateX(-1.7%);
+      }
+      .home-loader-glint {
+        width: 3.5rem;
+        height: 2px;
+        margin-top: .25rem;
+        border-radius: 2px;
+        background: #b89359 linear-gradient(100deg, #b89359 30%, #fff4d8, #b89359 70%) 50% / 250% 100%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .home-loader-glint { animation: home-loader-glint 1.3s linear infinite; }
+        @keyframes home-loader-glint { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="home-loader" role="status" hidden data-lenis-prevent>
+      <div class="home-loader-content">
+        <img class="home-loader-logo" src="/logo.png" alt="" width="640" height="640" loading="lazy" fetchpriority="high" />
+        <span>Loading Lustria</span>
+        <span class="home-loader-glint" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script src="/home-loader.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
