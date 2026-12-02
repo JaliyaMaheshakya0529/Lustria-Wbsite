@@ -6,41 +6,37 @@ import Reviews from '../components/Reviews'
 import { CatalogueBoundary } from '../components/CatalogueData'
 import { customOrderLink } from '../utils/inquiries'
 import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
-import { useQueries } from 'convex/react'
-import { api } from '../../convex/_generated/api'
 import LoadingImage from '../components/LoadingImage'
+import ringsImage from '../assets/categories/rings.webp'
+import earringsImage from '../assets/categories/earrings.webp'
+import necklacesImage from '../assets/categories/necklaces.webp'
+import gemstonesImage from '../assets/categories/gemstones.webp'
 import { compactHeroImages, heroImageSizes, wideHeroImage } from '../utils/heroImages'
 import '../styles/Home.css'
 
+const categoryImages = { Rings: ringsImage, Earrings: earringsImage, Necklaces: necklacesImage }
 const homeCategories = [
-  ...jewelleryCategories.map(category => ({ category, label: category, path: '/collection', href: jewelleryCategoryHref(category) })),
-  { category: 'Gemstones', label: 'Loose Gemstones', path: '/gemstones', href: '/gemstones' },
+  ...jewelleryCategories.map(category => ({
+    category, label: category, path: '/collection', href: jewelleryCategoryHref(category), image: categoryImages[category],
+  })),
+  { category: 'Gemstones', label: 'Loose Gemstones', path: '/gemstones', href: '/gemstones', image: gemstonesImage },
 ]
-const categoryPreviews = Object.fromEntries(homeCategories.map(({ category }) => [category, {
-  query: api.products.listCollection,
-  args: { category, sort: 'featured', paginationOpts: { numItems: 1, cursor: null } },
-}]))
 
 function ShopByCategory({ onNavigate }) {
-  const previews = useQueries(categoryPreviews)
-
   return (
     <section className="home-categories reveal-on-scroll" aria-labelledby="home-categories-title">
       <h2 id="home-categories-title">Shop by Category</h2>
       <ul>
-        {homeCategories.map(({ category, label, path, href }) => {
-          const imageUrl = previews[category]?.page?.[0]?.imageUrl
-          return (
-            <li key={category}>
-              <a href={href} onClick={event => followLink(event, () => onNavigate(path, path === '/collection' ? category : null))}>
-                <span className="home-category-image" aria-hidden="true">
-                  {imageUrl && <LoadingImage key={imageUrl} src={imageUrl} alt="" loading="lazy" />}
-                </span>
-                <span className="home-category-label">{label}<span aria-hidden="true">↗</span></span>
-              </a>
-            </li>
-          )
-        })}
+        {homeCategories.map(({ category, label, path, href, image }) => (
+          <li key={category}>
+            <a href={href} onClick={event => followLink(event, () => onNavigate(path, path === '/collection' ? category : null))}>
+              <span className="home-category-image" aria-hidden="true">
+                <LoadingImage src={image} alt="" loading="lazy" width="800" height="800" />
+              </span>
+              <span className="home-category-label">{label}<span aria-hidden="true">↗</span></span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   )
