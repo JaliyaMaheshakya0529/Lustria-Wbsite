@@ -33,21 +33,11 @@ const products = await loadHandlers('products')
 const analytics = await loadHandlers('analytics')
 const { adminPasswordProfile } = await loadHandlers('adminSignup')
 
-test('admin setup requires the configured code and leaves existing sign-in compatible', () => {
-  const previous = process.env.ADMIN_SIGNUP_CODE
-  const email = 'existing-admin@example.invalid'
-  const setupCode = 'test-only-a9tqzx4mrxwv1euw7jv6cy5302'
-  try {
-    delete process.env.ADMIN_SIGNUP_CODE
-    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email, setupCode }), /setup is unavailable/)
-    assert.deepEqual(adminPasswordProfile({ flow: 'signIn', email }), { email })
-    process.env.ADMIN_SIGNUP_CODE = setupCode
-    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email }), /setup is unavailable/)
-    assert.throws(() => adminPasswordProfile({ flow: 'signUp', email, setupCode: 'x'.repeat(setupCode.length) }), /setup is unavailable/)
-    assert.deepEqual(adminPasswordProfile({ flow: 'signUp', email, setupCode }), { email })
-  } finally {
-    if (previous === undefined) delete process.env.ADMIN_SIGNUP_CODE
-    else process.env.ADMIN_SIGNUP_CODE = previous
+test('signup and sign-in accept email without a setup code', () => {
+  const email = 'Existing-Admin@example.invalid'
+  for (const flow of ['signUp', 'signIn']) {
+    assert.deepEqual(adminPasswordProfile({ flow, email }), { email })
+    assert.throws(() => adminPasswordProfile({ flow, email: '' }), /Invalid credentials/)
   }
 })
 

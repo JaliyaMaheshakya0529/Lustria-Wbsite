@@ -11,7 +11,6 @@ function Login({ themeToggle }) {
   const [signup, setSignup] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [setupCode, setSetupCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,7 +25,6 @@ function Login({ themeToggle }) {
       form.set("email", email.trim());
       form.set("password", password);
       form.set("flow", signup ? "signUp" : "signIn");
-      if (signup) form.set("setupCode", setupCode);
 
       await signIn("password", form);
     } catch {
@@ -48,7 +46,7 @@ function Login({ themeToggle }) {
         <div className="ladmin-login-heading">
           <h2>{signup ? "Set up an account" : "Admin sign-in"}</h2>
           <p>
-            Sign in to manage your jewellery collection.
+            {signup ? "Create an account, then request administrator approval." : "Sign in to manage your jewellery collection."}
           </p>
         </div>
 
@@ -58,24 +56,18 @@ function Login({ themeToggle }) {
             id="admin-email"
             type="email"
             required
-            autoComplete="email"
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@example.com"
           />
-
-          {signup && <>
-            <label htmlFor="admin-setup-code">Setup code</label>
-            <input id="admin-setup-code" type="password" autoComplete="off" required minLength={32}
-              value={setupCode} onChange={event => setSetupCode(event.target.value)} />
-          </>}
 
           <label htmlFor="admin-password">Password</label>
           <input
             id="admin-password"
             type="password"
             required
-            minLength={8}
+            minLength={signup ? 8 : undefined}
             autoComplete={signup ? "new-password" : "current-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -100,11 +92,11 @@ function Login({ themeToggle }) {
         <button
           type="button"
           className="ladmin-link-button"
+          disabled={busy}
           onClick={() => {
             setSignup(!signup);
             setError("");
             setPassword("");
-            setSetupCode("");
           }}
         >
           {signup
