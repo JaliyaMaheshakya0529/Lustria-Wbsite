@@ -70,7 +70,11 @@ export default defineSchema({
     nextNumber: v.number(),
   }).index("by_key", ["key"]),
 
+  collectionOrganization: defineTable({ manual: v.optional(v.boolean()), order: v.array(v.id("products")) }),
+
   products: defineTable({
+    pinnedInCollection: v.optional(v.boolean()),
+    orderingCode: v.optional(v.string()),
     // Retained for records saved by the earlier product editor.
     dimensions: v.optional(v.string()),
     weight: v.optional(v.string()),
@@ -95,6 +99,7 @@ export default defineSchema({
     revision: v.optional(v.number()),
     creationRequestId: v.optional(v.string()),
   }).index("by_productNo", ["productNo"])
+    .index("by_orderingCode", ["orderingCode"])
     .index("by_available_created", ["available", "createdAt"])
     .index("by_available_price", ["available", "price"])
     .index("by_available_featured_created", ["available", "featured", "createdAt"])

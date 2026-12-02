@@ -1,5 +1,5 @@
 export const heroImageSizes = '100vw'
-export const wideHeroImage = '/bg-img.jpg'
+export const wideHeroImage = '/hero/wide.webp'
 export const wideHeroMedia = '(width > 1024px)'
 
 export const compactHeroImages = [

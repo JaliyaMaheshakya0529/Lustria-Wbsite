@@ -1,14 +1,12 @@
+import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
+import { imageAccept, imageTypes, maxImageBytes } from '../../shared/productImages.js'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { cycleFocus } from '../utils/focus';
 import '../styles/AdminBatchUpload.css';
 
-const CATEGORIES = ['Rings', 'Earrings', 'Necklaces', 'Bracelets', 'Gemstones'];
-const GEMSTONES = ['Blue Sapphire', 'Yellow Sapphire', 'Pink Sapphire', 'White Sapphire', 'Padparadscha', 'Blue Topaz', 'White Topaz', 'Amethyst', 'Garnet', 'Citrine', 'Peridot', 'Tourmaline', "Cat's Eye", 'Pearl', 'Black Coral', 'Nawarathna', 'Other'];
-const METALS = ['925 Sterling Silver', 'Pure Sterling Silver', 'Gold-Plated Sterling Silver', 'Loose Natural Gemstone'];
+const METALS = ['Pure Stirling silver', 'Gold-Plated Sterling Silver', 'Loose Natural Gemstone'];
 const MAX_FILES = 50;
-const MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPTED = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const DEFAULTS = { category: 'Rings', gemstone: 'Blue Sapphire', metal: '925 Sterling Silver', description: '', price: '', available: true };
+const DEFAULTS = { category: 'Rings', gemstone: 'Blue Sapphire', metal: 'Pure Stirling silver', description: '', price: '', available: true };
 const humanFileName = (name) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 const validItem = (item) => !!item.name.trim() && item.price !== '' && Number.isFinite(Number(item.price)) && Number(item.price) >= 0;
 
@@ -65,7 +63,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
   const addFiles = (fileList) => {
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
-    const valid = incoming.filter((f) => ACCEPTED.has(f.type) && f.size > 0 && f.size <= MAX_BYTES);
+    const valid = incoming.filter((f) => imageTypes.includes(f.type) && f.size > 0 && f.size <= maxImageBytes);
     const available = Math.max(0, MAX_FILES - items.length);
     const accepted = valid.slice(0, available);
     const newItems = accepted.map((file) => {
@@ -153,7 +151,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
         </div>
 
         <div className="lbatch-body" data-lenis-prevent>
-          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => addFiles(e.target.files)} />
+          <input ref={inputRef} type="file" accept={imageAccept} multiple hidden onChange={(e) => addFiles(e.target.files)} />
           {step === 'edit' ? (
             <>
               <div className={`lbatch-dropzone ${dragging ? 'is-dragging' : ''}`} onDragEnter={(e) => { e.preventDefault(); setDragging(true); }} onDragOver={(e) => e.preventDefault()} onDragLeave={(e) => { e.preventDefault(); if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }} onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}>

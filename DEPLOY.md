@@ -5,12 +5,14 @@
 3. In Netlify, set `VITE_CONVEX_URL` to the production Convex deployment URL in both the **Builds** and **Functions** scopes. The Edge Function uses the Functions value to check product routes and set their HTTP status and metadata.
 4. Set `VITE_WHATSAPP_NUMBER` in the **Builds** scope to the customer-facing number, including the country code. `VITE_CONTACT_MOBILE`, `VITE_CONTACT_EMAIL`, and `VITE_CONTACT_MAP_QUERY` can override the public mobile number, email and map pin displayed on the Contact page.
 5. Deploy the frontend. Approve administrator access in the production deployment's `admins` table. For new accounts, follow the setup-code provisioning steps in [README.md](README.md).
-6. Check direct loads of `/jewellery`, `/gemstones`, `/custom-order`, `/about`, `/admin`, and an available product. Verify the old `/collection` link redirects, `/admin` sends `X-Robots-Tag: noindex`, and missing or hidden products return HTTP 404 on Netlify. Verify that an inquiry opens the correct WhatsApp conversation. In the development deployment, verify publishing and editing a product, replacing an image, and viewing analytics.
+6. Check direct loads of `/collection`, `/gemstones`, `/custom-order`, `/about`, `/admin`, and an available product. Verify the old `/jewellery` link redirects, `/admin` sends `X-Robots-Tag: noindex`, and missing or hidden products return HTTP 404 on Netlify. Verify that an inquiry opens the correct WhatsApp conversation. In the development deployment, verify publishing and editing a product, replacing an image, and viewing analytics.
 7. On the preview, verify that the collection price handles filter results and survive a reload. Check the security headers, sitemap, and keyboard navigation. The analytics dashboard shows a notice while recent historical events are backfilled.
 
 The frontend build generates route-specific HTML metadata for the static pages and a branded `404.html`. Product metadata comes from Convex through the Netlify Edge Function on direct requests. During a Convex outage, the edge serves the storefront shell so a temporary lookup failure does not produce a false 404.
 
 Keep authentication secrets out of `VITE_` variables.
+
+To enable storefront tracking, set `VITE_GA4_MEASUREMENT_ID` and/or `VITE_META_PIXEL_ID` in the production build environment. The storefront sends page views, product selections and WhatsApp clicks. Disable history-based page views in GA4 enhanced measurement when using the storefront's manual page views. Check one catalogue visit, product click and WhatsApp handoff in each configured account before starting ads.
 
 ## Switching lustriagems.com to the replacement site
 

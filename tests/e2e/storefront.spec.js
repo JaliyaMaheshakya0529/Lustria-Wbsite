@@ -2,6 +2,35 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mockCatalogue } from './convex-fixture.js'
 
+test('mobile product grids and Craftsmanship labels fit the Galaxy A55 viewport', async ({ page, context }) => {
+  await mockCatalogue(context, { withGemstones: true, extraFeatured: true })
+  await page.setViewportSize({ width: 360, height: 800 })
+
+  for (const [path, grid] of [['/', '.signatures-grid'], ['/collection', '.shop-grid'], ['/gemstones', '.shop-grid']]) {
+    await page.goto(path)
+    const cards = page.locator(`${grid} .signature-card`)
+    await expect(cards.nth(1)).toBeVisible()
+    const [first, second] = await cards.evaluateAll(elements =>
+      elements.slice(0, 2).map(element => element.getBoundingClientRect().toJSON()))
+    expect(second.top).toBe(first.top)
+    expect(second.left).toBeGreaterThan(first.right)
+    expect(second.right).toBeLessThanOrEqual(360)
+
+    if (path === '/') {
+      const badges = page.locator('.work-badges > span')
+      await expect(badges).toHaveText(['100% Handcrafted', '•', 'Natural Gemstones', '•', 'Pure Stirling silver'])
+      const bounds = await badges.evaluateAll(elements => elements.flatMap(element => {
+        const text = document.createRange()
+        text.selectNodeContents(element)
+        return Array.from(text.getClientRects(), rect => rect.toJSON())
+      }))
+      expect(bounds).toHaveLength(5)
+      expect(bounds.every(badge => Math.abs(badge.top - bounds[0].top) <= 2)).toBe(true)
+      expect(bounds.at(-1).right).toBeLessThanOrEqual(360)
+    }
+  }
+})
+
 test('homepage keeps the branded loader visible for its minimum duration', async ({ page, context }) => {
   await mockCatalogue(context)
   await page.route('https://fonts.googleapis.com/**', route => route.abort())
@@ -21,7 +50,7 @@ test('homepage keeps the branded loader visible for its minimum duration', async
 })
 
 for (const { width, hero, fail } of [
-  { width: 1496, hero: '**/bg-img.jpg', fail: false },
+  { width: 1496, hero: '**/hero/wide.webp', fail: false },
   { width: 390, hero: '**/hero/portrait-*.webp', fail: true },
 ]) {
   test(`homepage loader blocks interaction until the hero ${fail ? 'fails' : 'loads'} at ${width}px`, async ({ page, context }) => {
@@ -62,8 +91,8 @@ for (const { width, hero, fail } of [
 
     await expect(page.locator('#home-loader')).toHaveCount(0)
     await expect(page.locator('#root')).toHaveJSProperty('inert', false)
-    await page.getByRole('link', { name: 'Explore Jewellery', exact: true }).click()
-    await expect(page).toHaveURL(/\/jewellery$/)
+    await page.getByRole('link', { name: 'Explore Collection', exact: true }).click()
+    await expect(page).toHaveURL(/\/collection$/)
   })
 }
 
@@ -91,7 +120,7 @@ test('navbar inquiry shrinks on scroll at desktop and mobile widths', async ({ p
 
 test('search and both price handles filter the catalogue and preserve the URL', async ({ page, context }) => {
   const calls = await mockCatalogue(context)
-  await page.goto('/jewellery')
+  await page.goto('/collection')
   const minimum = page.getByRole('slider', { name: 'Minimum price' })
   const maximum = page.getByRole('slider', { name: 'Maximum price' })
   await expect(minimum).toHaveValue('1000')
@@ -104,14 +133,14 @@ test('search and both price handles filter the catalogue and preserve the URL', 
   const pendant = page.getByRole('link', { name: /Sapphire Pendant/ })
   await expect(pendant).toBeVisible()
   await page.getByRole('searchbox').fill('pendant')
-  await expect.poll(() => calls.some(call => call.path === 'products:listCollection' &&
+  await expect.poll(() => calls.some(call => call.path === 'products:collectionPage' &&
     call.args.search === 'pendant' && call.args.minPrice === 1001 && call.args.maxPrice === 8999)).toBe(true)
   await page.reload()
   await expect(minimum).toHaveValue('1001')
   await expect(maximum).toHaveValue('8999')
   await pendant.click()
   await expect(page.getByRole('heading', { name: 'Sapphire Pendant' })).toBeVisible()
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Jewellery' }).click()
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Collection' }).click()
   await expect(page).toHaveURL(/min=1001&max=8999&q=pendant/)
   await page.getByRole('button', { name: 'Clear All Filters' }).click()
   await expect(minimum).toHaveValue('1000')
@@ -121,22 +150,22 @@ test('search and both price handles filter the catalogue and preserve the URL', 
 
 test('canonical product redirects preserve the path back to filtered results', async ({ page, context }) => {
   await mockCatalogue(context)
-  await page.goto('/jewellery?category=Rings&max=6000')
+  await page.goto('/collection?category=Rings&max=6000')
   await page.evaluate(() => {
     history.pushState({ collection: '/collection?category=Rings&max=6000' }, '', '/product/LUS-000050?ref=collection')
     dispatchEvent(new PopStateEvent('popstate'))
   })
   await expect(page).toHaveURL(/\/product\/LUS-00050\?ref=collection$/)
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-  await breadcrumb.getByRole('link', { name: 'Jewellery' }).click()
-  await expect(page).toHaveURL(/\/jewellery\?category=Rings&max=6000$/)
+  await breadcrumb.getByRole('link', { name: 'Collection' }).click()
+  await expect(page).toHaveURL(/\/collection\?category=Rings&max=6000$/)
   await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('6000')
 })
 
 test('mobile filters support keyboard focus and pass the collection accessibility scan', async ({ page, context }) => {
   await mockCatalogue(context)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/jewellery')
+  await page.goto('/collection')
   const filters = page.getByRole('button', { name: 'Filters' })
   await filters.click()
   const panel = page.getByRole('dialog', { name: 'Collection filters' })
@@ -165,7 +194,7 @@ test('public pages pass the automated accessibility scan', async ({ page, contex
   test.setTimeout(90_000)
   await mockCatalogue(context, { withGemstones: true })
   for (const [path, title] of [
-    ['/', 'Home'], ['/jewellery', 'Jewellery'], ['/gemstones', 'Loose Gemstones'],
+    ['/', 'Home'], ['/collection', 'Collection'], ['/gemstones', 'Loose Gemstones'],
     ['/product/LUS-00050', 'Silver Ring'], ['/product/LUS-00054', 'Loose Blue Sapphire'],
     ['/custom-order', 'Custom Jewellery'], ['/about', 'About Us'], ['/customer-care', 'Customer Care'], ['/contact', 'Contact'],
   ]) {
@@ -192,12 +221,12 @@ test('homepage and desktop navigation lead to scoped catalogues with working pro
   const categorySection = page.getByRole('region', { name: 'Shop by Category' })
   await expect(categorySection.locator('img')).toHaveCount(4)
   await categorySection.getByRole('link', { name: 'Earrings' }).click()
-  await expect(page).toHaveURL(/\/jewellery\?category=Earrings$/)
+  await expect(page).toHaveURL(/\/collection\?category=Earrings$/)
   await expect(page.getByRole('heading', { name: 'Earrings', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: /Sapphire Earrings/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Silver Ring|Loose Blue Sapphire/ })).toHaveCount(0)
-  await nav.getByRole('link', { name: 'Jewellery', exact: true }).click()
-  await expect(page).toHaveURL(/\/jewellery$/)
+  await nav.getByRole('link', { name: 'Collection', exact: true }).click()
+  await expect(page).toHaveURL(/\/collection$/)
   await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toHaveCount(0)
 
@@ -228,7 +257,7 @@ test('homepage and desktop navigation lead to scoped catalogues with working pro
   await expect(page.getByRole('link', { name: /Silver Ring/ })).toHaveCount(0)
 })
 
-test('mobile navigation exposes jewellery categories and the custom jewellery inquiry', async ({ page, context }) => {
+test('mobile navigation exposes collection categories and the custom jewellery inquiry', async ({ page, context }) => {
   await mockCatalogue(context, { withGemstones: true })
   await page.setViewportSize({ width: 320, height: 720 })
   await page.goto('/')
@@ -236,10 +265,10 @@ test('mobile navigation exposes jewellery categories and the custom jewellery in
   const open = page.getByRole('button', { name: 'Open navigation' })
   await open.click()
   await expect(menu.getByRole('link', { name: 'Rings', exact: true })).toHaveCount(0)
-  await menu.getByRole('button', { name: 'Open jewellery categories' }).click()
-  await expect(menu.getByRole('button', { name: 'Close jewellery categories' })).toHaveAttribute('aria-expanded', 'true')
+  await menu.getByRole('button', { name: 'Open collection categories' }).click()
+  await expect(menu.getByRole('button', { name: 'Close collection categories' })).toHaveAttribute('aria-expanded', 'true')
   await menu.getByRole('link', { name: 'Rings', exact: true }).click()
-  await expect(page).toHaveURL(/\/jewellery\?category=Rings$/)
+  await expect(page).toHaveURL(/\/collection\?category=Rings$/)
   await expect(menu).toHaveCount(0)
   await open.click()
   await menu.getByRole('link', { name: 'Gemstones', exact: true }).click()
@@ -336,7 +365,7 @@ test('footer, custom form and About placeholders fit narrow viewports', async ({
       return { width, height, left, right }
     }))
     expect(placeholderBoxes.every(box => box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= width)).toBe(true)
-    const storyImage = page.getByRole('img', { name: /blue sapphire and a sterling silver ring/ })
+    const storyImage = page.getByRole('img', { name: /blue sapphire and a Pure Stirling silver ring/ })
     await storyImage.scrollIntoViewIfNeeded()
     await expect.poll(() => storyImage.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   }
@@ -344,7 +373,7 @@ test('footer, custom form and About placeholders fit narrow viewports', async ({
 
 test('scoped catalogues stay usable with older Convex validators', async ({ page, context }) => {
   const calls = await mockCatalogue(context, { legacy: true, withGemstones: true })
-  await page.goto('/jewellery')
+  await page.goto('/collection')
   await expect(page.getByRole('link', { name: /Silver Ring/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Loose Blue Sapphire/ })).toHaveCount(0)
   expect(calls.filter(call => call.path === 'products:listCollection').every(call => !('excludeGemstones' in call.args))).toBe(true)
@@ -360,8 +389,8 @@ test('catalogue server errors stay below the navbar and retry successfully', asy
   for (const width of [1360, 390]) {
     interrupted = true
     await page.setViewportSize({ width, height: 800 })
-    await page.goto('/jewellery')
-    const title = page.getByRole('heading', { name: 'The jewellery catalogue is unavailable' })
+    await page.goto('/collection')
+    const title = page.getByRole('heading', { name: 'The collection is unavailable' })
     const retry = page.getByRole('button', { name: 'Try again' })
     await expect(title).toBeInViewport()
     await expect(retry).toBeInViewport()
@@ -376,7 +405,7 @@ test('catalogue server errors stay below the navbar and retry successfully', asy
 test('catalogue timeout provides a retry and recovers once the service responds', async ({ page, context }) => {
   let unavailable = true
   await mockCatalogue(context, { unavailable: () => unavailable })
-  await page.goto('/jewellery')
+  await page.goto('/collection')
   const retry = page.getByRole('button', { name: 'Try again' })
   await expect(retry).toBeVisible({ timeout: 12_000 })
   unavailable = false
@@ -510,7 +539,7 @@ test('homepage selects a portrait, square or wide hero image for the viewport', 
   for (const [width, height, image] of [
     [390, 844, '/hero/portrait-480.webp'],
     [820, 1180, '/hero/square-1248.webp'],
-    [1440, 900, '/bg-img.jpg'],
+    [1440, 900, '/hero/wide.webp'],
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto('/')
@@ -522,10 +551,10 @@ test('homepage selects a portrait, square or wide hero image for the viewport', 
 
 test('shared price limits, keyboard sort and catalogue Back are consistent', async ({ page, context }) => {
   await mockCatalogue(context)
-  await page.goto('/jewellery?max=500')
+  await page.goto('/collection?max=500')
   await expect(page.getByRole('slider', { name: 'Maximum price' })).toHaveValue('500')
   await expect(page.getByText('No creations match the selected filters.')).toBeVisible()
-  await page.goto('/jewellery?min=8000&max=500')
+  await page.goto('/collection?min=8000&max=500')
   await expect(page).toHaveURL(/min=500&max=8000/)
   const sort = page.getByRole('combobox', { name: 'Sort by:' })
   await sort.focus()
@@ -574,4 +603,87 @@ test('admin batch keeps focus, rejects empty images and supports consecutive sin
   await expect(name).toHaveValue('')
   await expect(name).toBeFocused()
   await expect(file).toHaveValue('')
+})
+
+test('numbered Collection pages survive reload and manual organization preserves upload history', async ({ page, context }) => {
+  await mockCatalogue(context, { extraRings: 22 })
+  await page.goto('/collection')
+  const cards = page.locator('.shop-grid .signature-card')
+  await expect(cards).toHaveCount(24)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page).toHaveURL(/page=2/)
+  await expect(cards).toHaveCount(1)
+  await page.reload()
+  await expect(cards.first()).toContainText('Extra ring 21')
+  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(cards.first()).toContainText('Silver Ring')
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/admin')
+  await page.getByLabel('Email Address').fill('store-admin@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password')
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await page.getByRole('button', { name: 'Product organization', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Product organization' })).toBeVisible()
+  const pieces = page.locator('.collection-organizer li')
+  await expect(pieces.first()).toHaveCSS('display', 'grid')
+  await pieces.nth(1).dragTo(pieces.first())
+  await expect(pieces.first()).toContainText('Sapphire Pendant')
+  await page.getByRole('button', { name: 'Cards', exact: true }).click()
+  await expect(page.locator('.organizer-cards')).toHaveCSS('display', 'grid')
+  await expect(pieces.first().locator('img')).toBeVisible()
+  await pieces.nth(1).dragTo(pieces.first())
+  await expect(pieces.first()).toContainText('Silver Ring')
+  await pieces.first().getByRole('button', { name: 'Move Silver Ring down' }).click()
+  await expect(pieces.first()).toContainText('Sapphire Pendant')
+  await page.getByRole('button', { name: 'Rows', exact: true }).click()
+  await expect(page.locator('.organizer-rows li').first()).toContainText('Sapphire Pendant')
+  await page.getByRole('button', { name: 'Products', exact: true }).click()
+  const view = page.getByRole('switch', { name: 'View Collection display order' })
+  await view.check()
+  await expect(page.locator('.ladmin-product').first()).toContainText('Sapphire Pendant')
+  await view.uncheck()
+  await expect(page.locator('.ladmin-product').first()).toContainText('Silver Ring')
+  const sidebar = page.locator('.ladmin-sidebar')
+  const expandedWidth = (await sidebar.boundingBox()).width
+  const logo = sidebar.getByRole('img', { name: 'Lustria' })
+  const logoWidth = (await logo.boundingBox()).width
+  const productIcon = sidebar.getByRole('button', { name: 'Products', exact: true }).locator('svg')
+  const iconOrigin = await productIcon.boundingBox()
+  const websiteIcon = sidebar.getByRole('link', { name: 'View website' }).locator('svg')
+  expect((await websiteIcon.boundingBox()).x).toBe(iconOrigin.x)
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await page.mouse.move(1000, 50)
+  await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(expandedWidth)
+  const productList = page.getByRole('region', { name: 'Scrollable products' }).or(page.locator('.ladmin-product-scroll'))
+  const listX = (await productList.boundingBox()).x
+  await expect(logo).toBeVisible()
+  expect((await logo.boundingBox()).width).toBeLessThan(logoWidth)
+  expect(await productIcon.boundingBox()).toEqual(iconOrigin)
+  await sidebar.hover()
+  await expect(sidebar.getByText('Product organization')).toBeVisible()
+  await expect(logo).toBeVisible()
+  expect((await logo.boundingBox()).width).toBe(logoWidth)
+  expect((await sidebar.boundingBox()).width).toBeLessThan(expandedWidth)
+  expect((await websiteIcon.boundingBox()).x).toBe(iconOrigin.x)
+  expect(await productIcon.boundingBox()).toEqual(iconOrigin)
+  await expect.poll(async () => Math.round((await productList.boundingBox()).x)).toBe(Math.round(listX))
+  const normalHeight = (await productList.boundingBox()).height
+  await page.getByRole('button', { name: 'Maximize', exact: true }).click()
+  await expect(sidebar).toBeHidden()
+  await expect(page.getByRole('group', { name: 'Collection status filters' })).toBeHidden()
+  expect((await productList.boundingBox()).height).toBeGreaterThan(normalHeight)
+  await expect(view).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
+  await page.getByRole('button', { name: 'Product organization', exact: true }).click()
+  await page.getByRole('button', { name: 'Pin Silver Ring', exact: true }).click()
+  await expect(pieces.first()).toContainText('Silver Ring')
+  await page.getByRole('button', { name: 'Unpin Silver Ring', exact: true }).click()
+  await expect(pieces.first()).toContainText('Sapphire Pendant')
+  await page.getByRole('button', { name: 'Pin Silver Ring', exact: true }).click()
+  await expect(pieces.first()).toContainText('Silver Ring')
+  await page.goto('/collection')
+  await expect(cards.first()).toContainText('Silver Ring')
+  await expect(cards.first().getByText('Pinned', { exact: true })).toBeVisible()
 })

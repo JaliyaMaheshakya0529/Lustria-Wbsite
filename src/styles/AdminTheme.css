@@ -123,7 +123,6 @@
   .admin-shell .ladmin-sidebar-bottom { gap: 10px; }
   .admin-shell .ladmin-sidebar-bottom :is(a,button) { font-size: 11px; }
   .admin-shell .ladmin-sidebar-bottom button svg { display: none; }
-  .admin-shell .ladmin-sidebar-top > span { letter-spacing: .06em; }
   .admin-shell .ladmin-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; }
   .admin-shell .ladmin-heading-tools { display: contents; }
   .admin-shell .ladmin-header .ladmin-header-actions { grid-column: 1 / -1; justify-content: stretch; }

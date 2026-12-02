@@ -241,7 +241,7 @@
 
 @media (max-width: 1024px) {
   .shop-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .shop-layout {
@@ -324,10 +324,6 @@
 }
 
 @media (max-width: 380px) {
-  .shop-grid {
-    grid-template-columns: 1fr;
-  }
-
   .shop-sidebar {
     width: 100%;
   }
@@ -505,3 +501,9 @@
 @media (max-width: 868px) {
   .catalogue-unavailable--page { padding-top: calc(var(--nav-height-mobile) + 2rem); }
 }
+
+.shop-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; margin: 2rem 0; }
+.shop-pagination button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; padding: .55rem 1rem; cursor: pointer; }
+.shop-pagination button:disabled { opacity: .45; cursor: default; }
+
+.collection-pin-badge { align-self: flex-start; display: inline-block; margin-bottom: .35rem; padding: .15rem .45rem; border: 1px solid currentColor; border-radius: .25rem; font-size: .7rem; letter-spacing: .04em; }

@@ -22,7 +22,6 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.1;
-  /* text-transform: uppercase; */
   color: var(--color-text, #121212);
   margin: 0;
 }
@@ -85,6 +84,7 @@
 .signature-info {
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
   padding-top: 1rem;
   text-align: left;
 }
@@ -149,7 +149,7 @@
 
 @media (max-width: 1024px) {
   .signatures-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 1.5rem;
   }
 }
@@ -185,12 +185,5 @@
   .btn-signatures-view {
     width: 100%;
     max-width: 260px;
-  }
-}
-
-@media (max-width: 380px) {
-  .signatures-grid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
   }
 }

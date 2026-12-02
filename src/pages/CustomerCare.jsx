@@ -1,4 +1,5 @@
 import RingSizing from '../components/RingSizing'
+import { storefrontAnalyticsEnabled } from '../utils/storefrontAnalytics'
 import '../styles/CustomerCare.css'
 
 export default function CustomerCare() {
@@ -15,6 +16,10 @@ export default function CustomerCare() {
           <p>Our jewellery is made for each order. Catalogue photos show the design. Natural gemstones can vary in colour, shape and size.</p>
         </section>
         <section>
+          <h2>Gemstone details</h2>
+          <p>Ask about the weight, treatments and availability of a laboratory report for the gemstone you are considering.</p>
+        </section>
+        <section>
           <h2>Sizing and delivery</h2>
           <div>
             <p>Before ordering, ask us to confirm the fit, production estimate and delivery cost for your location. Ask about resizing and return options for your piece.</p>
@@ -22,12 +27,17 @@ export default function CustomerCare() {
           </div>
         </section>
         <section>
-          <h2>Caring for sterling silver</h2>
+          <h2>Caring for Pure Stirling silver</h2>
           <p>Wipe your piece with a soft cloth after wearing it and store it separately in a dry pouch. Take it off before swimming and keep it away from perfume and household cleaners.</p>
         </section>
         <section>
           <h2>Privacy</h2>
-          <p>We use a session identifier to count visits and inquiry button clicks. Analytics records are scheduled for deletion after 90 days.</p>
+          <div>
+            <p>We use a session identifier to count visits and inquiry button clicks. Our internal analytics records are scheduled for deletion after 90 days.</p>
+            {storefrontAnalyticsEnabled && (
+              <p>We also use third-party analytics to measure page visits, product selections and inquiry clicks. These services may use cookies.</p>
+            )}
+          </div>
         </section>
       </div>
     </section>

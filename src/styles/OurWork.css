@@ -23,12 +23,11 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.1;
-  /* text-transform: uppercase; */
   color: var(--color-text, #121212);
   margin: 0;
 }
 
-.ceperate {
+.section-divider {
   display: block;
   width: 80%;
   max-width: 760px;
@@ -54,7 +53,7 @@
 }
 
 .work-badges {
-  margin: 0 2rem 0 2rem;
+  margin-inline: 2rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +81,7 @@
     margin-bottom: 2rem;
   }
 
-  .ceperate {
+  .section-divider {
     width: 88%;
     margin-bottom: 2.25rem;
   }
@@ -93,10 +92,6 @@
     padding: 3rem 1.25rem;
   }
 
-  .work-badge-sep {
-    display: none;
-  }
-
   .work-paragraph {
     font-size: 0.95rem;
     line-height: 1.75;
@@ -104,10 +99,15 @@
   }
 
   .work-badges {
-    gap: 0.5rem 0.65rem;
+    display: grid;
+    grid-template-columns: repeat(2, auto max-content) auto;
+    gap: 0.25rem;
+    margin-inline: 0;
   }
 
   .work-badge {
-    font-size: 0.7rem;
+    font-size: 0.6875rem;
+    letter-spacing: normal;
+    text-transform: none;
   }
 }

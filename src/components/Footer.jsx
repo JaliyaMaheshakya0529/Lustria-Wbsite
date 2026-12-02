@@ -13,7 +13,7 @@ export default function Footer({ onNavigate }) {
       <div className="footer-content">
         <div className="footer-col footer-brand">
           <h2>Lustria Gem &amp; Jewellery</h2>
-          <p>Handcrafted sterling silver jewellery with natural gemstones.</p>
+          <p>Handcrafted Pure Stirling silver jewellery with natural gemstones.</p>
         </div>
 
         <div className="footer-col">
@@ -22,7 +22,7 @@ export default function Footer({ onNavigate }) {
             {jewelleryCategories.map(category => (
               <li key={category}>
                 <a href={jewelleryCategoryHref(category)}
-                  onClick={event => followLink(event, () => onNavigate('/jewellery', category))}>{category}</a>
+                  onClick={event => followLink(event, () => onNavigate('/collection', category))}>{category}</a>
               </li>
             ))}
             <li><a href="/gemstones" onClick={event => followLink(event, () => onNavigate('/gemstones'))}>Loose Gemstones</a></li>

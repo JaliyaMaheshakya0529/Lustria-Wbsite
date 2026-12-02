@@ -52,12 +52,12 @@ export default function ProductDetails({ productId, onNavigate }) {
   }
 
   const isGemstone = product.category === gemstoneCategory
-  const defaultCatalogue = isGemstone ? '/gemstones' : '/jewellery'
+  const defaultCatalogue = isGemstone ? '/gemstones' : '/collection'
   const from = URL.parse(window.history.state?.collection || defaultCatalogue, window.location.origin) || new URL(defaultCatalogue, window.location.origin)
   redirectRetiredCatalogue(from)
   const collectionPath = cataloguePaths.includes(from.pathname) ? from.pathname : defaultCatalogue
   const collectionHref = collectionPath === from.pathname ? collectionPath + from.search : collectionPath
-  const collectionLabel = collectionPath === '/gemstones' ? 'Gemstones' : 'Jewellery'
+  const collectionLabel = collectionPath === '/gemstones' ? 'Gemstones' : 'Collection'
   const price = `LKR ${Number(product.price).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`
   const canonicalPath = code ? `/product/${code}` : null
   const productLink = canonicalPath ? `${window.location.origin}${canonicalPath}` : window.location.href

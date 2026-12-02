@@ -24,9 +24,9 @@ export default function Benefits() {
         <div className="bento-card card-compact">
           <div>
             <span className="bento-tag">Purity</span>
-            <h3 className="bento-title">Solid 925 Silver</h3>
+            <h3 className="bento-title">Pure Stirling silver</h3>
             <p className="bento-desc">
-              Our silver jewellery is crafted in 925 sterling silver.
+              Our silver jewellery is crafted in Pure Stirling silver.
             </p>
           </div>
         </div>

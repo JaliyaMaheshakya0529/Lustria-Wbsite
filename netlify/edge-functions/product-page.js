@@ -1,13 +1,14 @@
 import { escapeHtml, notFoundMetadata, unavailableProductMetadata, productMetadata, renderMetadata, renderFallback, siteName, siteOrigin } from '../../src/utils/metadata.js'
 import { parseProductCode, productCode, productUrl } from '../../src/utils/productCodes.js'
 import { gemstoneCategory } from '../../src/utils/catalogue.js'
+import { queryConvex } from '../lib/queryConvex.js'
 
 const withoutHeroPreloads = html => html.replace(/<link data-home-hero\b[^>]*>/g, '')
 
 function productMarkup(product, metadata, url) {
   const isGemstone = product.category === gemstoneCategory
-  const cataloguePath = isGemstone ? '/gemstones' : '/jewellery'
-  const catalogueName = isGemstone ? 'Loose Gemstones' : 'Jewellery'
+  const cataloguePath = isGemstone ? '/gemstones' : '/collection'
+  const catalogueName = isGemstone ? 'Loose Gemstones' : 'Collection'
   const sku = productCode(product.productNo)
   const price = Number.isFinite(product.price) && product.price > 0
     ? new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2, useGrouping: false }).format(product.price)
@@ -46,18 +47,9 @@ async function findProduct(pathname, deploymentUrl) {
   }
   if (id.includes('/')) return null
   const productNo = parseProductCode(id)
-  const response = await fetch(new URL('/api/query', deploymentUrl), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(2500),
-    body: JSON.stringify(productNo === null
-      ? { path: 'products:getByLegacyId', args: { legacyId: id }, format: 'json' }
-      : { path: 'products:getByNumber', args: { productNo }, format: 'json' }),
-  })
-  if (!response.ok) throw new Error(`Convex returned HTTP ${response.status}`)
-  const result = await response.json()
-  if (result.status !== 'success') throw new Error('Convex product lookup failed')
-  return result.value
+  return productNo === null
+    ? queryConvex(deploymentUrl, 'products:getByLegacyId', { legacyId: id }, 2500)
+    : queryConvex(deploymentUrl, 'products:getByNumber', { productNo }, 2500)
 }
 
 async function temporaryFailure(request, context) {

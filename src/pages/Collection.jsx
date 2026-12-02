@@ -19,7 +19,7 @@ function readPrice(value) {
   return Number.isFinite(price) && price >= 0 ? price : undefined
 }
 
-const sortOptions = [
+const gemstoneSortOptions = [
   { value: 'featured', label: 'Featured' },
   { value: 'price-low', label: 'Price: Low to High' },
   { value: 'price-high', label: 'Price: High to Low' }
@@ -47,7 +47,11 @@ export default function Collection({ path, restorePosition, selectedCategory, on
   const params = new URLSearchParams(window.location.search)
   const [, refresh] = useState(0)
   const selectedGemstone = params.get('gem') || 'All'
-  const sortBy = sortOptions.some(option => option.value === params.get('sort')) ? params.get('sort') : 'featured'
+  const numbered = isJewellery && !legacyBackend
+  const defaultSort = numbered ? 'collection' : 'featured'
+  const sortOptions = numbered ? [{ value: 'collection', label: 'Collection order' }, ...gemstoneSortOptions.slice(1)] : gemstoneSortOptions
+  const requestedPage = Math.max(1, Number(params.get('page')) || 1)
+  const sortBy = sortOptions.some(option => option.value === params.get('sort')) ? params.get('sort') : defaultSort
   const search = params.get('q') || ''
   const requestedMin = readPrice(params.get('min'))
   const requestedMax = readPrice(params.get('max'))
@@ -69,13 +73,20 @@ export default function Collection({ path, restorePosition, selectedCategory, on
   }, [searchTerm, minPrice, maxPrice])
   const update = (key, value) => {
     const url = new URL(window.location.href)
+    if (key !== 'page') url.searchParams.delete('page')
     if (value !== '') url.searchParams.set(key, value)
     else url.searchParams.delete(key)
     window.history.replaceState(window.history.state, '', url)
     refresh(version => version + 1)
   }
+  const changePage = page => {
+    const url = new URL(window.location.href)
+    if (page === 1) url.searchParams.delete('page')
+    else url.searchParams.set('page', page)
+    onNavigate(url.pathname + url.search)
+  }
   const setSelectedGemstone = value => update('gem', value === 'All' ? '' : value)
-  const setSortBy = value => update('sort', value === 'featured' ? '' : value)
+  const setSortBy = value => update('sort', value === defaultSort ? '' : value)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const filterTriggerRef = useRef(null)
   const filterCloseRef = useRef(null)
@@ -84,20 +95,21 @@ export default function Collection({ path, restorePosition, selectedCategory, on
   const searching = Boolean(searchTerm || minPrice !== undefined || maxPrice !== undefined)
   const collectionQuery = {
     ...(category !== undefined ? { category } : {}),
-    ...(isJewellery && !legacyBackend ? { excludeGemstones: true } : {}),
     ...(gemstone !== undefined ? { gemstone } : {}),
     ...(appliedFilters.search ? { search: appliedFilters.search } : {}),
     ...(appliedFilters.minPrice !== undefined ? { minPrice: appliedFilters.minPrice } : {}),
     ...(appliedFilters.maxPrice !== undefined ? { maxPrice: appliedFilters.maxPrice } : {}),
     sort: sortBy,
   }
-  const { results, status, loadMore } = usePaginatedQuery(api.products.listCollection,
-    isJewellery && scopedBounds === undefined ? 'skip' : collectionQuery, {
+  const numberedResult = useQuery(api.products.collectionPage, numbered && scopedBounds !== undefined ? { ...collectionQuery, page: requestedPage } : 'skip')
+  const { results, status: cursorStatus, loadMore } = usePaginatedQuery(api.products.listCollection,
+    numbered || (isJewellery && scopedBounds === undefined) ? 'skip' : collectionQuery, {
     initialNumItems: PAGE_SIZE,
   })
+  const status = numbered ? (numberedResult ? 'Exhausted' : 'LoadingFirstPage') : cursorStatus
   const products = useMemo(() => isJewellery && legacyBackend
-    ? results.filter(product => product.category !== gemstoneCategory) : results,
-  [results, isJewellery, legacyBackend])
+    ? results.filter(product => product.category !== gemstoneCategory) : numbered ? numberedResult?.items ?? [] : results,
+  [results, isJewellery, legacyBackend, numbered, numberedResult])
   const restored = useRef(null)
   useLayoutEffect(() => {
     if (!restorePosition || restored.current === restorePosition || status === 'LoadingFirstPage' || status === 'LoadingMore') return
@@ -116,7 +128,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
   const gemstones = useMemo(() => ['All', ...new Set(scopedFacets.map(item => item.gemstone).filter(Boolean))].sort(
     (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
   ), [scopedFacets])
-  const total = scopedFacets.reduce((count, item) => (
+  const total = numberedResult?.total ?? scopedFacets.reduce((count, item) => (
     (!category || item.category === category) && (!gemstone || item.gemstone === gemstone)
       ? count + item.count
       : count
@@ -157,18 +169,18 @@ export default function Collection({ path, restorePosition, selectedCategory, on
 
   useScrollReveal(products)
 
-  const hasActiveFilters = searching || (!isGemstones && selectedCategory !== 'All') || selectedGemstone !== 'All' || sortBy !== 'featured'
+  const hasActiveFilters = searching || (!isGemstones && selectedCategory !== 'All') || selectedGemstone !== 'All' || sortBy !== defaultSort
 
   const resetFilters = () => {
     window.history.replaceState(window.history.state, '', path)
     onFilterChange('All')
   }
 
-  const heading = isGemstones ? 'Loose Gemstones' : category || 'Jewellery'
+  const heading = isGemstones ? 'Loose Gemstones' : category || 'Collection'
   const itemLabel = isGemstones ? 'gemstones' : 'creations'
   const description = isGemstones
     ? 'Explore natural loose gemstones. Filter by stone type or inquire about a stone for your next piece.'
-    : 'Handcrafted solid 925 sterling silver jewellery set with natural gemstones.'
+    : 'Handcrafted Pure Stirling silver jewellery set with natural gemstones.'
 
   if (scopedBounds instanceof Error && !legacyBackend) throw scopedBounds
 
@@ -206,7 +218,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
           {isLoading ? (
             <Skeleton className="skeleton-count" />
           ) : (
-            <>Showing <strong>{products.length}</strong>{!searching && total > products.length ? ` of ${total}` : ''} {itemLabel}</>
+            <>Showing <strong>{products.length}</strong>{(numbered || !searching) && total > products.length ? ` of ${total}` : ''} {itemLabel}</>
           )}
         </span>
 
@@ -302,7 +314,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
           {isLoading ? (
             <CatalogueLoading key={JSON.stringify(collectionQuery)}>
               <div className="shop-grid">
-                <LoadingStatus>{isGemstones ? 'Loading gemstones…' : 'Loading jewellery collection…'}</LoadingStatus>
+                <LoadingStatus>{isGemstones ? 'Loading gemstones…' : 'Loading collection…'}</LoadingStatus>
                 <ProductCardSkeletons count={6} />
               </div>
             </CatalogueLoading>
@@ -317,10 +329,15 @@ export default function Collection({ path, restorePosition, selectedCategory, on
             <>
               <div className="shop-grid">
                 {products.map((product) => (
-                  <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal />
+                  <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal showPin={!isGemstones} />
                 ))}
                 {status === 'LoadingMore' && <CatalogueLoading><ProductCardSkeletons count={4} /></CatalogueLoading>}
               </div>
+              {numberedResult?.pages > 1 && <nav className="shop-pagination" aria-label="Collection pages">
+                <button type="button" disabled={numberedResult.page <= 1} onClick={() => changePage(numberedResult.page - 1)}>Previous</button>
+                <span aria-live="polite">Page {numberedResult.page} of {numberedResult.pages}</span>
+                <button type="button" disabled={numberedResult.page >= numberedResult.pages} onClick={() => changePage(numberedResult.page + 1)}>Next</button>
+              </nav>}
               {status !== 'Exhausted' && (
                 <div className="shop-load-more">
                   {products.length === 0 && status === 'CanLoadMore' && <p>No matches in the products checked so far.</p>}

@@ -255,22 +255,6 @@
   gap: 8px;
 }
 
-.ladmin-logo {
-  font-family: Georgia, serif;
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: 5px;
-  color: var(--admin-text);
-  text-decoration: none;
-}
-
-.ladmin-sidebar-top > span {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 3px;
-  color: var(--admin-gold);
-}
-
 .ladmin-navigation {
   display: flex;
   flex-direction: column;
@@ -781,10 +765,6 @@
     gap: 15px;
   }
 
-  .ladmin-logo {
-    font-size: 22px;
-  }
-
   .ladmin-navigation {
     display: none;
   }
@@ -1074,7 +1054,6 @@
 }
 @media (max-width: 540px) {
   .ladmin-sidebar { padding: 12px; }
-  .ladmin-sidebar-top > span { display: none; }
   .ladmin-sidebar-bottom { gap: 0; }
   .ladmin-sidebar-bottom button { font-size: 0; }
   .ladmin-sidebar-bottom button svg { width: 20px; height: 20px; }
@@ -1532,3 +1511,148 @@
 
 
 .ladmin-collection-summary { flex-shrink:0; padding:0 0 20px; }
+
+.ladmin-collection-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.ladmin-collection-title .ladmin-maximize-products { padding: 6px 10px; font-size: 12px; }
+.ladmin-collection-summary button {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  text-align: left;
+}
+.ladmin-collection-summary strong { font-size: 20px; }
+
+.ladmin-sidebar-top { align-items: flex-start; }
+.ladmin-logo {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 60px;
+  padding-inline: 5px;
+}
+.ladmin-logo img { display: block; width: 56px; height: 100%; object-fit: contain; }
+.ladmin-sidebar-toggle { align-self: flex-start; width: 44px; padding: 8px; }
+.ladmin-layout[data-sidebar-collapsed="true"] .ladmin-logo img { width: 34px; }
+.ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar :is(.ladmin-nav-item, .ladmin-sidebar-bottom a, .ladmin-sidebar-bottom button) > span {
+  display: none;
+}
+.ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar :is(a, button) > svg {
+  display: block;
+  flex: none;
+}
+@media (max-width: 850px) {
+  .ladmin-sidebar-top { flex-direction: row; align-items: center; gap: 8px; }
+  .ladmin-logo { height: 38px; padding-inline: 0; }
+  .ladmin-logo img { width: 38px; }
+}
+
+.ladmin-layout[data-products-maximized="true"] > .ladmin-sidebar,
+.ladmin-layout[data-products-maximized="true"] > .ladmin-main > :is(.ladmin-header, .ladmin-notice),
+.ladmin-layout[data-products-maximized="true"] .ladmin-collection-summary { display: none; }
+.ladmin-layout[data-products-maximized="true"] > .ladmin-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  padding: clamp(8px, 1.5vw, 20px);
+}
+.ladmin-layout[data-products-maximized="true"] .ladmin-products-panel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  overflow: auto;
+}
+.ladmin-layout[data-products-maximized="true"] .ladmin-product-scroll {
+  flex: 1 0 0;
+  min-height: min(26dvh, 160px);
+  height: auto;
+  max-height: none;
+}
+.ladmin-layout[data-products-maximized="true"] .ladmin-pagination { flex-shrink: 0; }
+
+
+@media (min-width: 851px) {
+  .ladmin-layout { position: relative; --sidebar-rail: 64px; }
+  .ladmin-sidebar {
+    position: relative;
+    z-index: 2;
+    width: 224px;
+    padding: 20px 10px;
+    overflow-x: hidden;
+  }
+  .ladmin-sidebar .ladmin-sidebar-top { gap: 6px; }
+  .ladmin-sidebar .ladmin-navigation { margin-top: 18px; gap: 4px; }
+  .ladmin-sidebar .ladmin-sidebar-bottom { gap: 4px; }
+  .ladmin-sidebar .ladmin-sidebar-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .ladmin-sidebar .ladmin-sidebar-toggle svg { width: 20px; height: 20px; }
+  .ladmin-sidebar :is(.ladmin-nav-item, .ladmin-sidebar-bottom a, .ladmin-sidebar-bottom button) {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    gap: 0;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .ladmin-sidebar :is(.ladmin-nav-item, .ladmin-sidebar-bottom a, .ladmin-sidebar-bottom button) > svg {
+    display: block;
+    justify-self: center;
+    width: 20px;
+    height: 20px;
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"][data-products-maximized="false"] > .ladmin-main {
+    margin-inline-start: var(--sidebar-rail);
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar {
+    position: absolute;
+    inset-inline-start: 0;
+    width: var(--sidebar-rail);
+    transition: width .18s ease, box-shadow .18s ease;
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar:is(:hover, :has(:focus-visible)) {
+    width: 204px;
+    box-shadow: 12px 0 24px #0003;
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar:is(:hover, :has(:focus-visible)) .ladmin-logo img {
+    width: 56px;
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar :is(.ladmin-nav-item, .ladmin-sidebar-bottom a, .ladmin-sidebar-bottom button) > span {
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .12s ease, visibility 0s .12s;
+  }
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar:is(:hover, :has(:focus-visible)) :is(.ladmin-nav-item, .ladmin-sidebar-bottom a, .ladmin-sidebar-bottom button) > span {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: .05s, 0s;
+  }
+}
+.ladmin-product-scroll { border-top: 1px solid var(--admin-border); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ladmin-stage,
+  .ladmin-main > :is(.ladmin-products-panel, .collection-organizer),
+  .ladmin-products[data-product-layout] { animation: ladmin-stage-in .2s ease-out both; }
+  @keyframes ladmin-stage-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar,
+  .ladmin-layout[data-sidebar-collapsed="true"] .ladmin-sidebar span { transition: none; }
+}

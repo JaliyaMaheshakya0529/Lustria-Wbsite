@@ -7,7 +7,7 @@ async function loadHandlers(file) {
   const source = await readFile(new URL(`../convex/${file}.ts`, import.meta.url), 'utf8')
   const code = stripTypeScriptTypes(source).replace(/from "([^"]+)"/g, (_, specifier) => {
     const url = specifier.startsWith('.')
-      ? new URL(`../convex/${specifier.slice(2)}.js`, import.meta.url).href
+      ? new URL(specifier.endsWith('.js') ? specifier : specifier + '.js', new URL('../convex/', import.meta.url)).href
       : import.meta.resolve(specifier)
     return `from ${JSON.stringify(url)}`
   })
@@ -49,7 +49,7 @@ const indexFields = {
 function fixture() {
   const tables = {
     admins: [{ _id: 'admin-row', userId: 'admin' }],
-    products: [], productCodeAliases: [], productCounters: [],
+    collectionOrganization: [], products: [], productCodeAliases: [], productCounters: [],
     sitePageViews: [], stagedProductImages: [], customOrders: [],
     analyticsDailyPages: [], analyticsSessions: [], analyticsDailySessions: [],
   }
@@ -116,7 +116,7 @@ function fixture() {
     get: async id => structuredClone(findRow(id) ?? null),
     insert: async (table, document) => {
       const _id = newId()
-      tables[table].push({ ...document, _id })
+      tables[table].push({ ...document, _id, _creationTime: nextId })
       return _id
     },
     patch: async (id, fields) => Object.assign(findRow(id), fields),
@@ -344,4 +344,43 @@ test('final product writes enforce image rules and keep hidden entries out of th
     await assert.rejects(products.update._handler(admin, { ...ring, id, expectedRevision: 0, imageId: 'invalid' }), /5 MB/)
   }
   assert.equal((await admin.db.get(id)).imageId, 'shared')
+})
+
+test('Collection pages preserve upload positions and the saved manual arrangement independently', async () => {
+  const { admin, publicContext, tables } = fixture()
+  const ids = []
+  for (let i = 0; i < 25; i++) ids.push(await products.create._handler(admin, { ...ring, metal: '925 Sterling Silver' }))
+  const page = (number) => products.collectionPage._handler(publicContext, { sort: 'collection', page: number })
+  const readIds = async number => (await page(number)).items.map(item => item._id)
+  assert.equal(new Set(tables.products.map(p => p.orderingCode)).size, ids.length)
+  assert.deepEqual(await readIds(1), ids.slice(0, 24))
+  assert.deepEqual(await readIds(2), ids.slice(24))
+  assert.equal((await page(1)).items[0].metal, 'Pure Stirling silver')
+  assert.ok(!('orderingCode' in (await page(1)).items[0]))
+  await assert.rejects(products.moveProduct._handler(publicContext, { id: ids[24], target: ids[0] }), /sign in/)
+  await products.moveProduct._handler(admin, { id: ids[24], target: ids[0] })
+  const last = await products.create._handler(admin, ring)
+  assert.deepEqual(await readIds(1), [ids[24], ...ids.slice(0, 23)])
+  assert.deepEqual(await readIds(2), [ids[23], last])
+  await products.moveProduct._handler(admin, { id: ids[24], target: ids[5] })
+  const arranged = [...ids.slice(0, 6), ids[24], ...ids.slice(6, 24), last]
+  assert.deepEqual([...await readIds(1), ...await readIds(2)], arranged)
+  await assert.rejects(products.setCollectionPin._handler(publicContext, { id: last, pinned: true }), /sign in/)
+  await products.setCollectionPin._handler(admin, { id: last, pinned: true })
+  assert.equal((await page(1)).items[0].pinnedInCollection, true)
+  assert.deepEqual([...await readIds(1), ...await readIds(2)], [last, ...arranged.slice(0, -1)])
+  await assert.rejects(products.moveProduct._handler(admin, { id: last, target: ids[5] }), /pinned or unpinned/)
+  await products.setCollectionPin._handler(admin, { id: last, pinned: false })
+  assert.deepEqual([...await readIds(1), ...await readIds(2)], arranged)
+})
+
+test('uploads retry an internal code collision without changing the customer item code', async t => {
+  const { admin, tables } = fixture()
+  const codes = ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002']
+  const candidates = [codes[0], codes[0], codes[1]]
+  t.mock.method(crypto, 'randomUUID', () => candidates.shift())
+  await products.create._handler(admin, ring)
+  await products.create._handler(admin, ring)
+  assert.deepEqual(tables.products.map(p => p.orderingCode), codes)
+  assert.deepEqual(tables.products.map(p => p.productNo), [50, 51])
 })

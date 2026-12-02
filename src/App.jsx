@@ -27,7 +27,7 @@ function readLocation() {
   const category = new URLSearchParams(window.location.search).get('category') || 'All'
   return {
     path,
-    category: path === '/gemstones' ? gemstoneCategory : path === '/jewellery' && category === gemstoneCategory ? 'All' : category,
+    category: path === '/gemstones' ? gemstoneCategory : path === '/collection' && category === gemstoneCategory ? 'All' : category,
   }
 }
 
@@ -147,6 +147,7 @@ export default function App() {
 
   const selectCategory = (nextCategory) => {
     const url = new URL(window.location.href)
+    url.searchParams.delete('page')
     if (nextCategory === 'All') url.searchParams.delete('category')
     else url.searchParams.set('category', nextCategory)
     window.history.replaceState(window.history.state, '', url)
@@ -161,7 +162,7 @@ export default function App() {
     previousPath.current = path
   }, [path])
 
-  const explore = () => navigateTo('/jewellery')
+  const explore = () => navigateTo('/collection')
   const backToTop = () => {
     document.getElementById('main-content')?.focus({ preventScroll: true })
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -186,7 +187,7 @@ export default function App() {
           {path === '/' ? (
             <Home onExplore={explore} onNavigate={navigateTo} />
           ) : isCatalogue ? (
-            <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The jewellery catalogue is unavailable'}>
+            <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The collection is unavailable'}>
               <Collection path={path} restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
             </CatalogueBoundary>
           ) : path === '/customer-care' ? <CustomerCare /> : path === '/contact' ? <Contact /> : path === '/about' ? (

@@ -1,12 +1,14 @@
+import { arrangedOrder, collectionOrder, COLLECTION_PAGE_SIZE } from '../../shared/collectionOrder.js'
+
 const baseProduct = {
-  gemstone: 'Sapphire', metal: 'Sterling Silver', description: 'Handcrafted jewellery.',
+  gemstone: 'Sapphire', metal: 'Pure Stirling silver', description: 'Handcrafted jewellery.',
   imageId: 'fixture-image', imageUrl: '/logo.png', available: true, featured: false, revision: 0,
 }
 
-export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [] } = {}) {
+export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [], extraFeatured = false, extraRings = 0 } = {}) {
   const products = [
     { ...baseProduct, _id: 'ring', productNo: 50, name: 'Silver Ring', category: 'Rings', price: 1000, featured: true },
-    { ...baseProduct, _id: 'pendant', productNo: 51, name: 'Sapphire Pendant', category: 'Necklaces', price: 5000 },
+    { ...baseProduct, _id: 'pendant', productNo: 51, name: 'Sapphire Pendant', category: 'Necklaces', price: 5000, featured: extraFeatured },
     { ...baseProduct, _id: 'earrings', productNo: 52, name: 'Sapphire Earrings', category: 'Earrings', price: 9000 },
     { ...baseProduct, _id: 'hidden', productNo: 53, name: 'Hidden Ring', category: 'Rings', price: 7000, available: false },
   ]
@@ -16,6 +18,9 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
       { ...baseProduct, _id: 'garnet', productNo: 55, name: 'Loose Red Garnet', gemstone: 'Garnet', category: 'Gemstones', price: 2500 },
     )
   }
+  for (let i = 0; i < extraRings; i++) products.push({ ...baseProduct, _id: "extra-" + i, name: "Extra ring " + i, productNo: 60 + i, category: "Rings", price: 6000 })
+  products.forEach((product, i) => { product.createdAt = i; product._creationTime = i })
+  const organization = { order: [] }
   const calls = []
   const tokens = () => {
     const iat = Math.floor(Date.now() / 1000)
@@ -43,15 +48,23 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
           (product.category === 'Gemstones') === args.looseGemstones).map(product => product.price)
         return prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null
       }
+      case 'products:organization': return organization
+      case 'products:collectionPage':
       case 'products:listCollection': {
         const page = visible.filter(product =>
           (!args.category || product.category === args.category) &&
-          (!args.excludeGemstones || product.category !== 'Gemstones') &&
+          (!(args.excludeGemstones || path === 'products:collectionPage') || product.category !== 'Gemstones') &&
           (!args.gemstone || product.gemstone === args.gemstone) &&
           product.price >= (args.minPrice ?? 0) && product.price <= (args.maxPrice ?? Infinity) &&
           (!args.search || product.name.toLowerCase().includes(args.search.toLowerCase())))
         if (args.sort === 'price-low') page.sort((a, b) => a.price - b.price)
         if (args.sort === 'price-high') page.sort((a, b) => b.price - a.price)
+        if (path === 'products:collectionPage') {
+          if (args.sort === 'collection') page.sort(collectionOrder(organization.order))
+          const pages = Math.max(1, Math.ceil(page.length / COLLECTION_PAGE_SIZE))
+          const current = Math.min(args.page, pages)
+          return { page: current, pages, total: page.length, items: page.slice((current - 1) * COLLECTION_PAGE_SIZE, current * COLLECTION_PAGE_SIZE) }
+        }
         return { page: page.slice(0, args.paginationOpts.numItems), isDone: true, continueCursor: '' }
       }
       case 'products:adminStatus': return true
@@ -111,6 +124,14 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         const [args] = message.args
         calls.push({ path: message.udfPath, args })
         let value = null
+        if (message.udfPath === 'products:moveProduct') {
+          const ids = [...products].sort(arrangedOrder(organization.order)).map(p => p._id)
+          const target = ids.indexOf(args.target)
+          ids.splice(ids.indexOf(args.id), 1)
+          ids.splice(target, 0, args.id)
+          organization.order = ids
+        }
+        if (message.udfPath === 'products:setCollectionPin') products.find(p => p._id === args.id).pinnedInCollection = args.pinned
         if (message.udfPath === 'products:assignLegacyNumbers') value = { assigned: 0, remaining: 0 }
         if (message.udfPath === 'products:update') {
           const product = products.find(item => item._id === args.id)
@@ -118,7 +139,7 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         }
         send({ type: 'MutationResponse', requestId: message.requestId, success: true, result: value,
           logLines: [], ts: version.ts })
-        if (message.udfPath === 'products:update') {
+        if (['products:update', 'products:moveProduct', 'products:setCollectionPin'].includes(message.udfPath)) {
           transition([...queries.values()].map(result))
         }
       }

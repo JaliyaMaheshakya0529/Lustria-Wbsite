@@ -3,8 +3,14 @@
   publish = "dist"
 
 [[redirects]]
+  from = "https://www.lustriagems.com/*"
+  to = "https://lustriagems.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/More-pages/Shop/Shop.html"
-  to = "/jewellery"
+  to = "/collection"
   status = 301
 
 [[redirects]]
@@ -18,7 +24,7 @@
   status = 301
 
 [[edge_functions]]
-  pattern = "^/collection/*$"
+  pattern = "^/(jewellery|collection)/*$"
   function = "retired-catalogue"
 
 [[redirects]]

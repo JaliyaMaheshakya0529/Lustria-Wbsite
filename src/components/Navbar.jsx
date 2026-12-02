@@ -92,11 +92,11 @@ export default function Navbar({ path: currentPath, onNavigate }) {
 
         <div className="mobile-nav-collection">
           <div className="mobile-collection-row">
-            <a href="/jewellery" className="mobile-collection-link"
-              aria-current={currentPath === '/jewellery' ? 'page' : undefined}
-              onClick={(e) => go(e, '/jewellery')}>Jewellery</a>
+            <a href="/collection" className="mobile-collection-link"
+              aria-current={currentPath === '/collection' ? 'page' : undefined}
+              onClick={(e) => go(e, '/collection')}>Collection</a>
             <button type="button" className={`mobile-collection-toggle ${mobileCollectionOpen ? 'is-active' : ''}`}
-              aria-label={mobileCollectionOpen ? 'Close jewellery categories' : 'Open jewellery categories'}
+              aria-label={mobileCollectionOpen ? 'Close collection categories' : 'Open collection categories'}
               aria-controls="mobile-collection-submenu" aria-expanded={mobileCollectionOpen}
               onClick={() => setMobileCollectionOpen((open) => !open)}>
               <Chevron className="mobile-collection-chevron" />
@@ -107,7 +107,7 @@ export default function Navbar({ path: currentPath, onNavigate }) {
               <li key={category}>
                 <a className="mobile-category-link"
                   href={jewelleryCategoryHref(category)}
-                  onClick={(e) => go(e, '/jewellery', category)}>{category}</a>
+                  onClick={(e) => go(e, '/collection', category)}>{category}</a>
               </li>
             ))}
           </ul>
@@ -138,17 +138,17 @@ export default function Navbar({ path: currentPath, onNavigate }) {
                 onClick={event => go(event, '/')}>Home</a>
             </li>
             <li className="nav-item dropdown-item">
-              <a href="/jewellery" className="nav-link desktop-collection-link"
-                aria-current={currentPath === '/jewellery' ? 'page' : undefined}
-                onClick={(e) => go(e, '/jewellery')}>
-                Jewellery <Chevron className="dropdown-chevron" />
+              <a href="/collection" className="nav-link desktop-collection-link"
+                aria-current={currentPath === '/collection' ? 'page' : undefined}
+                onClick={(e) => go(e, '/collection')}>
+                Collection <Chevron className="dropdown-chevron" />
               </a>
               <ul className="dropdown-menu">
                 {jewelleryCategories.map(category => (
                   <li key={category}>
                     <a className="dropdown-link"
                       href={jewelleryCategoryHref(category)}
-                      onClick={(e) => go(e, '/jewellery', category)}>{category}</a>
+                      onClick={(e) => go(e, '/collection', category)}>{category}</a>
                   </li>
                 ))}
               </ul>

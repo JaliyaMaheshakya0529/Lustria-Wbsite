@@ -1,6 +1,6 @@
 import LoadingImage from '../components/LoadingImage'
 import useScrollReveal from '../hooks/useScrollReveal'
-import '../styles/OurWork.css' // Reuse the exact .ceperate divider used by Home
+import '../styles/OurWork.css'
 import '../styles/About.css'
 
 const aboutPhotos = import.meta.glob('../assets/about/*.webp', {
@@ -23,7 +23,7 @@ function StoryImage({ image, alt, className = '' }) {
 function Divider() {
   return (
     <div className="about-divider-wrap reveal-on-scroll" aria-hidden="true">
-      <span className="ceperate" />
+      <span className="section-divider" />
     </div>
   )
 }
@@ -44,7 +44,7 @@ const steps = [
   {
     number: '03',
     title: 'Craft the setting',
-    text: 'The design takes shape in sterling silver, with the setting made to complement and securely hold the gemstone.',
+    text: 'The design takes shape in Pure Stirling silver, with the setting made to complement and securely hold the gemstone.',
     image: 'crafting'
   },
   {
@@ -86,13 +86,13 @@ export default function About({ onExplore }) {
               that difference, not hide it.
             </p>
             <p>
-              Our approach brings together natural gemstones, 925 sterling silver,
+              Our approach brings together natural gemstones, Pure Stirling silver,
               and thoughtful designs that feel elegant without being complicated.
               From a simple everyday pendant to a one-of-a-kind gift, we focus on
               creating pieces with a personal connection.
             </p>
           </div>
-          <StoryImage image="story" alt="A blue sapphire and a sterling silver ring on a jeweller’s workbench" className="about-editorial-image about-story-image" />
+          <StoryImage image="story" alt="A blue sapphire and a Pure Stirling silver ring on a jeweller’s workbench" className="about-editorial-image about-story-image" />
         </div>
       </section>
 

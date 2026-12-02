@@ -14,7 +14,7 @@ import { compactHeroImages, heroImageSizes, wideHeroImage } from '../utils/heroI
 import '../styles/Home.css'
 
 const homeCategories = [
-  ...jewelleryCategories.map(category => ({ category, label: category, path: '/jewellery', href: jewelleryCategoryHref(category) })),
+  ...jewelleryCategories.map(category => ({ category, label: category, path: '/collection', href: jewelleryCategoryHref(category) })),
   { category: 'Gemstones', label: 'Loose Gemstones', path: '/gemstones', href: '/gemstones' },
 ]
 const categoryPreviews = Object.fromEntries(homeCategories.map(({ category }) => [category, {
@@ -33,7 +33,7 @@ function ShopByCategory({ onNavigate }) {
           const imageUrl = previews[category]?.page?.[0]?.imageUrl
           return (
             <li key={category}>
-              <a href={href} onClick={event => followLink(event, () => onNavigate(path, path === '/jewellery' ? category : null))}>
+              <a href={href} onClick={event => followLink(event, () => onNavigate(path, path === '/collection' ? category : null))}>
                 <span className="home-category-image" aria-hidden="true">
                   {imageUrl && <LoadingImage key={imageUrl} src={imageUrl} alt="" loading="lazy" />}
                 </span>
@@ -71,15 +71,15 @@ export default function Home({ onExplore, onNavigate }) {
           <h1 className="hero-brand-name">Lustria Gem &amp; Jewellery</h1>
           <p className="hero-script-tagline">A gem for everyone</p>
           <p className="hero-subtext">
-            Custom sterling silver jewellery with natural gemstones, made to order in Sri Lanka.
+            Custom Pure Stirling silver jewellery with natural gemstones, made to order in Sri Lanka.
           </p>
           <div className="hero-actions">
             <a
-              href="/jewellery"
+              href="/collection"
               className="btn-primary"
               onClick={event => followLink(event, onExplore)}
             >
-              Explore Jewellery
+              Explore Collection
             </a>
             <a href={customOrderLink} className="btn-outline"
               onClick={event => followLink(event, () => onNavigate(customOrderLink))}>
@@ -92,7 +92,7 @@ export default function Home({ onExplore, onNavigate }) {
       <ShopByCategory onNavigate={onNavigate} />
 
       <div className="reveal-on-scroll">
-        <span className="ceperate" aria-hidden="true" />
+        <span className="section-divider" aria-hidden="true" />
       </div>
 
       <div className="reveal-on-scroll">
@@ -102,7 +102,7 @@ export default function Home({ onExplore, onNavigate }) {
       </div>
 
       <div className="reveal-on-scroll">
-        <span className="ceperate" aria-hidden="true" />
+        <span className="section-divider" aria-hidden="true" />
       </div>
 
       <div className="reveal-on-scroll">
@@ -114,7 +114,7 @@ export default function Home({ onExplore, onNavigate }) {
       </div>
 
       <div className="reveal-on-scroll">
-        <span className="ceperate" aria-hidden="true" />
+        <span className="section-divider" aria-hidden="true" />
       </div>
 
       <div className="reveal-on-scroll">

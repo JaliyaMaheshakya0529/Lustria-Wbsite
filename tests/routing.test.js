@@ -41,7 +41,7 @@ test('product routes get metadata, canonical links and real 404 status', async (
   const [product, breadcrumbs] = JSON.parse(body.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])['@graph']
   assert.equal(product.sku, 'LUS-00050')
   assert.deepEqual(product.offers, { '@type': 'Offer', url: 'https://lustriagems.com/product/LUS-00050', priceCurrency: 'LKR', price: '12345.5' })
-  assert.equal(breadcrumbs.itemListElement[1].item, 'https://lustriagems.com/jewellery')
+  assert.equal(breadcrumbs.itemListElement[1].item, 'https://lustriagems.com/collection')
 
   fetch.mock.mockImplementation(async () => Response.json({ status: 'success', value: null }))
   const missing = await productPage(request, context)
@@ -72,7 +72,7 @@ test('XML sitemap lists canonical public pages and retries temporary backend fai
   assert.match(xml, /<loc>https:\/\/lustriagems\.com\/custom-order<\/loc>/)
   assert.match(xml, /<loc>https:\/\/lustriagems\.com\/product\/old%26item<\/loc>/)
   assert.equal(xml.match(/\/product\/LUS-00050/g).length, 1)
-  assert.doesNotMatch(xml, /\/admin|\/collection|\/product\/<\/loc>/)
+  assert.doesNotMatch(xml, /\/admin|\/jewellery|\/product\/<\/loc>/)
 
   fetch.mock.mockImplementation(async () => Response.json({ status: 'error' }))
   const unavailable = await sitemap(request)
@@ -80,10 +80,10 @@ test('XML sitemap lists canonical public pages and retries temporary backend fai
   assert.equal(unavailable.headers.get('retry-after'), '60')
 })
 
-test('retired Collection URLs redirect to the relevant catalogue and keep filters', () => {
+test('legacy catalogue URLs redirect to the relevant catalogue and keep filters', () => {
   for (const [before, after] of [
-    ['/collection', '/jewellery'],
-    ['/collection/?category=Rings&max=6000', '/jewellery?category=Rings&max=6000'],
+    ['/jewellery', '/collection'],
+    ['/jewellery/?category=Rings&max=6000', '/collection?category=Rings&max=6000'],
     ['/collection?category=Gemstones&gem=Sapphire', '/gemstones?gem=Sapphire'],
   ]) {
     const response = retiredCatalogue(new Request(`https://shop.example${before}`), context)

@@ -1,3 +1,4 @@
+import { imageTypes, maxImageBytes } from "../shared/productImages.js";
 
 import { ConvexError, v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
@@ -12,6 +13,15 @@ import type { Doc, Id } from "./_generated/dataModel";
 // Convex backend
 // ============================================
 
+import { arrangedOrder, compareCollectionPins, COLLECTION_PAGE_SIZE } from "../shared/collectionOrder.js";
+
+function silverCopy(text: string) {
+  return text.replace(/(?:solid\s+)?925\s+(?:sterling\s+)?silver/gi, "Pure Stirling silver");
+}
+function productCopy(product: Doc<"products">) {
+  return { metal: /^(?:pure )?sterling silver$/i.test(product.metal) ? "Pure Stirling silver" : silverCopy(product.metal), description: silverCopy(product.description), name: silverCopy(product.name) };
+}
+
 type DatabaseCtx = QueryCtx | MutationCtx;
 
 // Public product numbering begins at LUS-00050. Existing numbers below 50
@@ -21,8 +31,8 @@ const MAX_FEATURED = 4;
 const IMAGE_RETRY_WINDOW = 24 * 60 * 60 * 1000;
 
 async function withPublicImage(ctx: QueryCtx, product: Doc<"products">) {
-  const { revision: _revision, creationRequestId: _requestId, ...publicFields } = product;
-  return { ...publicFields, imageUrl: await ctx.storage.getUrl(product.imageId) };
+  const { orderingCode: _orderingCode, revision: _revision, creationRequestId: _requestId, ...publicFields } = product;
+  return { ...publicFields, ...productCopy(product), imageUrl: await ctx.storage.getUrl(product.imageId) };
 }
 
 // ============================================
@@ -276,6 +286,79 @@ export const collectionPriceBounds = query({
   },
 });
 
+function publishedOrder(saved: Doc<"collectionOrganization"> | null) {
+  // A disabled arrangement from the old organizer was never published.
+  return saved?.manual === false ? [] : saved?.order ?? [];
+}
+
+export const organization = query({
+  args: {},
+  handler: async ctx => {
+    await checkAdmin(ctx);
+    return { order: publishedOrder(await ctx.db.query("collectionOrganization").unique()) };
+  },
+});
+
+export const moveProduct = mutation({
+  args: { id: v.id("products"), target: v.id("products") },
+  handler: async (ctx, { id, target }) => {
+    await checkAdmin(ctx);
+    const saved = await ctx.db.query("collectionOrganization").unique();
+    const products = await ctx.db.query("products").collect();
+    const order = products.filter(p => p.category !== "Gemstones").sort(arrangedOrder(publishedOrder(saved))).map(p => p._id);
+    const from = order.indexOf(id), to = order.indexOf(target);
+    if (from === -1 || to === -1) throw new ConvexError("The collection changed. Choose the product again.");
+    const source = products.find(product => product._id === id)!;
+    const destination = products.find(product => product._id === target)!;
+    if (compareCollectionPins(source, destination)) throw new ConvexError("Move pieces within their pinned or unpinned group.");
+    order.splice(from, 1);
+    order.splice(to, 0, id);
+    if (saved) await ctx.db.patch(saved._id, { order, manual: undefined });
+    else await ctx.db.insert("collectionOrganization", { order });
+  },
+});
+
+export const setCollectionPin = mutation({
+  args: { id: v.id("products"), pinned: v.boolean() },
+  handler: async (ctx, { id, pinned }) => {
+    await checkAdmin(ctx);
+    const product = await ctx.db.get(id);
+    if (!product || product.category === "Gemstones") throw new ConvexError("Choose a Collection piece.");
+    await ctx.db.patch(id, { pinnedInCollection: pinned || undefined });
+  },
+});
+
+export const collectionPage = query({
+  args: {
+    page: v.number(), category: v.optional(v.string()), gemstone: v.optional(v.string()),
+    search: v.optional(v.string()), minPrice: v.optional(v.number()), maxPrice: v.optional(v.number()),
+    sort: v.union(v.literal("collection"), v.literal("price-low"), v.literal("price-high")),
+  },
+  handler: async (ctx, args) => {
+    const saved = await ctx.db.query("collectionOrganization").unique();
+    const available = await ctx.db.query("products").withIndex("by_available_created", q => q.eq("available", true))
+      .filter(q => q.neq(q.field("category"), "Gemstones")).collect();
+    const term = args.search?.trim().toLowerCase();
+    const matches = available.filter(product => {
+      if ((args.category && product.category !== args.category) || (args.gemstone && product.gemstone !== args.gemstone)
+        || product.price < (args.minPrice ?? 0) || product.price > (args.maxPrice ?? Infinity)) return false;
+      if (!term) return true;
+      const copy = productCopy(product);
+      const code = product.productNo === undefined ? "" : "LUS-" + String(product.productNo).padStart(5, "0");
+      return [copy.name, product.gemstone, copy.metal, code].join(" ").toLowerCase().includes(term);
+    });
+    const compare = arrangedOrder(publishedOrder(saved));
+    matches.sort((a, b) => {
+      const byPrice = args.sort === "price-low" ? a.price - b.price : args.sort === "price-high" ? b.price - a.price : 0;
+      return compareCollectionPins(a, b) || byPrice || compare(a, b);
+    });
+    const pages = Math.max(1, Math.ceil(matches.length / COLLECTION_PAGE_SIZE));
+    const page = Math.min(pages, Math.max(1, Number.isSafeInteger(args.page) ? args.page : 1));
+    const start = (page - 1) * COLLECTION_PAGE_SIZE;
+    return { page, pages, total: matches.length, items: await Promise.all(matches.slice(start, start + COLLECTION_PAGE_SIZE).map(p => withPublicImage(ctx, p))) };
+  },
+});
+
 export const listCollection = query({
   args: {
     category: v.optional(v.string()),
@@ -343,6 +426,7 @@ export const listAdmin = query({
     return await Promise.all(
       products.map(async (product) => ({
         ...product,
+        ...productCopy(product),
 
         imageUrl: product.imageId
           ? await ctx.storage.getUrl(product.imageId)
@@ -381,8 +465,8 @@ async function consumeStagedImage(ctx: MutationCtx, imageId: Id<"_storage">) {
 }
 
 function supportedImage(file: { size: number; contentType?: string }) {
-  return file.size > 0 && file.size <= 5 * 1024 * 1024 &&
-    ["image/jpeg", "image/png", "image/webp"].includes(file.contentType ?? "");
+  return file.size > 0 && file.size <= maxImageBytes &&
+    imageTypes.includes(file.contentType ?? "");
 }
 
 async function validateImage(ctx: MutationCtx, imageId: Id<"_storage">) {
@@ -521,10 +605,15 @@ export const create = mutation({
     await validateImage(ctx, args.imageId);
 
     const productNo = await allocateProductNo(ctx);
+    let orderingCode: string;
+    do {
+      orderingCode = crypto.randomUUID();
+    } while (await ctx.db.query("products").withIndex("by_orderingCode", q => q.eq("orderingCode", orderingCode)).first());
     const productId = await ctx.db.insert(
       "products",
       {
         productNo,
+        orderingCode,
         name: args.name.trim(),
         category: args.category,
         gemstone: args.gemstone,

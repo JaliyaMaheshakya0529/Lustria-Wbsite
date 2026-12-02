@@ -1,18 +1,18 @@
 export const siteOrigin = 'https://lustriagems.com'
 export const siteName = 'Lustria Gem & Jewellery'
 const pageTitle = name => `${siteName} | ${name}`
-export const homeDescription = 'Custom sterling silver jewellery made to order in Ja-Ela, Sri Lanka. Browse past designs or start with a reference photo, a favourite gemstone or an idea.'
+export const homeDescription = 'Custom Pure Stirling silver jewellery made to order in Ja-Ela, Sri Lanka. Browse past designs or start with a reference photo, a favourite gemstone or an idea.'
 
 export const pageMetadata = {
   '/': {
     title: pageTitle('Home'),
     description: homeDescription,
     image: '/bg-img.jpg',
-    imageAlt: 'Sterling silver jewellery set with coloured gemstones',
+    imageAlt: 'Pure Stirling silver jewellery set with coloured gemstones',
   },
-  '/jewellery': {
-    title: pageTitle('Jewellery'),
-    description: 'Browse sterling silver rings, earrings and necklaces from Lustria. Order a design you love or ask about changing its gemstone, size or setting.',
+  '/collection': {
+    title: pageTitle('Collection'),
+    description: 'Browse Pure Stirling silver rings, earrings and necklaces from Lustria. Order a design you love or ask about changing its gemstone, size or setting.',
   },
   '/gemstones': {
     title: pageTitle('Loose Gemstones'),
@@ -20,10 +20,10 @@ export const pageMetadata = {
   },
   '/about': {
     title: pageTitle('About Us'),
-    description: 'Meet Lustria and discover our handcrafted sterling silver jewellery and natural gemstones.',
+    description: 'Meet Lustria and discover our handcrafted Pure Stirling silver jewellery and natural gemstones.',
   },
-  '/custom-order': { title: pageTitle('Custom Jewellery'), description: 'Start a custom sterling silver ring, necklace or pair of earrings with Lustria in Sri Lanka. Share an idea, gemstone or reference photo via WhatsApp.' },
-  '/customer-care': { title: pageTitle('Customer Care'), description: 'Learn about made-to-order jewellery, sterling silver care and privacy at Lustria.' },
+  '/custom-order': { title: pageTitle('Custom Jewellery'), description: 'Start a custom Pure Stirling silver ring, necklace or pair of earrings with Lustria in Sri Lanka. Share an idea, gemstone or reference photo via WhatsApp.' },
+  '/customer-care': { title: pageTitle('Customer Care'), description: 'Learn about made-to-order jewellery, Pure Stirling silver care and privacy at Lustria.' },
   '/contact': { title: pageTitle('Contact'), description: 'Call, WhatsApp or email Lustria Gem & Jewellery in Ja-Ela, Sri Lanka, about custom jewellery, natural gemstones or your order. Find us on Google Maps.' },
   '/admin': { title: pageTitle('Admin'), robots: 'noindex' },
 }
@@ -81,7 +81,7 @@ export function renderMetadata(html, metadata, path, schema) {
 }
 
 export function renderFallback(html, heading, description, details = '') {
-  const links = '<nav><a href="/">Lustria</a> · <a href="/jewellery">Jewellery</a> · <a href="/gemstones">Gemstones</a> · <a href="/custom-order">Custom Jewellery</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/customer-care">Customer care</a></nav>'
+  const links = '<nav><a href="/">Lustria</a> · <a href="/collection">Collection</a> · <a href="/gemstones">Gemstones</a> · <a href="/custom-order">Custom Jewellery</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/customer-care">Customer care</a></nav>'
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, () =>
     `<div id="root"><noscript><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${details}${links}</main></noscript></div>`)
 }

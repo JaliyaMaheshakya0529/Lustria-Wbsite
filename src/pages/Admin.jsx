@@ -1,3 +1,7 @@
+import ProductOrganization from '../components/ProductOrganization'
+import { collectionOrder, uploadOrder } from '../../shared/collectionOrder'
+import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
+import { imageAccept, imageTypes, maxImageBytes } from '../../shared/productImages.js'
 import { LoadingStatus, Skeleton } from '../components/Skeleton';
 import LoadingImage from '../components/LoadingImage';
 
@@ -13,34 +17,6 @@ import AdminTheme from "../components/AdminTheme";
 import AdminAccess from "../components/AdminAccess";
 import useProductUploadQueue from "../hooks/useProductUploadQueue";
 
-const CATEGORIES = [
-  "Rings",
-  "Earrings",
-  "Necklaces",
-  "Bracelets",
-  "Gemstones",
-];
-
-const GEMSTONES = [
-  "Blue Sapphire",
-  "Yellow Sapphire",
-  "Pink Sapphire",
-  "White Sapphire",
-  "Padparadscha",
-  "Blue Topaz",
-  "White Topaz",
-  "Amethyst",
-  "Garnet",
-  "Citrine",
-  "Peridot",
-  "Tourmaline",
-  "Cat's Eye",
-  "Pearl",
-  "Black Coral",
-  "Nawarathna",
-  "Other",
-];
-
 const MAX_FEATURED = 4;
 
 const productSpecifications = [
@@ -54,7 +30,7 @@ const EMPTY_PRODUCT = {
   name: "",
   category: "Rings",
   gemstone: "Blue Sapphire",
-  metal: "925 Sterling Silver",
+  metal: "Pure Stirling silver",
   description: "",
   price: "",
   imageId: undefined,
@@ -75,6 +51,10 @@ function Icon({ name, size = 20 }) {
         <rect x="14" y="14" width="7" height="7" rx="1" />
       </>
     ),
+    sidebar: <path d="M3 5h18v14H3zM9 5v14" />,
+    expand: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />,
+    restore: <path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5" />,
+    external: <path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6" />,
     list: (<><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6h2M3 12h2M3 18h2"/></>),
     package: (
       <>
@@ -138,6 +118,7 @@ function Icon({ name, size = 20 }) {
 function Dashboard({ themeToggle }) {
   const { signOut } = useAuthActions();
 
+  const organization = useQuery(api.products.organization);
   const products = useQuery(api.products.listAdmin);
 
   const setFeatured = useMutation(api.products.setFeatured);
@@ -149,6 +130,9 @@ function Dashboard({ themeToggle }) {
   const resetProductFilters = () => { setSearch(""); setCategory("All"); setAvailability("all"); setProductSort("newest"); };
   const [category, setCategory] = useState("All");
   const [activeView, setActiveView] = useState("dashboard");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [productsMaximized, setProductsMaximized] = useState(false);
+  const [organizationLayout, setOrganizationLayout] = useState("rows");
   const [productView, setProductView] = useState(() => {
     try {
       const saved = window.localStorage.getItem("lustria-admin-product-view");
@@ -184,6 +168,7 @@ function Dashboard({ themeToggle }) {
   const allProducts = products || [];
 
   const filteredProducts = useMemo(() => {
+    const displayOrder = collectionOrder(organization?.order);
     return [...(products || [])]
       .filter((product) => {
         const matchesSearch = [
@@ -201,16 +186,18 @@ function Dashboard({ themeToggle }) {
           product.category === category;
 
         const matchesStatus = availability === "all" || (availability === "featured" ? product.featured : availability === "available" ? product.available : !product.available);
+        if (productSort === "display" && (product.category === "Gemstones" || !product.available)) return false;
         return matchesSearch && matchesCategory && matchesStatus;
       })
       .sort((a, b) => {
+        if (productSort === "display") return displayOrder(a, b);
         if (productSort === "name") return a.name.localeCompare(b.name);
         if (productSort === "price-low") return a.price - b.price;
         if (productSort === "price-high") return b.price - a.price;
-        if (productSort === "oldest") return a.createdAt - b.createdAt;
+        if (productSort === "oldest") return uploadOrder(a, b);
         return b.createdAt - a.createdAt;
       });
-  }, [products, search, category, availability, productSort]);
+  }, [products, search, category, availability, productSort, organization]);
 
   useEffect(() => {
     if (productScrollRef.current) productScrollRef.current.scrollTop = 0;
@@ -397,11 +384,11 @@ function Dashboard({ themeToggle }) {
       return;
     }
     if (imageFile) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
+      if (!imageTypes.includes(imageFile.type)) {
         setError("Only JPG, PNG and WebP images are allowed.");
         return;
       }
-      if (!imageFile.size || imageFile.size > 5 * 1024 * 1024) {
+      if (!imageFile.size || imageFile.size > maxImageBytes) {
         setError("Choose a non-empty image up to 5 MB.");
         return;
       }
@@ -481,21 +468,28 @@ function Dashboard({ themeToggle }) {
 
 
   return (
-    <div className="ladmin-layout" data-admin-view={activeView}>
+    <div className="ladmin-layout" data-admin-view={activeView}
+      data-sidebar-collapsed={sidebarCollapsed} data-products-maximized={productsMaximized}>
       {/* SIDEBAR */}
 
       <aside className="ladmin-sidebar">
         <div className="ladmin-sidebar-top">
           <a href="/" className="ladmin-logo">
-            LUSTRIA
+            <img src="/logo.png" alt="Lustria" />
           </a>
-          <span>Admin workspace</span>
+          <button type="button" className="ladmin-sidebar-toggle ladmin-secondary"
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setSidebarCollapsed(value => !value)}>
+            <Icon name="sidebar" size={18} />
+          </button>
         </div>
 
         <nav className="ladmin-navigation" aria-label="Admin navigation">
           <button type="button"
             className={`ladmin-nav-item ${activeView === "dashboard" ? "active" : ""}`}
             aria-current={activeView === "dashboard" ? "page" : undefined}
+            aria-label="Dashboard" title="Dashboard"
             onClick={() => goToView("dashboard")}>
             <Icon name="grid" />
             <span>Dashboard</span>
@@ -504,20 +498,29 @@ function Dashboard({ themeToggle }) {
           <button type="button"
             className={`ladmin-nav-item ${activeView === "products" ? "active" : ""}`}
             aria-current={activeView === "products" ? "page" : undefined}
+            aria-label="Products" title="Products"
             onClick={() => goToView("products")}>
             <Icon name="package" />
             <span>Products</span>
           </button>
+          <button type="button"
+            className={`ladmin-nav-item ${activeView === "organization" ? "active" : ""}`}
+            aria-current={activeView === "organization" ? "page" : undefined}
+            aria-label="Product organization" title="Product organization"
+            onClick={() => goToView("organization")}>
+            <Icon name="list" />
+            <span>Product organization</span>
+          </button>
         </nav>
 
         <div className="ladmin-sidebar-bottom">
-          <a href="/" target="_blank" rel="noreferrer">
-            View Website
+          <a href="/" target="_blank" rel="noreferrer" aria-label="View website" title="View website">
+            <Icon name="external" size={17} /><span>View Website</span>
           </a>
 
-          <button type="button" onClick={() => signOut()} disabled={pendingCount > 0}>
+          <button type="button" onClick={() => signOut()} disabled={pendingCount > 0} aria-label="Sign out" title="Sign out">
             <Icon name="logout" size={17} />
-            Sign Out
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
@@ -526,9 +529,9 @@ function Dashboard({ themeToggle }) {
 
       <main className="ladmin-main">
         <header className="ladmin-header">
-          <div>
-            <h1>{activeView === "dashboard" ? "Dashboard" : "Products"}</h1>
-            <p>{activeView === "dashboard" ? "Traffic and WhatsApp inquiries" : "Manage catalogue listings and visibility."}</p>
+          <div key={activeView} className="ladmin-stage">
+            <h1>{activeView === "dashboard" ? "Dashboard" : activeView === "organization" ? "Product organization" : "Products"}</h1>
+            <p>{activeView === "dashboard" ? "Traffic and WhatsApp inquiries" : activeView === "organization" ? "Arrange pieces in the order they appear in the Collection." : "Manage catalogue listings and visibility."}</p>
           </div>
 
           <div className="ladmin-heading-tools">
@@ -569,13 +572,25 @@ function Dashboard({ themeToggle }) {
 
         {/* PRODUCT COLLECTION */}
 
-        {activeView === "products" && <section className="ladmin-panel">
+        {activeView === "organization" && <ProductOrganization settings={organization} products={products}
+          layout={organizationLayout} onLayoutChange={setOrganizationLayout} />}
+
+        {activeView === "products" && <section className="ladmin-panel ladmin-products-panel" onKeyDown={event => {
+          if (event.key === "Escape" && productsMaximized) setProductsMaximized(false);
+        }}>
           <div className="ladmin-collection-summary" role="group" aria-label="Collection status filters">
           {[["all", "All products", allProducts.length], ["available", "Published", allProducts.filter(p => p.available).length], ["hidden", "Hidden", allProducts.filter(p => !p.available).length], ["featured", "Featured", featuredCount]].map(([value,label,count]) => <button key={value} type="button" aria-pressed={availability === value} className={availability === value ? "selected" : ""} onClick={() => setAvailability(value)}><span>{label}</span><strong>{products === undefined ? <Skeleton className="skeleton-short" /> : count}</strong></button>)}
           </div>
           <div className="ladmin-panel-header">
             <div>
-              <h2>Product Collection</h2>
+              <div className="ladmin-collection-title">
+                <h2>Product Collection</h2>
+                <button type="button" className="ladmin-secondary ladmin-maximize-products" aria-pressed={productsMaximized}
+                  onClick={() => setProductsMaximized(value => !value)}>
+                  <Icon name={productsMaximized ? "restore" : "expand"} size={16} />
+                  {productsMaximized ? "Restore" : "Maximize"}
+                </button>
+              </div>
               <p>{products === undefined ? <Skeleton className="skeleton-count" /> : <>{filteredProducts.length} products · {featuredCount}/{MAX_FEATURED} featured</>}</p>
             </div>
 
@@ -626,7 +641,7 @@ function Dashboard({ themeToggle }) {
                 </button>
               ))}
             </div>
-            <div className="ladmin-browse-controls"><label>Sort <select aria-label="Sort products" value={productSort} onChange={e => setProductSort(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>{(search || category !== "All" || availability !== "all" || productSort !== "newest") && <button type="button" onClick={resetProductFilters}>Reset filters</button>}</div>
+            <div className="ladmin-browse-controls"><label><input type="checkbox" role="switch" checked={productSort === "display"} onChange={e => setProductSort(e.target.checked ? "display" : "oldest")} /> View Collection display order</label><label>Sort <select aria-label="Sort products" value={productSort} onChange={e => setProductSort(e.target.value)}><option value="newest">Newest first</option><option value="oldest">Upload sequence (oldest first)</option><option value="display">Collection display order</option><option value="name">Name A–Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>{(search || category !== "All" || availability !== "all" || productSort !== "newest") && <button type="button" onClick={resetProductFilters}>Reset filters</button>}</div>
           </div>
 
           <div className={`ladmin-product-scroll ladmin-view-${productView}`} ref={productScrollRef} data-lenis-prevent data-lenis-prevent-wheel tabIndex={0} aria-label="Scrollable products">
@@ -656,7 +671,7 @@ function Dashboard({ themeToggle }) {
                 </button>
               </div>
             ) : (
-              <div className="ladmin-products">
+              <div key={productView} className="ladmin-products" data-product-layout={productView}>
                 {filteredProducts.map((product) => (
                   <article className="ladmin-product" key={product._id}>
                     <div className="ladmin-product-image skeleton-media">
@@ -833,7 +848,7 @@ function Dashboard({ themeToggle }) {
                   <input
                     type="file"
                     aria-label={preview || imageFile ? "Replace product photo" : "Choose product photo"}
-                    accept="image/jpeg,image/png,image/webp"
+                    accept={imageAccept}
                     onChange={(e) =>
                       setImageFile(e.target.files?.[0] || null)
                     }
@@ -938,8 +953,7 @@ function Dashboard({ themeToggle }) {
                     })
                   }
                 >
-                  <option>925 Sterling Silver</option>
-                  <option>Pure Sterling Silver</option>
+                  <option>Pure Stirling silver</option>
                   <option>Gold-Plated Sterling Silver</option>
                   <option>Loose Natural Gemstone</option>
                 </select>

@@ -1,19 +1,13 @@
 import { productUrl } from '../../src/utils/productCodes.js'
 import { escapeHtml, pageMetadata, siteOrigin } from '../../src/utils/metadata.js'
+import { queryConvex } from '../lib/queryConvex.js'
 
 export default async function sitemap(request) {
   const isHead = request.method === 'HEAD'
   try {
     const backend = Netlify.env.get('VITE_CONVEX_URL')
-    const response = await fetch(new URL('/api/query', backend), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: 'products:sitemapEntries', args: {}, format: 'json' }),
-      signal: AbortSignal.timeout(5000),
-    })
-    if (!response.ok) throw new Error('Product sitemap lookup failed')
-    const { status, value } = await response.json()
-    if (status !== 'success' || !Array.isArray(value)) throw new Error('Invalid product sitemap response')
+    const value = await queryConvex(backend, 'products:sitemapEntries', {}, 5000)
+    if (!Array.isArray(value)) throw new Error('Invalid product sitemap response')
 
     const paths = new Set(Object.keys(pageMetadata).filter(path => !pageMetadata[path].robots?.includes('noindex')))
     for (const entry of value) {

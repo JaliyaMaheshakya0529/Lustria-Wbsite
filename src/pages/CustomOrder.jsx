@@ -111,7 +111,7 @@ export default function CustomOrder() {
           <ol>
             <li><strong>We discuss your idea</strong><span>We’ll talk through the gemstone, setting and fit with you.</span></li>
             <li><strong>You approve the details</strong><span>We confirm the design, price and timing with you before we start.</span></li>
-            <li><strong>We make your piece</strong><span>Your design is handcrafted and finished in sterling silver.</span></li>
+            <li><strong>We make your piece</strong><span>Your design is handcrafted and finished in Pure Stirling silver.</span></li>
           </ol>
           <a href="/#collection">See our Signature Creations <span aria-hidden="true">↗</span></a>
         </section>
