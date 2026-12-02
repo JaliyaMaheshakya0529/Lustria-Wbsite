@@ -17,7 +17,7 @@ export default function NotFound({ onNavigate }) {
 
   return (
     <section className="l404" aria-labelledby="l404-title">
-      <div className="l404-inner">
+      <div className="l404-inner reveal-on-scroll">
         <div className="l404-art" aria-hidden="true">
           <span className="l404-trace l404-trace--left" />
           <svg className="l404-gem" viewBox="0 0 112 96" fill="none" aria-hidden="true">
@@ -37,10 +37,10 @@ export default function NotFound({ onNavigate }) {
         </p>
 
         <div className="l404-actions">
-          <a className="l404-btn l404-btn--primary" href="/collection" onClick={(event) => followLink(event, '/collection')}>
+          <a className="btn-primary" href="/collection" onClick={(event) => followLink(event, '/collection')}>
             Explore Collection
           </a>
-          <a className="l404-btn l404-btn--secondary" href="/" onClick={(event) => followLink(event, '/')}>
+          <a className="btn-outline" href="/" onClick={(event) => followLink(event, '/')}>
             Back to Home
           </a>
         </div>

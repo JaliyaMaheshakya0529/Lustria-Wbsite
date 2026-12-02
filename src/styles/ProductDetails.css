@@ -1,9 +1,9 @@
 /* Scoped product details styles — no changes to public card/navbar styles. */
 .lpd-page {
   min-height: 75vh;
-  background: #faf8f4;
-  color: #28251f;
-  padding: clamp(100px, 11vw, 150px) 24px 85px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: var(--page-start) var(--page-gutter) 85px;
 }
 .lpd-page * {
   box-sizing: border-box;
@@ -32,7 +32,7 @@
   color: var(--color-gold-text);
 }
 .lpd-breadcrumb span:last-child {
-  color: #39352e;
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 .lpd-layout {
@@ -44,9 +44,9 @@
 .lpd-image-wrap {
   width: 100%;
   aspect-ratio: 1 / 1.05;
-  background: #fff;
-  border: 1px solid #eee8de;
-  border-radius: 15px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border-warm);
+  border-radius: var(--radius-panel);
   overflow: hidden;
 }
 .lpd-image {
@@ -59,7 +59,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  color: #898177;
+  color: var(--color-muted);
 }
 .lpd-content {
   padding-top: 12px;
@@ -75,7 +75,7 @@
   margin-bottom: 15px;
 }
 .lpd-content h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: clamp(30px, 3.4vw, 52px);
   font-weight: 400;
   line-height: 1.16;
@@ -91,23 +91,24 @@
   display: inline-block;
   background: #eaf3e9;
   color: #41714b;
-  border-radius: 5px;
+  border-radius: var(--radius-control);
   font-size: 12px;
   padding: 7px 11px;
 }
 .lpd-description {
   font-size: 15px;
   line-height: 1.9;
-  color: #70685e;
+  color: var(--color-muted);
   white-space: pre-line;
   margin: 26px 0;
 }
 .lpd-specs {
   margin: 28px 0;
-  border-top: 1px solid #e7e0d5;
+  border-top: 1px solid var(--color-border-warm);
   padding-top: 22px;
 }
 .lpd-specs h2 {
+  --heading-size: var(--subheading-size);
   font-size: 15px;
   font-weight: 600;
   margin: 0 0 18px;
@@ -120,7 +121,7 @@
   grid-template-columns: 120px 1fr;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid #eee8df;
+  border-bottom: 1px solid var(--color-border-warm);
   font-size: 14px;
 }
 .lpd-specs dt {
@@ -132,27 +133,9 @@
   overflow-wrap: anywhere;
 }
 .lpd-whatsapp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 52px;
   width: 100%;
-  margin-top: 16px;
-  background: #25251f;
-  color: #fff;
-  border-radius: 7px;
-  padding: 14px 20px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  transition:
-    background 0.2s,
-    transform 0.2s;
-}
-.lpd-whatsapp:hover {
-  background: #927345;
-  transform: translateY(-1px);
+  gap: .65rem;
+  margin-top: 1rem;
 }
 .lpd-whatsapp svg {
   width: 20px;
@@ -172,25 +155,25 @@
   max-width: 700px;
   margin: 50px auto;
   text-align: center;
-  color: #6c655a;
+  color: var(--color-muted);
 }
 .lpd-state h1 {
-  font-family: Georgia, serif;
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: 36px;
-  color: #2a2823;
+  color: var(--color-text);
 }
 .lpd-back-button {
   border: none;
-  background: #25251f;
-  color: #fff;
+  background: var(--color-text);
+  color: var(--color-card);
   padding: 13px 20px;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 @media (max-width: 760px) {
   .lpd-page {
-    padding: 96px 17px 60px;
+    padding-bottom: 60px;
   }
   .lpd-layout {
     grid-template-columns: minmax(0, 1fr);

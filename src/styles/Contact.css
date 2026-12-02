@@ -1,33 +1,29 @@
 .contact-page {
-  width: min(100% - 2.5rem, 64rem);
+  width: min(100% - 2 * var(--page-gutter), 64rem);
   margin-inline: auto;
-  padding: calc(var(--nav-height) + clamp(1.5rem, 3vw, 2.5rem)) 0 clamp(2.5rem, 5vw, 4rem);
+  padding: var(--page-start) 0 clamp(2.5rem, 5vw, 4rem);
   color: var(--color-text);
 }
 
 .contact-heading { text-align: center; margin-bottom: clamp(1.5rem, 3vw, 2rem); }
 .contact-heading p { margin-top: .85rem; color: var(--color-muted); }
 .contact-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(1rem, 3vw, 2rem); }
-.contact-panel { padding: clamp(1.1rem, 2.4vw, 1.5rem); border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); }
-#main-content .contact-panel h2 { --heading-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 1rem; }
+.contact-panel { padding: clamp(1.1rem, 2.4vw, 1.5rem); border: 1px solid var(--color-border-warm); border-radius: var(--radius-panel); background: var(--color-card); }
+#main-content .contact-panel h2 { --heading-size: var(--subheading-size); margin-bottom: 1rem; }
 .contact-details div { padding: .7rem 0; border-top: 1px solid var(--color-border); }
 .contact-details dt { font-size: .85rem; font-weight: 600; }
 .contact-details dd { margin-top: .15rem; overflow-wrap: anywhere; }
 .contact-panel a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-gold-text); text-underline-offset: .2em; }
-.contact-details a, .contact-panel .contact-directions { max-width: 100%; padding: .5rem .85rem; border-radius: .5rem; background: #eee4d3; text-decoration: none; font-weight: 600; }
-.contact-details a:hover, .contact-panel .contact-directions:hover { text-decoration: underline; }
+.contact-details a, .contact-panel .contact-directions { max-width: 100%; padding: .5rem .85rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-pill); background: transparent; text-decoration: none; font-weight: 600; }
+.contact-details a:hover, .contact-panel .contact-directions:hover { background: var(--color-hover); border-color: var(--color-gold-text); }
 .contact-map-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
 #main-content .contact-map-heading h2 { margin-bottom: .2rem; }
 .contact-map-heading p { color: var(--color-muted); }
 .contact-directions { gap: .4rem; font-size: .85rem; }
-.contact-map-frame { position: relative; aspect-ratio: 2 / 1; min-height: 13rem; max-height: 17rem; overflow: hidden; border-radius: .5rem; background: var(--color-bg); }
+.contact-map-frame { position: relative; aspect-ratio: 2 / 1; min-height: 13rem; max-height: 17rem; overflow: hidden; border-radius: var(--radius-control); background: var(--color-bg); }
 .contact-map-frame iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
 .lenis.lenis-smooth .contact-map-frame iframe { pointer-events: auto; }
 .contact-map-frame iframe:fullscreen { width: 100%; height: 100%; max-width: none; max-height: none; }
-
-@media (max-width: 868px) {
-  .contact-page { padding-top: calc(var(--nav-height-mobile) + 2.5rem); }
-}
 
 @media (max-width: 760px) {
   .contact-layout { grid-template-columns: minmax(0, 1fr); }

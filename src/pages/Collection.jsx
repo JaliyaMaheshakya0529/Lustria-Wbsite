@@ -1,7 +1,7 @@
+import CollectionSort from '../components/CollectionSort'
 import { LoadingStatus, ProductCardSkeletons, Skeleton } from '../components/Skeleton'
 import { cycleFocus } from '../utils/focus'
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/ProductCode.css'
 
 import { usePaginatedQuery, useQueries, useQuery } from 'convex/react'
@@ -24,6 +24,36 @@ const gemstoneSortOptions = [
   { value: 'price-low', label: 'Price: Low to High' },
   { value: 'price-high', label: 'Price: High to Low' }
 ]
+
+function paginationItems(page, pages) {
+  if (pages <= 5) return Array.from({ length: pages }, (_, index) => index + 1)
+  if (page <= 3) return [1, 2, 3, 4, 'end-gap', pages]
+  if (page >= pages - 2) return [1, 'start-gap', pages - 3, pages - 2, pages - 1, pages]
+  return [1, 'start-gap', page - 1, page, page + 1, 'end-gap', pages]
+}
+
+function CollectionPagination({ page, pages, onChange }) {
+  return (
+    <nav className="shop-pagination" aria-label="Collection pages">
+      <div className="shop-page-controls">
+        <button className="shop-page-step shop-page-prev" type="button" disabled={page === 1} onClick={() => onChange(page - 1)}>
+          Previous
+        </button>
+        <div className="shop-page-numbers">
+          {paginationItems(page, pages).map(item => typeof item === 'string' ? (
+            <span className="shop-page-gap" key={item} aria-hidden="true">…</span>
+          ) : (
+            <button type="button" key={item} aria-label={`Page ${item}`} aria-current={page === item ? 'page' : undefined}
+              onClick={() => { if (item !== page) onChange(item) }}>{item}</button>
+          ))}
+        </div>
+        <button className="shop-page-step shop-page-next" type="button" disabled={page === pages} onClick={() => onChange(page + 1)}>
+          Next
+        </button>
+      </div>
+    </nav>
+  )
+}
 
 export default function Collection({ path, restorePosition, selectedCategory, onFilterChange, onNavigate }) {
   const isGemstones = path === '/gemstones'
@@ -79,7 +109,10 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     window.history.replaceState(window.history.state, '', url)
     refresh(version => version + 1)
   }
+  const pageIntent = useRef(null)
+  const resultsCount = useRef(null)
   const changePage = page => {
+    pageIntent.current = page
     const url = new URL(window.location.href)
     if (page === 1) url.searchParams.delete('page')
     else url.searchParams.set('page', page)
@@ -102,6 +135,11 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     sort: sortBy,
   }
   const numberedResult = useQuery(api.products.collectionPage, numbered && scopedBounds !== undefined ? { ...collectionQuery, page: requestedPage } : 'skip')
+  useEffect(() => {
+    if (pageIntent.current === null || !numberedResult) return
+    if (numberedResult.page === pageIntent.current) resultsCount.current?.focus({ preventScroll: true })
+    pageIntent.current = null
+  }, [numberedResult])
   const { results, status: cursorStatus, loadMore } = usePaginatedQuery(api.products.listCollection,
     numbered || (isJewellery && scopedBounds === undefined) ? 'skip' : collectionQuery, {
     initialNumItems: PAGE_SIZE,
@@ -167,8 +205,6 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     }
   }, [mobileFilterOpen])
 
-  useScrollReveal(products)
-
   const hasActiveFilters = searching || (!isGemstones && selectedCategory !== 'All') || selectedGemstone !== 'All' || sortBy !== defaultSort
 
   const resetFilters = () => {
@@ -214,7 +250,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
           Filters {hasActiveFilters ? '• Active' : ''}
         </button>
 
-        <span className="shop-item-count" aria-live="polite">
+        <span className="shop-item-count" ref={resultsCount} tabIndex={-1} aria-live="polite">
           {isLoading ? (
             <Skeleton className="skeleton-count" />
           ) : (
@@ -222,15 +258,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
           )}
         </span>
 
-        <div className="shop-sort">
-          <label className="shop-sort-label" htmlFor="shop-sort-select">Sort by:</label>
-          <div className="shop-sort-select-wrap">
-            <select id="shop-sort-select" className="shop-sort-select" value={sortBy} onChange={event => setSortBy(event.target.value)}>
-              {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-          </div>
-        </div>
+        <CollectionSort options={sortOptions} value={sortBy} onChange={setSortBy} />
       </div>
 
       <div className="shop-layout">
@@ -333,11 +361,8 @@ export default function Collection({ path, restorePosition, selectedCategory, on
                 ))}
                 {status === 'LoadingMore' && <CatalogueLoading><ProductCardSkeletons count={4} /></CatalogueLoading>}
               </div>
-              {numberedResult?.pages > 1 && <nav className="shop-pagination" aria-label="Collection pages">
-                <button type="button" disabled={numberedResult.page <= 1} onClick={() => changePage(numberedResult.page - 1)}>Previous</button>
-                <span aria-live="polite">Page {numberedResult.page} of {numberedResult.pages}</span>
-                <button type="button" disabled={numberedResult.page >= numberedResult.pages} onClick={() => changePage(numberedResult.page + 1)}>Next</button>
-              </nav>}
+              {numberedResult?.pages > 1 && <CollectionPagination page={numberedResult.page}
+                pages={numberedResult.pages} onChange={changePage} />}
               {status !== 'Exhausted' && (
                 <div className="shop-load-more">
                   {products.length === 0 && status === 'CanLoadMore' && <p>No matches in the products checked so far.</p>}

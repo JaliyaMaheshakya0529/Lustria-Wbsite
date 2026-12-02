@@ -1,7 +1,7 @@
 .care-page {
-  width: min(100% - 2.5rem, 760px);
+  width: min(100% - 2 * var(--page-gutter), 760px);
   margin-inline: auto;
-  padding: calc(var(--nav-height) + clamp(2.25rem, 6vw, 5rem)) 0 clamp(3rem, 8vw, 6rem);
+  padding: var(--page-start) 0 clamp(3rem, 8vw, 6rem);
 }
 
 .care-heading {
@@ -33,15 +33,7 @@
 }
 
 #main-content .care-topics h2 {
-  --heading-size: clamp(1.4rem, 2.5vw, 1.85rem);
-  line-height: 1.15;
-  font-weight: 600;
-}
-
-@media (max-width: 868px) {
-  .care-page {
-    padding-top: calc(var(--nav-height-mobile) + 2.5rem);
-  }
+  --heading-size: var(--subheading-size);
 }
 
 @media (max-width: 560px) {

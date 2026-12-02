@@ -30,7 +30,7 @@ export default function SignatureCreations({ onExplore, onNavigate }) {
         </div>
 
         <div className="signatures-action">
-          <a href="/collection" className="btn-signatures-view" onClick={(event) => followLink(event, onExplore)}>
+          <a href="/collection" className="btn-outline" onClick={(event) => followLink(event, onExplore)}>
             View Collection
           </a>
         </div>

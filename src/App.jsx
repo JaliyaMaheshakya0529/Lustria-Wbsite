@@ -1,3 +1,4 @@
+import useScrollReveal from './hooks/useScrollReveal'
 import { AdminAccessSkeleton, LoadingStatus, ProductCardSkeletons, ProductPageSkeleton, Skeleton } from './components/Skeleton'
 import './styles/ProductDetails.css'
 import './styles/Collection.css'
@@ -72,6 +73,7 @@ export default function App() {
   const [{ path, category, collectionPosition }, setLocation] = useState(readLocation)
   const lenisRef = useRef(null)
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
+  useScrollReveal(!isAdmin)
   const productId = readProductId(path)
   const isCatalogue = cataloguePaths.includes(path)
   const staticPage = Boolean(pageMetadata[path]) && !isAdmin
@@ -141,7 +143,6 @@ export default function App() {
       window.history.pushState({ collection: isCatalogue && readProductId(nextPath) ? window.location.pathname + window.location.search : undefined }, '', url)
     }
     setLocation(readLocation())
-    restoreScroll()
     requestAnimationFrame(restoreScroll)
   }
 
@@ -184,23 +185,25 @@ export default function App() {
       <Navbar path={path} onNavigate={navigateTo} />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<LoadingPage path={path} productId={productId} />}>
-          {path === '/' ? (
-            <Home onExplore={explore} onNavigate={navigateTo} />
-          ) : isCatalogue ? (
-            <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The collection is unavailable'}>
-              <Collection path={path} restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
-            </CatalogueBoundary>
-          ) : path === '/customer-care' ? <CustomerCare /> : path === '/contact' ? <Contact /> : path === '/about' ? (
-            <About onExplore={explore} />
-          ) : path === '/custom-order' ? (
-            <CustomOrder />
-          ) : productId ? (
-            <CatalogueBoundary key={productId} pageTitle="This piece is unavailable" metadata={unavailableProductMetadata}>
-              <ProductDetails productId={productId} onNavigate={navigateTo} />
-            </CatalogueBoundary>
-          ) : (
-            <NotFound onNavigate={navigateTo} />
-          )}
+          <div className="storefront-route" key={path} data-product-route={productId ? "" : undefined}>
+            {path === '/' ? (
+              <Home onExplore={explore} onNavigate={navigateTo} />
+            ) : isCatalogue ? (
+              <CatalogueBoundary key={path} pageTitle={path === '/gemstones' ? 'Gemstones are unavailable' : 'The collection is unavailable'}>
+                <Collection path={path} restorePosition={collectionPosition} selectedCategory={category} onFilterChange={selectCategory} onNavigate={navigateTo} />
+              </CatalogueBoundary>
+            ) : path === '/customer-care' ? <CustomerCare /> : path === '/contact' ? <Contact /> : path === '/about' ? (
+              <About onExplore={explore} />
+            ) : path === '/custom-order' ? (
+              <CustomOrder />
+            ) : productId ? (
+              <CatalogueBoundary key={productId} pageTitle="This piece is unavailable" metadata={unavailableProductMetadata}>
+                <ProductDetails productId={productId} onNavigate={navigateTo} />
+              </CatalogueBoundary>
+            ) : (
+              <NotFound onNavigate={navigateTo} />
+            )}
+          </div>
         </Suspense>
       </main>
       <Footer onNavigate={navigateTo} />

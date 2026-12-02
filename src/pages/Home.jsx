@@ -4,7 +4,6 @@ import SignatureCreations from '../components/SignatureCreations'
 import Benefits from '../components/Benefits'
 import Reviews from '../components/Reviews'
 import { CatalogueBoundary } from '../components/CatalogueData'
-import useScrollReveal from '../hooks/useScrollReveal'
 import { customOrderLink } from '../utils/inquiries'
 import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
 import { useQueries } from 'convex/react'
@@ -56,8 +55,6 @@ function checkHeroImage(image) {
 }
 
 export default function Home({ onExplore, onNavigate }) {
-  useScrollReveal()
-
   return (
     <>
       <section className="hero-minimal">

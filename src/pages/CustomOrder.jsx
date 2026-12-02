@@ -56,7 +56,7 @@ export default function CustomOrder() {
         <p>Start with an idea, a favourite gemstone or a design you’ve seen. You can share a reference photo when the conversation opens in WhatsApp.</p>
       </header>
       <div className="bespoke-layout">
-        <form id="custom-inquiry" aria-label="Tell us about your piece" className="bespoke-form" tabIndex={-1} onSubmit={submit}
+        <form id="custom-inquiry" aria-label="Tell us about your piece" className="bespoke-form reveal-on-scroll" tabIndex={-1} onSubmit={submit}
           onChange={event => {
             if (event.target.name === invalidField) {
               setInvalidField('')
@@ -106,7 +106,7 @@ export default function CustomOrder() {
             <p className="bespoke-handoff">Review and send your message in WhatsApp.</p>
           </div>
         </form>
-        <section className="bespoke-process" aria-labelledby="bespoke-process-title">
+        <section className="bespoke-process reveal-on-scroll" aria-labelledby="bespoke-process-title">
           <h2 id="bespoke-process-title">What happens next</h2>
           <ol>
             <li><strong>We discuss your idea</strong><span>We’ll talk through the gemstone, setting and fit with you.</span></li>

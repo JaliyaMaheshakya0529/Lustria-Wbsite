@@ -10,7 +10,7 @@ export default function Footer({ onNavigate }) {
   const trackInquiry = useInquiryTracking()
   return (
     <footer className="footer" id="contact">
-      <div className="footer-content">
+      <div className="footer-content reveal-on-scroll">
         <div className="footer-col footer-brand">
           <h2>Lustria Gem &amp; Jewellery</h2>
           <p>Handcrafted Pure Stirling silver jewellery with natural gemstones.</p>

@@ -93,12 +93,12 @@ export default function ProductDetails({ productId, onNavigate }) {
         </nav>
 
         <div className="lpd-layout">
-          <div className="lpd-image-wrap skeleton-media">
+          <div className="lpd-image-wrap skeleton-media reveal-on-scroll">
             {product.imageUrl ? (
               <LoadingImage key={product.imageUrl} className="lpd-image" fetchPriority="high" src={product.imageUrl} alt={product.name} fallback={<div className="lpd-no-image">Image unavailable</div>} />
             ) : <div className="lpd-no-image">Image unavailable</div>}
           </div>
-          <div className="lpd-content">
+          <div className="lpd-content reveal-on-scroll">
             <span className="lpd-eyebrow">LUSTRIA · {product.category}</span>
             <h1>{product.name}</h1>
             {code && <p className="lpd-product-code">Product ID: {code}</p>}
@@ -106,7 +106,7 @@ export default function ProductDetails({ productId, onNavigate }) {
             {!isGemstone && <span className="lpd-availability">Made to order</span>}
             {product.description && <p className="lpd-description">{product.description}</p>}
             {whatsappHref && (
-              <a className="lpd-whatsapp" href={whatsappHref} onClick={() => track("product")} target="_blank" rel="noopener noreferrer">
+              <a className="btn-primary lpd-whatsapp" href={whatsappHref} onClick={() => track("product")} target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                   <path d="M21.25 11.8a9.25 9.25 0 0 1-13.7 8.1L2.75 21.25l1.36-4.68A9.25 9.25 0 1 1 21.25 11.8Z" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" />
                   <path d="M8.7 7.15c.26-.15.59-.04.71.23l1.04 2.24a.58.58 0 0 1-.1.64l-.85.85a8.35 8.35 0 0 0 3.47 3.45l.83-.91a.57.57 0 0 1 .66-.13l2.24 1.05c.26.12.37.42.27.68-.35.9-1.14 1.66-2.2 1.66-2.95 0-7.69-4.53-7.69-7.55 0-.96.66-1.75 1.62-2.21Z" fill="currentColor" />

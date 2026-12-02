@@ -15,7 +15,7 @@ export default function Contact() {
         <p>Talk to us about a custom design, a gemstone or an existing order.</p>
       </header>
       <div className="contact-layout">
-        <section className="contact-panel" aria-labelledby="contact-details-title">
+        <section className="contact-panel reveal-on-scroll" aria-labelledby="contact-details-title">
           <h2 id="contact-details-title">Get in touch</h2>
           <dl className="contact-details">
             {contactLink && <div>
@@ -27,7 +27,7 @@ export default function Contact() {
               target="_blank" rel="noopener noreferrer">{email}</a></dd></div>}
           </dl>
         </section>
-        <section className="contact-panel contact-location" aria-labelledby="contact-map-title">
+        <section className="contact-panel contact-location reveal-on-scroll" aria-labelledby="contact-map-title">
           <div className="contact-map-heading">
             <div><h2 id="contact-map-title">Find us</h2><p>{locality}, {country}</p></div>
             <a className="contact-directions" href={mapUrl}

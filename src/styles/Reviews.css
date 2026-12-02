@@ -1,6 +1,6 @@
 .reviews-section {
   --review-gap: clamp(.75rem, 2vw, 1.25rem);
-  width: min(100% - 2.25rem, var(--max-width));
+  width: min(100% - 2 * var(--page-gutter), var(--max-width));
   margin-inline: auto;
   padding-block: clamp(1.5rem, 5vw, 3rem) clamp(3rem, 7vw, 5rem);
 }
@@ -41,9 +41,9 @@
   flex: 0 0 clamp(15rem, 81vw, 25rem);
   width: clamp(15rem, 81vw, 25rem);
   padding: clamp(1.15rem, 3vw, 1.75rem);
-  border: 1px solid #e6dfd2;
-  border-radius: 12px;
-  background: #fffefa;
+  border: 1px solid var(--color-border-warm);
+  border-radius: var(--radius-panel);
+  background: var(--color-card);
 }
 
 .review-quote-mark {
@@ -64,7 +64,7 @@
   align-items: center;
   gap: .65rem;
   padding-top: .8rem;
-  border-top: 1px solid #e7dfd0;
+  border-top: 1px solid var(--color-border-warm);
   font-size: .875rem;
   overflow-wrap: anywhere;
 }
@@ -75,7 +75,7 @@
   flex: 0 0 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: #eee7d9;
+  background: var(--color-hover);
   color: var(--color-gold-text);
   font-size: .7rem;
 }

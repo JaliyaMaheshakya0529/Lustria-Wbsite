@@ -1,5 +1,4 @@
 import LoadingImage from '../components/LoadingImage'
-import useScrollReveal from '../hooks/useScrollReveal'
 import '../styles/OurWork.css'
 import '../styles/About.css'
 
@@ -56,8 +55,6 @@ const steps = [
 ]
 
 export default function About({ onExplore }) {
-  useScrollReveal()
-
   return (
     <div className="about-page">
       <section className="about-hero" aria-labelledby="about-page-heading">

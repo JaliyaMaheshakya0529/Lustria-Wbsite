@@ -64,9 +64,9 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 4px;
-  background-color: #f4efe6;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-warm);
 }
 
 .signature-image-box img {
@@ -105,7 +105,7 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.4;
-  color: #1a1a1a;
+  color: var(--color-text);
   margin: 0 0 0.45rem 0;
 }
 
@@ -120,31 +120,6 @@
 .signatures-action {
   display: flex;
   justify-content: center;
-}
-
-.btn-signatures-view {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.85rem 2.4rem;
-  border-radius: 50px;
-  border: 1px solid rgba(18, 18, 18, 0.25);
-  background-color: transparent;
-  color: var(--color-text, #121212);
-  font-family: var(--font-main, system-ui, sans-serif);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: all 0.25s ease;
-}
-
-.btn-signatures-view:hover {
-  background-color: var(--color-text, #121212);
-  color: #ffffff;
-  border-color: var(--color-text, #121212);
-  transform: translateY(-2px);
 }
 
 @media (max-width: 1024px) {
@@ -182,7 +157,7 @@
     font-size: 0.86rem;
   }
 
-  .btn-signatures-view {
+  .signatures-action .btn-outline {
     width: 100%;
     max-width: 260px;
   }
