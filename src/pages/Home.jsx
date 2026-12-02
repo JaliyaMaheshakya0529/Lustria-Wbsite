@@ -103,6 +103,10 @@ export default function Home({ onExplore, onNavigate }) {
       </div>
 
       <div className="reveal-on-scroll">
+        <span className="section-divider" aria-hidden="true" />
+      </div>
+
+      <div className="reveal-on-scroll">
         <Benefits />
       </div>
 
