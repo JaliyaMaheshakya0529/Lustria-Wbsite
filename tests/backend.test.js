@@ -362,6 +362,33 @@ test('final product writes enforce image rules and keep hidden entries out of th
   assert.equal((await admin.db.get(id)).imageId, 'shared')
 })
 
+test('Collection search ranks individual word matches across pages', async () => {
+  const { admin, publicContext } = fixture()
+  const add = (name, gemstone, productNo, extra = {}) => admin.db.insert('products', {
+    ...ring, name, gemstone, productNo, category: 'Rings', createdAt: productNo, ...extra,
+  })
+  for (let i = 0; i < 24; i++) await add('Garnet Ring', 'Garnet', 50 + i)
+  await add('Sapphire Ring', 'Sapphire', 80)
+  await add('Sapphire Pendant', 'Sapphire', 81, { category: 'Necklaces' })
+  await add('Pearl Pendant', 'Pearl', 82, { category: 'Necklaces' })
+  await add('Hidden Sapphire Ring', 'Sapphire', 83, { available: false })
+  await add('Sapphire Earrings', 'Sapphire', 84, { category: 'Earrings' })
+
+  const search = (text, page = 1, category) => products.collectionPage._handler(publicContext, {
+    search: text, page, category, sort: 'collection',
+  })
+  const first = await search('rInG, sapphire sapphire')
+  assert.equal(first.items[0].name, 'Sapphire Ring')
+  assert.equal(first.total, 25)
+  assert.ok(first.items.every(item => item.category === 'Rings'))
+  assert.equal((await search('ring sapphire', 2)).items.length, 1)
+  assert.equal((await search('sap ring', 1, 'Necklaces')).total, 0)
+  assert.deepEqual((await search('sapphire earrings')).items.map(item => item.productNo), [84])
+  assert.deepEqual((await search('sapphire')).items.map(item => item.productNo).sort(), [80, 81, 84])
+  assert.equal((await search('sapphire LUS-00050')).items[0].productNo, 50)
+  assert.equal((await search('opal')).total, 0)
+})
+
 test('Collection pages preserve upload positions and the saved manual arrangement independently', async () => {
   const { admin, publicContext, tables } = fixture()
   const ids = []

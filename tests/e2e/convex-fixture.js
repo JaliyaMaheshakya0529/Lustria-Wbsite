@@ -1,4 +1,5 @@
 import { compareCollectionPins, collectionOrder, COLLECTION_PAGE_SIZE } from '../../shared/collectionOrder.js'
+import { rankCollectionSearch } from '../../shared/collectionSearch.js'
 
 const baseProduct = {
   gemstone: 'Sapphire', metal: 'Pure Stirling silver', description: 'Handcrafted jewellery.',
@@ -51,15 +52,16 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
       case 'products:organization': return organization
       case 'products:collectionPage':
       case 'products:listCollection': {
-        const page = (path === "products:collectionPage" ? collectionOrder(visible) : visible).filter(product =>
+        let page = (path === "products:collectionPage" ? collectionOrder(visible) : visible).filter(product =>
           (!args.category || product.category === args.category) &&
           (!(args.excludeGemstones || path === 'products:collectionPage') || product.category !== 'Gemstones') &&
           (!args.gemstone || product.gemstone === args.gemstone) &&
           product.price >= (args.minPrice ?? 0) && product.price <= (args.maxPrice ?? Infinity) &&
-          (!args.search || product.name.toLowerCase().includes(args.search.toLowerCase())))
+          (path === 'products:collectionPage' || !args.search || product.name.toLowerCase().includes(args.search.toLowerCase())))
         if (args.sort === 'price-low') page.sort((a, b) => (path === "products:collectionPage" && compareCollectionPins(a, b)) || a.price - b.price)
         if (args.sort === 'price-high') page.sort((a, b) => (path === "products:collectionPage" && compareCollectionPins(a, b)) || b.price - a.price)
         if (path === 'products:collectionPage') {
+          page = rankCollectionSearch(page, args.search, product => product)
           const pages = Math.max(1, Math.ceil(page.length / COLLECTION_PAGE_SIZE))
           const current = Math.min(args.page, pages)
           return { page: current, pages, pinLabel: organization.pinLabel ?? "Pinned", total: page.length, items: page.slice((current - 1) * COLLECTION_PAGE_SIZE, current * COLLECTION_PAGE_SIZE) }

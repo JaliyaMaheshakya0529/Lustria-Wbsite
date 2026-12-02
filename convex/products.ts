@@ -14,6 +14,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 // ============================================
 
 import { collectionOrder, mixCollectionGroup, compareCollectionPins, DEFAULT_PIN_LABEL, PIN_LABEL_LIMIT, COLLECTION_PAGE_SIZE } from "../shared/collectionOrder.js";
+import { rankCollectionSearch } from "../shared/collectionSearch.js";
 
 function silverCopy(text: string) {
   return text.replace(/(?:solid\s+)?925\s+(?:sterling\s+)?silver/gi, "Pure Stirling silver");
@@ -374,19 +375,14 @@ export const collectionPage = query({
     const saved = await ctx.db.query("collectionOrganization").unique();
     const available = await ctx.db.query("products").withIndex("by_available_created", q => q.eq("available", true))
       .filter(q => q.neq(q.field("category"), "Gemstones")).collect();
-    const term = args.search?.trim().toLowerCase();
-    const matches = collectionOrder(available).filter(product => {
-      if ((args.category && product.category !== args.category) || (args.gemstone && product.gemstone !== args.gemstone)
-        || product.price < (args.minPrice ?? 0) || product.price > (args.maxPrice ?? Infinity)) return false;
-      if (!term) return true;
-      const copy = productCopy(product);
-      const code = product.productNo === undefined ? "" : "LUS-" + String(product.productNo).padStart(5, "0");
-      return [copy.name, product.gemstone, copy.metal, code].join(" ").toLowerCase().includes(term);
-    });
+    const filtered = collectionOrder(available).filter(product =>
+      (!args.category || product.category === args.category) && (!args.gemstone || product.gemstone === args.gemstone)
+      && product.price >= (args.minPrice ?? 0) && product.price <= (args.maxPrice ?? Infinity));
     if (args.sort !== "collection") {
       const direction = args.sort === "price-low" ? 1 : -1;
-      matches.sort((a, b) => compareCollectionPins(a, b) || direction * (a.price - b.price));
+      filtered.sort((a, b) => compareCollectionPins(a, b) || direction * (a.price - b.price));
     }
+    const matches = rankCollectionSearch(filtered, args.search, productCopy);
     const pages = Math.max(1, Math.ceil(matches.length / COLLECTION_PAGE_SIZE));
     const page = Math.min(pages, Math.max(1, Number.isSafeInteger(args.page) ? args.page : 1));
     const start = (page - 1) * COLLECTION_PAGE_SIZE;
