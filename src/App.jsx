@@ -11,6 +11,7 @@ import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import SiteAnalyticsTracker from './components/SiteAnalyticsTracker'
 import usePageMetadata from './hooks/usePageMetadata'
+import { staticPageSchema } from './utils/pageSchema'
 import { pageMetadata, unavailableProductMetadata } from './utils/metadata'
 import { CatalogueBoundary } from './components/CatalogueData'
 import { cataloguePaths, gemstoneCategory, redirectRetiredCatalogue } from './utils/catalogue'
@@ -77,7 +78,7 @@ export default function App() {
   const productId = readProductId(path)
   const isCatalogue = cataloguePaths.includes(path)
   const staticPage = Boolean(pageMetadata[path]) && !isAdmin
-  usePageMetadata(isAdmin ? pageMetadata['/admin'] : pageMetadata[path])
+  usePageMetadata(isAdmin ? pageMetadata['/admin'] : isCatalogue ? null : pageMetadata[path], path, staticPageSchema(path, import.meta.env))
 
   const restoreScroll = useCallback(() => {
     const hash = window.location.hash.slice(1)

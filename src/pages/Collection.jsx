@@ -1,3 +1,6 @@
+import usePageMetadata from '../hooks/usePageMetadata'
+import { followLink } from '../utils/navigation'
+import { catalogueMetadata } from '../utils/pageSchema'
 import CollectionSort from '../components/CollectionSort'
 import { LoadingStatus, ProductCardSkeletons, Skeleton } from '../components/Skeleton'
 import { cycleFocus } from '../utils/focus'
@@ -9,7 +12,7 @@ import { api } from '../../convex/_generated/api'
 import ProductCard from '../components/ProductCard'
 import PriceRange from '../components/PriceRange'
 import { CatalogueLoading } from '../components/CatalogueData'
-import { gemstoneCategory, jewelleryCategories } from '../utils/catalogue'
+import { cataloguePagePath, gemstoneCategory, jewelleryCategories } from '../utils/catalogue'
 
 const PAGE_SIZE = 24
 
@@ -32,6 +35,13 @@ function paginationItems(page, pages) {
   return [1, 'start-gap', page - 1, page, page + 1, 'end-gap', pages]
 }
 
+function pageHref(page) {
+  const url = new URL(window.location.href)
+  if (page === 1) url.searchParams.delete('page')
+  else url.searchParams.set('page', page)
+  return url.pathname + url.search
+}
+
 function CollectionPagination({ page, pages, onChange }) {
   return (
     <nav className="shop-pagination" aria-label="Collection pages">
@@ -43,8 +53,8 @@ function CollectionPagination({ page, pages, onChange }) {
           {paginationItems(page, pages).map(item => typeof item === 'string' ? (
             <span className="shop-page-gap" key={item} aria-hidden="true">…</span>
           ) : (
-            <button type="button" key={item} aria-label={`Page ${item}`} aria-current={page === item ? 'page' : undefined}
-              onClick={() => { if (item !== page) onChange(item) }}>{item}</button>
+            <a href={pageHref(item)} key={item} aria-label={`Page ${item}`} aria-current={page === item ? 'page' : undefined}
+              onClick={event => followLink(event, () => { if (item !== page) onChange(item) })}>{item}</a>
           ))}
         </div>
         <button className="shop-page-step shop-page-next" type="button" disabled={page === pages} onClick={() => onChange(page + 1)}>
@@ -75,6 +85,9 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     priceBounds = { min: lowest.page[0].price, max: highest.page[0].price }
   }
   const params = new URLSearchParams(window.location.search)
+  const canonical = cataloguePagePath(path, params)
+  const { metadata, schema } = catalogueMetadata(path, canonical, import.meta.env)
+  usePageMetadata(metadata, canonical, schema)
   const [, refresh] = useState(0)
   const selectedGemstone = params.get('gem') || 'All'
   const numbered = isJewellery && !legacyBackend
@@ -113,10 +126,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
   const resultsCount = useRef(null)
   const changePage = page => {
     pageIntent.current = page
-    const url = new URL(window.location.href)
-    if (page === 1) url.searchParams.delete('page')
-    else url.searchParams.set('page', page)
-    onNavigate(url.pathname + url.search)
+    onNavigate(pageHref(page))
   }
   const setSelectedGemstone = value => update('gem', value === 'All' ? '' : value)
   const setSortBy = value => update('sort', value === defaultSort ? '' : value)
@@ -163,9 +173,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
     (item.category === gemstoneCategory) === isGemstones
   ), [facets, isGemstones])
   const categories = ['All', ...new Set([...jewelleryCategories, ...scopedFacets.map(item => item.category)])]
-  const gemstones = useMemo(() => ['All', ...new Set(scopedFacets.map(item => item.gemstone).filter(Boolean))].sort(
-    (a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b)
-  ), [scopedFacets])
+  const gemstones = useMemo(() => [...new Set(scopedFacets.map(item => item.gemstone).filter(Boolean))], [scopedFacets])
   const total = numberedResult?.total ?? scopedFacets.reduce((count, item) => (
     (!category || item.category === category) && (!gemstone || item.gemstone === gemstone)
       ? count + item.count
@@ -293,7 +301,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
 
           <label className="filter-group filter-input">
             {isGemstones ? 'Search gemstones' : 'Search pieces'}
-            <input type="search" maxLength={100} value={search} placeholder="Name, stone or product code" onChange={event => update('q', event.target.value)} />
+            <input type="search" maxLength={100} value={search} placeholder="Name, stone or code" onChange={event => update('q', event.target.value)} />
           </label>
           <PriceRange bounds={priceBounds} minPrice={minPrice} maxPrice={maxPrice}
             onChange={(key, value, boundary) => update(key, value === boundary ? '' : value)} />
@@ -317,7 +325,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
           <div className="filter-group">
             <h4 className="filter-title">Gemstone</h4>
             <div className="filter-pills">
-              {gemstones.map((gem) => (
+              {['All', ...gemstones.filter(gem => gem !== 'Other' && gem !== 'All').sort((a, b) => a.localeCompare(b))].map((gem) => (
                 <button
                   key={gem}
                   type="button"
@@ -328,6 +336,14 @@ export default function Collection({ path, restorePosition, selectedCategory, on
                   {gem}
                 </button>
               ))}
+              {gemstones.includes('Other') && (
+                <div className="filter-pill-last-row">
+                  <button type="button" className={`filter-pill ${selectedGemstone === 'Other' ? 'is-active' : ''}`}
+                    aria-pressed={selectedGemstone === 'Other'} onClick={() => setSelectedGemstone('Other')}>
+                    Other
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -357,7 +373,7 @@ export default function Collection({ path, restorePosition, selectedCategory, on
             <>
               <div className="shop-grid">
                 {products.map((product) => (
-                  <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal showPin={!isGemstones} />
+                  <ProductCard key={product._id} product={product} onNavigate={onNavigate} reveal showPin={!isGemstones} pinLabel={numberedResult?.pinLabel} />
                 ))}
                 {status === 'LoadingMore' && <CatalogueLoading><ProductCardSkeletons count={4} /></CatalogueLoading>}
               </div>

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { sharingTags, siteOrigin } from '../utils/metadata'
 
-export default function usePageMetadata(metadata, path = window.location.pathname) {
+export default function usePageMetadata(metadata, path = window.location.pathname, schema = null) {
   const { title, description = '', robots = 'index,follow', type = 'website', image, imageAlt } = metadata ?? {}
+  const json = schema && JSON.stringify(schema)
   useEffect(() => {
     if (!title) return
     const url = new URL(path.replace(/\/+$/, '') || '/', siteOrigin).href
@@ -33,7 +34,15 @@ export default function usePageMetadata(metadata, path = window.location.pathnam
       }
       tag.content = value
     }
-    const data = document.querySelector('script[data-page-schema]')
-    if (data && (!indexable || data.dataset.pageSchema !== url)) data.remove()
-  }, [title, description, robots, type, image, imageAlt, path])
+    let data = document.querySelector('script[data-page-schema]')
+    if (indexable && json) {
+      if (!data) {
+        data = document.createElement('script')
+        data.type = 'application/ld+json'
+        document.head.append(data)
+      }
+      data.dataset.pageSchema = url
+      data.textContent = json
+    } else if (data && (!indexable || data.dataset.pageSchema !== url)) data.remove()
+  }, [title, description, robots, type, image, imageAlt, path, json])
 }

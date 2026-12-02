@@ -1,3 +1,4 @@
+import { staticPageSchema } from '../src/utils/pageSchema.js'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
 import { pageMetadata, notFoundMetadata, renderMetadata, renderFallback, siteOrigin, siteName, escapeHtml } from '../src/utils/metadata.js'
@@ -23,21 +24,7 @@ const heroPreloads = [
     `<link data-home-hero rel="preload" as="image" type="image/webp" media="${escapeHtml(media)}" imagesrcset="${srcSet}" imagesizes="${heroImageSizes}" fetchpriority="high">`),
   `<link data-home-hero rel="preload" as="image" href="${wideHeroImage}" media="${escapeHtml(wideHeroMedia)}" fetchpriority="high">`,
 ].join('\n')
-const organizationId = siteOrigin + '/#organization'
 const { telephone, email, locality, country, mapUrl } = businessContact(env)
-const organization = { '@type': 'Organization', '@id': organizationId, name: siteName, url: siteOrigin + '/', logo: siteOrigin + '/logo.png',
-  address: { '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'LK' },
-  ...(telephone && { telephone }), ...(email && { email }),
-}
-const homeSchema = { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'WebSite', '@id': siteOrigin + '/#website', name: siteName, alternateName: 'Lustria', url: siteOrigin + '/', publisher: { '@id': organizationId } },
-  organization,
-] }
-const contactUrl = siteOrigin + '/contact'
-const contactSchema = { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'ContactPage', '@id': contactUrl + '#page', url: contactUrl, name: pageMetadata['/contact'].title, about: { '@id': organizationId } },
-  organization,
-] }
 const contactDetails = [
   telephone && `<p>Mobile <a href="tel:${escapeHtml(telephone)}">${escapeHtml(telephone)}</a></p>`,
   email && `<p>Email ${escapeHtml(email)}</p>`,
@@ -49,10 +36,10 @@ for (const [path, metadata] of Object.entries(pageMetadata)) {
   const heading = path === '/' ? siteName : metadata.title.slice(siteName.length + 3)
   const html = metadata.robots ? index : renderFallback(index, heading, metadata.description, path === '/contact' ? contactDetails : '')
   const page = path === '/' ? html.replace('</head>', `${heroPreloads}\n</head>`) : html
-  const schema = path === '/' ? homeSchema : path === '/contact' ? contactSchema : null
+  const schema = staticPageSchema(path, env)
   await writeFile(dir + '/index.html', renderMetadata(page, metadata, metadata.robots ? null : path, schema))
 }
-await writeFile('dist/404.html', renderMetadata(index, notFoundMetadata))
+await writeFile('dist/404.html', renderMetadata(renderFallback(index, 'Page not found', 'Explore the collection or contact Lustria for help finding a piece.'), notFoundMetadata))
 await writeFile('dist/robots.txt', (await readFile('public/robots.txt', 'utf8')).trimEnd() + '\nSitemap: ' + siteOrigin + '/sitemap.xml\n')
 
 const websocket = new URL(backend)

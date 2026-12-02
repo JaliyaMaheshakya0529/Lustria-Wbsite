@@ -19,7 +19,8 @@
   cursor: pointer;
 }
 
-.back-to-top:hover { background: var(--color-gold-text); }
+.back-to-top:hover { background: var(--color-gold-text);
+  border: 1px solid var(--color-gold-text); }
 
 .back-to-top:focus-visible {
   outline: 2px solid var(--color-gold-text);

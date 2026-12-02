@@ -1,4 +1,5 @@
 import ProductOrganization from '../components/ProductOrganization'
+import ProductVisibilityButton from "../components/ProductVisibilityButton";
 import { collectionOrder, uploadOrder } from '../../shared/collectionOrder'
 import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
 import { imageAccept, imageTypes, maxImageBytes } from '../../shared/productImages.js'
@@ -168,7 +169,9 @@ function Dashboard({ themeToggle }) {
   const allProducts = products || [];
 
   const filteredProducts = useMemo(() => {
-    const displayOrder = collectionOrder(organization?.order);
+    const displayOrder = productSort === "display"
+      ? new Map(collectionOrder(products ?? []).map((product, index) => [product._id, index]))
+      : null;
     return [...(products || [])]
       .filter((product) => {
         const matchesSearch = [
@@ -190,14 +193,14 @@ function Dashboard({ themeToggle }) {
         return matchesSearch && matchesCategory && matchesStatus;
       })
       .sort((a, b) => {
-        if (productSort === "display") return displayOrder(a, b);
+        if (displayOrder) return displayOrder.get(a._id) - displayOrder.get(b._id);
         if (productSort === "name") return a.name.localeCompare(b.name);
         if (productSort === "price-low") return a.price - b.price;
         if (productSort === "price-high") return b.price - a.price;
         if (productSort === "oldest") return uploadOrder(a, b);
         return b.createdAt - a.createdAt;
       });
-  }, [products, search, category, availability, productSort, organization]);
+  }, [products, search, category, availability, productSort]);
 
   useEffect(() => {
     if (productScrollRef.current) productScrollRef.current.scrollTop = 0;
@@ -704,6 +707,7 @@ function Dashboard({ themeToggle }) {
                       </button>
                     </div>
                     <div className="ladmin-product-actions">
+                      <ProductVisibilityButton product={product} />
                       <button type="button" onClick={() => openEdit(product)}>
                         <Icon name="edit" size={16} /> Edit
                       </button>

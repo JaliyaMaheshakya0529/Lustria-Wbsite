@@ -2,6 +2,21 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { stripTypeScriptTypes } from 'node:module'
 import { test } from 'node:test'
+import { mixCollectionGroup } from '../shared/collectionOrder.js'
+
+test('balanced Collection days vary the category sequence without adjacent repeats', () => {
+  const stored = ['Rings', 'Earrings', 'Necklaces'].flatMap((category, group) =>
+    Array.from({ length: 5 }, (_, index) => ({
+      _id: String(group * 5 + index),
+      category,
+      _creationTime: group * 5 + index,
+    })))
+  const mixed = mixCollectionGroup(stored)
+  assert.deepEqual(mixCollectionGroup([...stored].reverse()), mixed)
+  assert.equal(new Set(mixed.map(item => item._id)).size, stored.length)
+  assert.ok(mixed.every((item, index) => !index || item.category !== mixed[index - 1].category))
+  assert.ok(mixed.slice(3).some((item, index) => item.category !== mixed[index].category))
+})
 
 async function loadHandlers(file) {
   const source = await readFile(new URL(`../convex/${file}.ts`, import.meta.url), 'utf8')
@@ -286,6 +301,7 @@ test('legacy product traffic remains attributed after deletion and old events ex
   await analytics.recordPageView._handler(publicContext, { path: '/product/LUS-00050', sessionId })
   await analytics.recordPageView._handler(publicContext, { path: '/product/LUS-000001', sessionId })
   await products.remove._handler(admin, { id })
+  assert.deepEqual(await products.remove._handler(admin, { id }), { success: true })
   await analytics.recordPageView._handler(publicContext, { path: '/product/LUS-00050', sessionId: 'fixtureSession00002' })
   assert.equal((await analytics.overview._handler(admin, {})).backfillPending, true)
   await analytics.backfillAnalytics._handler(admin, {})
@@ -350,6 +366,13 @@ test('Collection pages preserve upload positions and the saved manual arrangemen
   const { admin, publicContext, tables } = fixture()
   const ids = []
   for (let i = 0; i < 25; i++) ids.push(await products.create._handler(admin, { ...ring, metal: '925 Sterling Silver' }))
+  // First piece precedes Colombo midnight. Later pieces share a day and have
+  // codes in reverse upload order, including across the pagination boundary.
+  tables.products.forEach((product, index) => {
+    product.createdAt = Date.parse('2026-12-01T18:29:59Z') + index * 1000
+    product.orderingCode = String(25 - index).padStart(2, '0')
+  })
+  ids.splice(1, 24, ...ids.slice(1).reverse())
   const page = (number) => products.collectionPage._handler(publicContext, { sort: 'collection', page: number })
   const readIds = async number => (await page(number)).items.map(item => item._id)
   assert.equal(new Set(tables.products.map(p => p.orderingCode)).size, ids.length)
@@ -360,6 +383,7 @@ test('Collection pages preserve upload positions and the saved manual arrangemen
   await assert.rejects(products.moveProduct._handler(publicContext, { id: ids[24], target: ids[0] }), /sign in/)
   await products.moveProduct._handler(admin, { id: ids[24], target: ids[0] })
   const last = await products.create._handler(admin, ring)
+  tables.products.find(p => p._id === last).createdAt = Date.parse('2026-12-02T18:30:00Z')
   assert.deepEqual(await readIds(1), [ids[24], ...ids.slice(0, 23)])
   assert.deepEqual(await readIds(2), [ids[23], last])
   await products.moveProduct._handler(admin, { id: ids[24], target: ids[5] })
@@ -367,11 +391,49 @@ test('Collection pages preserve upload positions and the saved manual arrangemen
   assert.deepEqual([...await readIds(1), ...await readIds(2)], arranged)
   await assert.rejects(products.setCollectionPin._handler(publicContext, { id: last, pinned: true }), /sign in/)
   await products.setCollectionPin._handler(admin, { id: last, pinned: true })
+  assert.equal((await page(1)).pinLabel, "Pinned")
+  await assert.rejects(products.setPinLabel._handler(publicContext, { label: "New" }), /sign in/)
+  await products.setPinLabel._handler(admin, { label: "  Atelier pick  " })
+  assert.equal((await page(2)).pinLabel, "Atelier pick")
+  assert.equal((await products.organization._handler(admin, {})).pinLabel, "Atelier pick")
+  await products.setPinLabel._handler(admin, { label: "" })
+  assert.equal((await page(1)).pinLabel, "Pinned")
   assert.equal((await page(1)).items[0].pinnedInCollection, true)
   assert.deepEqual([...await readIds(1), ...await readIds(2)], [last, ...arranged.slice(0, -1)])
   await assert.rejects(products.moveProduct._handler(admin, { id: last, target: ids[5] }), /pinned or unpinned/)
   await products.setCollectionPin._handler(admin, { id: last, pinned: false })
   assert.deepEqual([...await readIds(1), ...await readIds(2)], arranged)
+})
+
+test('Collection mixes categories and keeps an individual placement until reset or hidden', async () => {
+  const { admin, publicContext, tables } = fixture()
+  for (const category of ['Rings', 'Rings', 'Rings', 'Necklaces', 'Necklaces', 'Earrings']) {
+    await products.create._handler(admin, { ...ring, category })
+  }
+  tables.products.forEach((p, index) => {
+    p.createdAt = Date.parse('2026-12-02T06:00:00Z') + index
+    p.orderingCode = String(index)
+  })
+  const page = async category => (await products.collectionPage._handler(publicContext, { sort: 'collection', page: 1, category })).items
+  const initial = await page()
+  assert.ok(initial.every((product, index) => index === 0 || product.category !== initial[index - 1].category))
+  await admin.db.insert('collectionOrganization', { order: initial.map(p => p._id).reverse(), pinLabel: 'Studio pick' })
+  assert.deepEqual(await page(), initial)
+  assert.equal((await products.collectionPage._handler(publicContext, { sort: 'collection', page: 1 })).pinLabel, 'Studio pick')
+  const source = initial.at(-1)
+  await products.moveProduct._handler(admin, { id: source._id, target: initial[0]._id })
+  assert.deepEqual((await page()).map(p => p._id), [source, ...initial.slice(0, -1)].map(p => p._id))
+  assert.equal(tables.products.filter(p => p.collectionSlot !== undefined).length, 1)
+  assert.deepEqual((await page('Rings')).map(p => p._id), (await page()).filter(p => p.category === 'Rings').map(p => p._id))
+  await products.resetCollectionPosition._handler(admin, { id: source._id })
+  assert.deepEqual(await page(), initial)
+  await products.moveProduct._handler(admin, { id: source._id, target: initial[0]._id })
+  await assert.rejects(products.setProductVisibility._handler(publicContext, { id: source._id, available: false }), /sign in/)
+  await products.setProductVisibility._handler(admin, { id: source._id, available: false })
+  assert.ok(!(await page()).some(p => p._id === source._id))
+  assert.equal(await products.getByNumber._handler(publicContext, { productNo: source.productNo }), null)
+  await products.setProductVisibility._handler(admin, { id: source._id, available: true })
+  assert.deepEqual((await page()).map(p => p._id), initial.map(p => p._id))
 })
 
 test('uploads retry an internal code collision without changing the customer item code', async t => {

@@ -1,3 +1,4 @@
+import { followLink } from '../utils/navigation'
 import LoadingImage from '../components/LoadingImage'
 import '../styles/OurWork.css'
 import '../styles/About.css'
@@ -130,7 +131,7 @@ export default function About({ onExplore }) {
               <li><strong>Gemstone choices</strong><span>Explore natural stones in colours and shapes that speak to you.</span></li>
               <li><strong>Made for meaningful moments</strong><span>Thoughtful gifts, keepsakes and pieces designed around your own ideas.</span></li>
             </ul>
-            <button type="button" className="btn-primary" onClick={onExplore}>Explore Collection</button>
+            <a href="/collection" className="btn-primary" onClick={event => followLink(event, onExplore)}>Explore Collection</a>
           </div>
           <StoryImage image="custom" alt="Silver gemstone jewellery with personal design details" className="about-editorial-image" />
         </div>
@@ -165,7 +166,7 @@ export default function About({ onExplore }) {
         <div className="about-container reveal-on-scroll">
           <h2 id="about-closing-title" className="about-heading">Let’s Create Something Personal</h2>
           <p>Discover a design you love, or begin with your own idea. We would love to help bring it to life.</p>
-          <button type="button" className="btn-primary" onClick={onExplore}>Discover the Collection</button>
+          <a href="/collection" className="btn-primary" onClick={event => followLink(event, onExplore)}>Discover the Collection</a>
         </div>
       </section>
     </div>

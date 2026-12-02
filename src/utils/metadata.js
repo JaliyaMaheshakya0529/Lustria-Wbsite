@@ -1,30 +1,30 @@
 export const siteOrigin = 'https://lustriagems.com'
 export const siteName = 'Lustria Gem & Jewellery'
 const pageTitle = name => `${siteName} | ${name}`
-export const homeDescription = 'Custom Pure Stirling silver jewellery made to order in Ja-Ela, Sri Lanka. Browse past designs or start with a reference photo, a favourite gemstone or an idea.'
+export const homeDescription = 'Custom silver jewellery made to order in Ja-Ela, Sri Lanka. Browse past designs or start with a reference photo, a favourite gemstone or an idea.'
 
 export const pageMetadata = {
   '/': {
-    title: pageTitle('Home'),
+    title: pageTitle('Custom Gemstone Jewellery in Sri Lanka'),
     description: homeDescription,
     image: '/bg-img.jpg',
     imageAlt: 'Pure Stirling silver jewellery set with coloured gemstones',
   },
   '/collection': {
-    title: pageTitle('Collection'),
-    description: 'Browse Pure Stirling silver rings, earrings and necklaces from Lustria. Order a design you love or ask about changing its gemstone, size or setting.',
+    title: pageTitle('Handcrafted Silver Jewellery Collection'),
+    description: 'Browse handcrafted silver rings, earrings and necklaces from Lustria. Order a design you love or ask about changing its gemstone, size or setting.',
   },
   '/gemstones': {
-    title: pageTitle('Loose Gemstones'),
+    title: pageTitle('Loose Natural Gemstones in Sri Lanka'),
     description: 'Explore loose natural gemstones from Lustria. Browse by stone type and inquire about a gemstone for your next piece.',
   },
   '/about': {
-    title: pageTitle('About Us'),
-    description: 'Meet Lustria and discover our handcrafted Pure Stirling silver jewellery and natural gemstones.',
+    title: pageTitle('About Our Jewellery Studio in Ja-Ela'),
+    description: 'Discover how Lustria in Ja-Ela designs and handcrafts silver jewellery around natural gemstones, from choosing the stone to finishing its setting.',
   },
-  '/custom-order': { title: pageTitle('Custom Jewellery'), description: 'Start a custom Pure Stirling silver ring, necklace or pair of earrings with Lustria in Sri Lanka. Share an idea, gemstone or reference photo via WhatsApp.' },
-  '/customer-care': { title: pageTitle('Customer Care'), description: 'Learn about made-to-order jewellery, Pure Stirling silver care and privacy at Lustria.' },
-  '/contact': { title: pageTitle('Contact'), description: 'Call, WhatsApp or email Lustria Gem & Jewellery in Ja-Ela, Sri Lanka, about custom jewellery, natural gemstones or your order. Find us on Google Maps.' },
+  '/custom-order': { title: pageTitle('Custom Silver Jewellery Made to Order'), description: 'Start a custom silver ring, necklace or pair of earrings with Lustria in Sri Lanka. Share an idea, gemstone or reference photo via WhatsApp.' },
+  '/customer-care': { title: pageTitle('Ring Sizing, Delivery & Jewellery Care'), description: 'Find ring sizing guidance, questions to ask about gemstones, delivery details to confirm before ordering, and tips for caring for your silver jewellery.' },
+  '/contact': { title: pageTitle('Contact Our Ja-Ela Jewellery Studio'), description: 'Call, WhatsApp or email Lustria Gem & Jewellery in Ja-Ela, Sri Lanka, about custom jewellery, natural gemstones or your order. Find us on Google Maps.' },
   '/admin': { title: pageTitle('Admin'), robots: 'noindex' },
 }
 
@@ -54,7 +54,7 @@ export function sharingTags({ title, description = '', image, imageAlt, type = '
   const alt = resolvedImage ? imageAlt : (socialImage && siteName)
   return [
     ['property', 'og:title', title], ['property', 'og:description', description],
-    ['property', 'og:type', type], ['property', 'og:url', url], ['property', 'og:site_name', siteName],
+    ['property', 'og:locale', 'en_LK'], ['property', 'og:type', type], ['property', 'og:url', url], ['property', 'og:site_name', siteName],
     ['property', 'og:image', socialImage], ['property', 'og:image:alt', alt],
     ['name', 'twitter:card', resolvedImage ? 'summary_large_image' : 'summary'],
     ['name', 'twitter:title', title], ['name', 'twitter:description', description],
@@ -83,5 +83,5 @@ export function renderMetadata(html, metadata, path, schema) {
 export function renderFallback(html, heading, description, details = '') {
   const links = '<nav><a href="/">Lustria</a> · <a href="/collection">Collection</a> · <a href="/gemstones">Gemstones</a> · <a href="/custom-order">Custom Jewellery</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/customer-care">Customer care</a></nav>'
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, () =>
-    `<div id="root"><noscript><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${details}${links}</main></noscript></div>`)
+    `<div id="root"><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${details}${links}</main></div>`)
 }

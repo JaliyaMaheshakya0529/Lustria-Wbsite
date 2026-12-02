@@ -109,3 +109,27 @@ test('product codes and native open-in-new-tab behavior are supported', () => {
   assert.equal(prevented, true)
   assert.equal(navigated, true)
 })
+
+test('catalogue HTML exposes product and pagination links with a matching canonical and schema', async (t) => {
+  const { default: cataloguePage } = await import('../netlify/edge-functions/catalogue-page.js')
+  const originalNetlify = globalThis.Netlify
+  globalThis.Netlify = { env: { get: () => 'https://convex.example' } }
+  t.after(() => { globalThis.Netlify = originalNetlify })
+  const fetch = t.mock.method(globalThis, 'fetch', async (_, options) => {
+    const query = JSON.parse(options.body)
+    assert.equal(query.path, 'products:collectionPage')
+    assert.deepEqual(query.args, { page: 2, sort: 'collection' })
+    return Response.json({ status: 'success', value: { items: [{ productNo: 50, name: 'Silver <Ring>' }], page: 2, pages: 3 } })
+  })
+  const request = new Request('https://shop.example/collection?page=2&utm_source=test')
+  const result = await cataloguePage(request, context)
+  assert.equal(result.status, 200)
+  const body = await result.text()
+  assert.match(body, /href="\/product\/LUS-00050">Silver &lt;Ring&gt;<\/a>/)
+  assert.match(body, /href="\/collection\?page=3">Next page/)
+  assert.match(body, /rel="canonical" href="https:\/\/lustriagems.com\/collection\?page=2"/)
+  assert.match(body, /"@type":"CollectionPage"/)
+  assert.doesNotMatch(body, /<noscript>|utm_source/)
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }))
+  assert.equal((await cataloguePage(request, context)).status, 503)
+})

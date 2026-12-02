@@ -518,6 +518,12 @@
   font-size: 12px;
 }
 
+.product-visibility-error {
+  flex-basis: 100%;
+  color: var(--admin-danger);
+  font-size: .8125rem;
+}
+
 .ladmin-product-actions button.danger {
   color: var(--admin-danger);
 }

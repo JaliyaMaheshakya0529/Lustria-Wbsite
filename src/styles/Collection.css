@@ -183,6 +183,8 @@
   gap: 0.5rem;
 }
 
+.filter-pill-last-row { flex-basis: 100%; }
+
 .filter-pill {
   padding: 0.4rem 0.85rem;
   background-color: var(--color-card);
@@ -536,7 +538,7 @@
   align-items: center;
   justify-content: center;
 }
-.shop-pagination button {
+.shop-pagination :is(button, a) {
   min-width: 44px;
   min-height: 44px;
   padding-inline: .3rem;
@@ -548,16 +550,16 @@
   cursor: pointer;
 }
 .shop-pagination .shop-page-step { padding-inline: .8rem; }
-.shop-page-numbers button { font-variant-numeric: tabular-nums; }
-.shop-pagination button:hover:enabled { background: var(--color-hover); color: var(--color-gold-text); }
-.shop-pagination button[aria-current="page"] {
+.shop-page-numbers a { display: inline-grid; place-items: center; text-decoration: none; font-variant-numeric: tabular-nums; }
+.shop-pagination :is(button:enabled, a):hover { background: var(--color-hover); color: var(--color-gold-text); }
+.shop-pagination a[aria-current="page"] {
   background: var(--color-selected);
   color: var(--color-gold-text);
   font-weight: 700;
   cursor: default;
 }
 .shop-pagination button:disabled { opacity: .48; cursor: default; }
-.shop-pagination button:focus-visible { outline: 2px solid var(--color-gold-text); outline-offset: -2px; }
+.shop-pagination :is(button, a):focus-visible { outline: 2px solid var(--color-gold-text); outline-offset: -2px; }
 .shop-page-gap { padding-inline: .2rem; color: var(--color-muted); }
 @media (max-width: 600px) {
   .shop-page-controls { grid-template-columns: 1fr 1fr; column-gap: .75rem; row-gap: 0; }
@@ -565,8 +567,6 @@
   .shop-page-prev { justify-self: end; }
   .shop-page-next { justify-self: start; }
 }
-
-.collection-pin-badge { align-self: flex-start; display: inline-block; margin-bottom: .35rem; padding: .15rem .45rem; border: 1px solid currentColor; border-radius: var(--radius-control); font-size: .7rem; letter-spacing: .04em; }
 
 .shop-sort-menu {
   position: absolute;

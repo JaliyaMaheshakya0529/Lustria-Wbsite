@@ -7,9 +7,10 @@ import { api } from '../../convex/_generated/api'
 import SiteAnalyticsTracker from '../components/SiteAnalyticsTracker'
 import { useInquiryTracking } from '../hooks/useInquiryTracking'
 import NotFound from './NotFound'
-import { productCode, parseProductCode } from '../utils/productCodes'
+import { productCode, parseProductCode, productUrl } from '../utils/productCodes'
 import { whatsappLink } from '../utils/inquiries'
-import { productMetadata, unavailableProductMetadata } from '../utils/metadata'
+import { productMarkup } from '../utils/pageSchema'
+import { siteOrigin, productMetadata, unavailableProductMetadata } from '../utils/metadata'
 import usePageMetadata from '../hooks/usePageMetadata'
 import { followLink } from '../utils/navigation'
 import RingSizing from '../components/RingSizing'
@@ -32,7 +33,9 @@ export default function ProductDetails({ productId, onNavigate }) {
   const product = numericCode !== null ? byCode : byLegacyId
   const isLoading = product === undefined
   const code = productCode(product?.productNo)
-  usePageMetadata(product ? productMetadata(product) : null, code ? `/product/${code}` : undefined)
+  const metadata = product && productMetadata(product)
+  const path = product && productUrl(product)
+  usePageMetadata(metadata, path, product && productMarkup(product, metadata, siteOrigin + path).schema)
 
   useEffect(() => {
     if (!product) return

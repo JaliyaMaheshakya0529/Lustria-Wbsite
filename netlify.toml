@@ -24,8 +24,12 @@
   status = 301
 
 [[edge_functions]]
-  pattern = "^/(jewellery|collection)/*$"
+  pattern = "^/jewellery/*$"
   function = "retired-catalogue"
+
+[[edge_functions]]
+  pattern = "^/(collection|gemstones)/*$"
+  function = "catalogue-page"
 
 [[redirects]]
   from = "/admin/*"

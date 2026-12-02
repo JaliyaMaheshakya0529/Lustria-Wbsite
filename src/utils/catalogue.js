@@ -14,3 +14,10 @@ export function redirectRetiredCatalogue(url) {
 export function jewelleryCategoryHref(category) {
   return `/collection?category=${encodeURIComponent(category)}`
 }
+
+export function cataloguePagePath(path, params) {
+  const page = Number(params.get('page'))
+  const filtered = ['category', 'q', 'min', 'max', 'gem', 'sort'].some(key => params.has(key))
+  return path === '/collection' && !filtered && Number.isSafeInteger(page) && page > 1
+    ? path + '?page=' + page : path
+}

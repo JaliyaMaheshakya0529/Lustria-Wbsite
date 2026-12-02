@@ -1,4 +1,4 @@
-import { arrangedOrder, collectionOrder, COLLECTION_PAGE_SIZE } from '../../shared/collectionOrder.js'
+import { compareCollectionPins, collectionOrder, COLLECTION_PAGE_SIZE } from '../../shared/collectionOrder.js'
 
 const baseProduct = {
   gemstone: 'Sapphire', metal: 'Pure Stirling silver', description: 'Handcrafted jewellery.',
@@ -19,8 +19,8 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
     )
   }
   for (let i = 0; i < extraRings; i++) products.push({ ...baseProduct, _id: "extra-" + i, name: "Extra ring " + i, productNo: 60 + i, category: "Rings", price: 6000 })
-  products.forEach((product, i) => { product.createdAt = i; product._creationTime = i })
-  const organization = { order: [] }
+  products.forEach((product, i) => { product.createdAt = i; product._creationTime = i; product.orderingCode = String(i).padStart(8, "0") })
+  const organization = {}
   const calls = []
   const tokens = () => {
     const iat = Math.floor(Date.now() / 1000)
@@ -51,19 +51,18 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
       case 'products:organization': return organization
       case 'products:collectionPage':
       case 'products:listCollection': {
-        const page = visible.filter(product =>
+        const page = (path === "products:collectionPage" ? collectionOrder(visible) : visible).filter(product =>
           (!args.category || product.category === args.category) &&
           (!(args.excludeGemstones || path === 'products:collectionPage') || product.category !== 'Gemstones') &&
           (!args.gemstone || product.gemstone === args.gemstone) &&
           product.price >= (args.minPrice ?? 0) && product.price <= (args.maxPrice ?? Infinity) &&
           (!args.search || product.name.toLowerCase().includes(args.search.toLowerCase())))
-        if (args.sort === 'price-low') page.sort((a, b) => a.price - b.price)
-        if (args.sort === 'price-high') page.sort((a, b) => b.price - a.price)
+        if (args.sort === 'price-low') page.sort((a, b) => (path === "products:collectionPage" && compareCollectionPins(a, b)) || a.price - b.price)
+        if (args.sort === 'price-high') page.sort((a, b) => (path === "products:collectionPage" && compareCollectionPins(a, b)) || b.price - a.price)
         if (path === 'products:collectionPage') {
-          if (args.sort === 'collection') page.sort(collectionOrder(organization.order))
           const pages = Math.max(1, Math.ceil(page.length / COLLECTION_PAGE_SIZE))
           const current = Math.min(args.page, pages)
-          return { page: current, pages, total: page.length, items: page.slice((current - 1) * COLLECTION_PAGE_SIZE, current * COLLECTION_PAGE_SIZE) }
+          return { page: current, pages, pinLabel: organization.pinLabel ?? "Pinned", total: page.length, items: page.slice((current - 1) * COLLECTION_PAGE_SIZE, current * COLLECTION_PAGE_SIZE) }
         }
         return { page: page.slice(0, args.paginationOpts.numItems), isDone: true, continueCursor: '' }
       }
@@ -125,13 +124,25 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         calls.push({ path: message.udfPath, args })
         let value = null
         if (message.udfPath === 'products:moveProduct') {
-          const ids = [...products].sort(arrangedOrder(organization.order)).map(p => p._id)
-          const target = ids.indexOf(args.target)
-          ids.splice(ids.indexOf(args.id), 1)
-          ids.splice(target, 0, args.id)
-          organization.order = ids
+          const source = products.find(p => p._id === args.id)
+          const group = collectionOrder(products).filter(p => !compareCollectionPins(p, source))
+          const target = group.findIndex(p => p._id === args.target)
+          group.splice(group.indexOf(source), 1)
+          group.splice(target, 0, source)
+          group.forEach((p, index) => { if (p === source || p.collectionSlot !== undefined) p.collectionSlot = index })
         }
-        if (message.udfPath === 'products:setCollectionPin') products.find(p => p._id === args.id).pinnedInCollection = args.pinned
+        if (message.udfPath === 'products:setPinLabel') organization.pinLabel = args.label
+        const changed = products.find(p => p._id === args.id)
+        if (message.udfPath === 'products:setCollectionPin') {
+          changed.pinnedInCollection = args.pinned
+          delete changed.collectionSlot
+        }
+        if (message.udfPath === 'products:resetCollectionPosition') delete changed.collectionSlot
+        if (message.udfPath === 'products:setProductVisibility') {
+          changed.available = args.available
+          changed.revision++
+          delete changed.collectionSlot
+        }
         if (message.udfPath === 'products:assignLegacyNumbers') value = { assigned: 0, remaining: 0 }
         if (message.udfPath === 'products:update') {
           const product = products.find(item => item._id === args.id)
@@ -139,7 +150,7 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         }
         send({ type: 'MutationResponse', requestId: message.requestId, success: true, result: value,
           logLines: [], ts: version.ts })
-        if (['products:update', 'products:moveProduct', 'products:setCollectionPin'].includes(message.udfPath)) {
+        if (['products:update', 'products:moveProduct', 'products:setCollectionPin', 'products:setPinLabel', 'products:resetCollectionPosition', 'products:setProductVisibility'].includes(message.udfPath)) {
           transition([...queries.values()].map(result))
         }
       }

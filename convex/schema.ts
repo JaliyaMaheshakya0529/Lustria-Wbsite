@@ -70,9 +70,10 @@ export default defineSchema({
     nextNumber: v.number(),
   }).index("by_key", ["key"]),
 
-  collectionOrganization: defineTable({ manual: v.optional(v.boolean()), order: v.array(v.id("products")) }),
+  collectionOrganization: defineTable({ pinLabel: v.optional(v.string()), manual: v.optional(v.boolean()), order: v.array(v.id("products")) }),
 
   products: defineTable({
+    collectionSlot: v.optional(v.number()),
     pinnedInCollection: v.optional(v.boolean()),
     orderingCode: v.optional(v.string()),
     // Retained for records saved by the earlier product editor.
