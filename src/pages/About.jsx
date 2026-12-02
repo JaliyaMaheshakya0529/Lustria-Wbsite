@@ -90,7 +90,7 @@ export default function About({ onExplore }) {
               creating pieces with a personal connection.
             </p>
           </div>
-          <StoryImage image="story" alt="A blue sapphire and a Pure Stirling silver ring on a jeweller’s workbench" className="about-editorial-image about-story-image" />
+          <StoryImage image="story" alt="Oval pink gemstone ring with four clear side stones in an open ring box" className="about-editorial-image about-story-image" />
         </div>
       </section>
 
@@ -98,7 +98,7 @@ export default function About({ onExplore }) {
 
       <section className="about-section" aria-labelledby="about-inspiration-title">
         <div className="about-container about-editorial-grid">
-          <StoryImage image="inspiration" alt="Gemstones and jewellery that inspire Lustria designs" className="about-editorial-image" />
+          <StoryImage image="inspiration" alt="Six loose faceted gemstones in blue, pink, green, yellow and purple on a grey surface" className="about-editorial-image about-inspiration-image" />
           <div className="about-editorial-copy reveal-on-scroll">
             <h2 id="about-inspiration-title" className="about-heading">Where Our Inspiration Comes From</h2>
             <p>
@@ -133,7 +133,7 @@ export default function About({ onExplore }) {
             </ul>
             <a href="/collection" className="btn-primary" onClick={event => followLink(event, onExplore)}>Explore Collection</a>
           </div>
-          <StoryImage image="custom" alt="Silver gemstone jewellery with personal design details" className="about-editorial-image" />
+          <StoryImage image="custom" alt="Pink gemstone ring, yellow signet ring and red halo pendant on linen" className="about-editorial-image" />
         </div>
       </section>
 

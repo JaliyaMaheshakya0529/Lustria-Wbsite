@@ -1,5 +1,5 @@
 import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
-import { imageAccept, imageTypes, maxImageBytes } from '../../shared/productImages.js'
+import { imageAccept } from '../../shared/productImages.js'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { cycleFocus } from '../utils/focus';
 import '../styles/AdminBatchUpload.css';
@@ -63,7 +63,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
   const addFiles = (fileList) => {
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
-    const valid = incoming.filter((f) => imageTypes.includes(f.type) && f.size > 0 && f.size <= maxImageBytes);
+    const valid = incoming.filter((f) => f.size > 0);
     const available = Math.max(0, MAX_FILES - items.length);
     const accepted = valid.slice(0, available);
     const newItems = accepted.map((file) => {
@@ -80,7 +80,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
       setNotice(`${newItems.length} image${newItems.length === 1 ? '' : 's'} added and selected.`);
     }
     const skipped = incoming.length - accepted.length;
-    setError(skipped ? `${skipped} file(s) skipped. Choose non-empty JPG, PNG or WebP files up to 5 MB. Maximum ${MAX_FILES} images per batch.` : '');
+    setError(skipped ? `${skipped} file(s) skipped. Choose non-empty images. Maximum ${MAX_FILES} images per batch.` : '');
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -156,7 +156,7 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
             <>
               <div className={`lbatch-dropzone ${dragging ? 'is-dragging' : ''}`} onDragEnter={(e) => { e.preventDefault(); setDragging(true); }} onDragOver={(e) => e.preventDefault()} onDragLeave={(e) => { e.preventDefault(); if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); }} onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); }}>
                 <div className="lbatch-drop-symbol" aria-hidden="true">↥</div>
-                <div><strong>Drop jewellery photos here</strong><p>JPG, PNG or WebP · Max 5 MB each · Up to 50 products</p></div>
+                <div><strong>Drop jewellery photos here</strong><p>512 × 512 WebP output · Up to 50 products</p></div>
                 <button type="button" className="lbatch-primary-light" onClick={() => inputRef.current?.click()}>+ Add images</button>
               </div>
 

@@ -2,7 +2,7 @@ import ProductOrganization from '../components/ProductOrganization'
 import ProductVisibilityButton from "../components/ProductVisibilityButton";
 import { collectionOrder, uploadOrder } from '../../shared/collectionOrder'
 import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
-import { imageAccept, imageTypes, maxImageBytes } from '../../shared/productImages.js'
+import { imageAccept } from '../../shared/productImages.js'
 import { LoadingStatus, Skeleton } from '../components/Skeleton';
 import LoadingImage from '../components/LoadingImage';
 
@@ -386,15 +386,9 @@ function Dashboard({ themeToggle }) {
       setError("Please upload a product image.");
       return;
     }
-    if (imageFile) {
-      if (!imageTypes.includes(imageFile.type)) {
-        setError("Only JPG, PNG and WebP images are allowed.");
-        return;
-      }
-      if (!imageFile.size || imageFile.size > maxImageBytes) {
-        setError("Choose a non-empty image up to 5 MB.");
-        return;
-      }
+    if (imageFile && !imageFile.size) {
+      setError("Choose a non-empty image.");
+      return;
     }
     if (form.featured) {
       const currentFeatured = allProducts.filter((item) => item.featured && item._id !== editingId).length;
@@ -845,7 +839,7 @@ function Dashboard({ themeToggle }) {
                     <div className="ladmin-upload-placeholder">
                       <Icon name="upload" size={28} />
                       <span>Choose product photo</span>
-                      <small>JPG, PNG, WebP · Max 5 MB</small>
+                      <small>Saved as 512 × 512 WebP</small>
                     </div>
                   )}
 

@@ -155,7 +155,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1.12;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radius-panel);
   background: radial-gradient(ellipse at 35% 20%, #faf3e7, #ede1cf);

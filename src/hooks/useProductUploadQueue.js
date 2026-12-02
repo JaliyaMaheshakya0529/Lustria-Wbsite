@@ -2,6 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
+async function prepareImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const left = (image.naturalWidth - side) / 2;
+    const top = (image.naturalHeight - side) / 2;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, left, top, side, side, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
+    if (blob?.type !== "image/webp" || !blob.size) throw new Error("Encoding failed");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 const MAX_PARALLEL = 2;
 
 export default function useProductUploadQueue() {
@@ -65,9 +87,17 @@ export default function useProductUploadQueue() {
       let imageId = job.payload.imageId;
       if (job.file) {
         if (!job.uploadedImageId) {
+          let webp;
+          try {
+            webp = await prepareImage(job.file);
+          } catch {
+            updateJob(job.id, { status: "failed", stage: "Image conversion failed", canRetry: false,
+              error: "This browser could not convert the image. Try a smaller copy or export it as PNG or JPEG." });
+            return;
+          }
           const uploadUrl = await generateUploadUrl();
           updateJob(job.id, { stage: "Uploading image", progress: 8 });
-          job.uploadedImageId = await uploadWithProgress(uploadUrl, job.file, (ratio) => {
+          job.uploadedImageId = await uploadWithProgress(uploadUrl, webp, (ratio) => {
             updateJob(job.id, { progress: Math.min(90, Math.round(8 + ratio * 82)) });
           });
         }
@@ -75,7 +105,7 @@ export default function useProductUploadQueue() {
         if (!await stageImage({ imageId })) {
           updateJob(job.id, {
             status: "failed", stage: "Save failed", canRetry: false,
-            error: "Choose a JPG, PNG or WebP image under 5 MB.",
+            error: "The converted image could not be accepted by storage.",
           });
           return;
         }
