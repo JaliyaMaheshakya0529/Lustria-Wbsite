@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mockCatalogue } from './convex-fixture.js'
+import { renderFallback } from '../../src/utils/metadata.js'
 
 test('mobile product grids and Craftsmanship labels fit the Galaxy A55 viewport', async ({ page, context }) => {
   await mockCatalogue(context, { withGemstones: true, extraFeatured: true })
@@ -47,6 +48,40 @@ test('homepage keeps the branded loader visible for its minimum duration', async
   await page.clock.runFor(20)
   await expect(page.locator('#home-loader')).toHaveCount(0)
   await expect(page.locator('#root')).toHaveJSProperty('inert', false)
+})
+
+test('direct visits keep server-rendered content styled while the app loads', async ({ page, baseURL }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.abort())
+  await page.route('**/src/main.jsx', route => route.abort())
+  await page.route(url => url.origin === baseURL && ['/', '/collection'].includes(url.pathname), async route => {
+    const response = await route.fetch()
+    const body = renderFallback(await response.text(), 'Lustria', 'Explore handcrafted jewellery.')
+    await route.fulfill({ response, body })
+  })
+
+  const { promise: resumeLoader, resolve: releaseLoader } = Promise.withResolvers()
+  await page.route('**/home-loader.js', async route => {
+    await resumeLoader
+    await route.continue()
+  }, { times: 1 })
+  const loaderRequest = page.waitForRequest('**/home-loader.js')
+  try {
+    await page.goto('/', { waitUntil: 'commit' })
+    await loaderRequest
+    await expect(page.locator('#root')).toHaveCount(0)
+  } finally {
+    releaseLoader()
+  }
+  const fallback = page.locator('.storefront-fallback')
+  await expect(fallback).toBeAttached()
+  await expect(fallback).toBeHidden()
+  await expect(page.locator('#home-loader')).toBeVisible()
+
+  await page.goto('/collection')
+  await expect(page.locator('#home-loader')).toBeHidden()
+  await expect(fallback).toBeVisible()
+  await expect(fallback.getByRole('heading', { name: 'Lustria' })).toBeVisible()
+  await expect(fallback.getByRole('link', { name: 'Collection', exact: true })).toHaveCSS('color', 'rgb(117, 87, 34)')
 })
 
 for (const { width, hero, fail } of [

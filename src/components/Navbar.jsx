@@ -167,11 +167,11 @@ export default function Navbar({ path: currentPath, onNavigate }) {
         </nav>
 
         <div className="nav-actions">
-          <a href={shortlistPath} className="shortlist-heart shortlist-nav"
+          <a href={shortlistPath} className="shortlist-nav"
             aria-current={currentPath === shortlistPath ? 'page' : undefined}
             aria-label={ids.length ? `Shortlist (${ids.length} saved)` : 'Shortlist'}
             title="Shortlist" onClick={event => go(event, shortlistPath)}>
-            <HeartIcon />
+            <HeartIcon classic />
             {ids.length > 0 && <span className="shortlist-count" aria-hidden="true">{ids.length}</span>}
           </a>
           <a href="/contact" className="nav-cta" aria-current={currentPath === '/contact' ? 'page' : undefined}

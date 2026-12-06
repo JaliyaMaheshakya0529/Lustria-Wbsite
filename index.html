@@ -14,8 +14,30 @@
       rel="stylesheet"
     />
     <style>
+      html { background: #fdfbf7; }
+      body { margin: 0; }
+      .storefront-fallback {
+        box-sizing: border-box;
+        max-width: 56rem;
+        margin-inline: auto;
+        padding: clamp(2rem, 8vw, 5rem) clamp(1.25rem, 4vw, 2rem);
+        color: #121212;
+        font-family: system-ui, sans-serif;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .storefront-fallback h1 {
+        margin: 0 0 .75rem;
+        font: 400 clamp(2rem, 5vw, 3.25rem)/1.15 Georgia, serif;
+      }
+      .storefront-fallback :is(p, nav, ul) { margin: 0 0 1rem; }
+      .storefront-fallback ul { padding-inline-start: 1.25rem; }
+      .storefront-fallback img { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
+      .storefront-fallback a { color: #755722; text-underline-offset: .15em; }
       html.home-loading, html.home-loading body { overflow: hidden; overscroll-behavior: none; }
-      #home-loader:not([hidden]) {
+      .home-loading #root { visibility: hidden; }
+      #home-loader { display: none; }
+      .home-loading #home-loader {
         position: fixed;
         inset: 0;
         z-index: 10000;
@@ -56,8 +78,7 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
-    <div id="home-loader" role="status" hidden data-lenis-prevent>
+    <div id="home-loader" role="status" data-lenis-prevent>
       <div class="home-loader-content">
         <img class="home-loader-logo" src="/Logo.png" alt="" width="640" height="640" loading="lazy" fetchpriority="high" />
         <span>Loading Lustria</span>
@@ -65,6 +86,7 @@
       </div>
     </div>
     <script src="/home-loader.js"></script>
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

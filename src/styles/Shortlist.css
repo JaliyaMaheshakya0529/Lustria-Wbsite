@@ -1,47 +1,55 @@
-.shortlist-heart {
+.shortlist-card-save, .shortlist-nav {
   position: relative;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
   padding: 0;
-  border: 1px solid var(--color-border-warm);
-  border-radius: 50%;
-  background: var(--color-card);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-text);
+  text-decoration: none;
   cursor: pointer;
 }
 
-.shortlist-heart svg, .shortlist-save svg {
-  width: 20px;
-  height: 20px;
+.shortlist-card-save svg, .shortlist-save svg {
+  width: 19px;
+  height: 19px;
   flex: 0 0 auto;
 }
 
-.shortlist-heart:hover, .shortlist-nav[aria-current="page"] {
-  color: var(--color-gold-text);
-  background: var(--color-hover);
-}
-
-.shortlist-heart[aria-pressed="true"], .shortlist-save[aria-pressed="true"] {
+.shortlist-card-save[aria-pressed="true"], .shortlist-save[aria-pressed="true"] {
   color: var(--color-gold-text);
 }
 
-.shortlist-heart[aria-pressed="true"] svg, .shortlist-save[aria-pressed="true"] svg {
+.shortlist-card-save[aria-pressed="true"] svg, .shortlist-save[aria-pressed="true"] svg {
   fill: currentColor;
 }
 
 .shortlist-nav {
-  border-color: transparent;
-  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+}
+
+.shortlist-nav svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shortlist-nav:hover, .shortlist-nav[aria-current="page"] {
+  color: var(--color-gold-text);
+  background: var(--color-hover);
 }
 
 .shortlist-count {
   position: absolute;
   inset: 0 0 auto auto;
-  min-width: 1.05rem;
-  padding: 0 .18rem;
+  min-inline-size: 1.05rem;
+  padding-inline: .18rem;
   border-radius: var(--radius-pill);
   background: var(--color-text);
   color: var(--color-card);
@@ -56,16 +64,45 @@
 
 .shortlist-card-save {
   position: absolute;
-  inset-block-start: .4rem;
-  inset-inline-end: .4rem;
+  inset-block-start: .2rem;
+  inset-inline-end: .2rem;
+}
+
+.shortlist-card-save::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--color-border-warm);
+  border-radius: 50%;
+  background: var(--color-card);
+  transition: border-color .18s ease, background-color .18s ease;
+}
+
+.shortlist-card-save svg {
+  position: relative;
+}
+
+.shortlist-card-save[aria-pressed="true"]::before {
+  background: var(--color-hover);
+}
+
+@media (hover: hover) {
+  .shortlist-card-save:hover::before {
+    border-color: var(--color-gold-text);
+  }
 }
 
 .shortlist-card .signature-image-box > .collection-pin-badge {
-  max-inline-size: calc(100% - 3.8rem);
+  max-inline-size: calc(100% - 3.25rem);
 }
 
 .shortlist-save {
   gap: .55rem;
+}
+
+.shortlist-save[aria-pressed="true"] {
+  background: var(--color-hover);
+  border-color: var(--color-border-warm);
 }
 
 button.shortlist-save, .shortlist-actions button {
@@ -212,7 +249,7 @@ button.shortlist-save, .shortlist-actions button {
   cursor: pointer;
 }
 
-.shortlist-heart:focus-visible, .shortlist-remove:focus-visible {
+.shortlist-card-save:focus-visible, .shortlist-save:focus-visible, .shortlist-remove:focus-visible {
   outline: 2px solid var(--color-gold-text);
   outline-offset: 2px;
 }

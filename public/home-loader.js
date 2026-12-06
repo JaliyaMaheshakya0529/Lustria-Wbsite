@@ -2,19 +2,22 @@
   const loader = document.getElementById('home-loader')
   if (!/^\/+$/u.test(window.location.pathname)) return
 
-  const root = document.getElementById('root')
   const minimumDisplayMs = 1400
   const startedAt = performance.now()
-  root.inert = true
   document.documentElement.classList.add('home-loading')
-  loader.hidden = false
+
+  function lockRoot() {
+    document.getElementById('root').inert = true
+  }
 
   function release() {
     window.clearTimeout(timeout)
     window.clearTimeout(readyTimer)
     window.removeEventListener('lustria:home-ready', onReady)
+    document.removeEventListener('DOMContentLoaded', lockRoot)
     loader.remove()
-    root.inert = false
+    const root = document.getElementById('root')
+    if (root) root.inert = false
     document.documentElement.classList.remove('home-loading')
   }
 
@@ -26,5 +29,6 @@
   }
 
   const timeout = window.setTimeout(release, 8000)
+  document.addEventListener('DOMContentLoaded', lockRoot, { once: true })
   window.addEventListener('lustria:home-ready', onReady, { once: true })
 })()

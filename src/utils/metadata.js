@@ -84,5 +84,5 @@ export function renderMetadata(html, metadata, path, schema) {
 export function renderFallback(html, heading, description, details = '') {
   const links = '<nav><a href="/">Lustria</a> · <a href="/collection">Collection</a> · <a href="/gemstones">Gemstones</a> · <a href="/custom-order">Custom Jewellery</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/customer-care">Customer care</a></nav>'
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, () =>
-    `<div id="root"><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${details}${links}</main></div>`)
+    `<div id="root"><main class="storefront-fallback"><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>${details}${links}</main></div>`)
 }
