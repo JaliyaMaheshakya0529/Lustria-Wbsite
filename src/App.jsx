@@ -15,6 +15,8 @@ import { staticPageSchema } from './utils/pageSchema'
 import { pageMetadata, unavailableProductMetadata } from './utils/metadata'
 import { CatalogueBoundary } from './components/CatalogueData'
 import { cataloguePaths, gemstoneCategory, redirectRetiredCatalogue } from './utils/catalogue'
+import { ShortlistProvider } from './components/ShortlistProvider'
+import { shortlistPath } from './utils/shortlist'
 
 const Collection = lazy(() => import('./pages/Collection'))
 const CustomOrder = lazy(() => import('./pages/CustomOrder'))
@@ -22,6 +24,7 @@ const CustomerCare = lazy(() => import('./pages/CustomerCare'))
 const Contact = lazy(() => import('./pages/Contact'))
 const About = lazy(() => import('./pages/About'))
 const ProductDetails = lazy(() => import('./pages/ProductDetails'))
+const Shortlist = lazy(() => import('./pages/Shortlist'))
 const Admin = lazy(() => import('./pages/Admin'))
 
 function readLocation() {
@@ -29,6 +32,7 @@ function readLocation() {
   const category = new URLSearchParams(window.location.search).get('category') || 'All'
   return {
     path,
+    hash: window.location.hash,
     category: path === '/gemstones' ? gemstoneCategory : path === '/collection' && category === gemstoneCategory ? 'All' : category,
   }
 }
@@ -71,13 +75,13 @@ function LoadingPage({ path, productId }) {
 }
 
 export default function App() {
-  const [{ path, category, collectionPosition }, setLocation] = useState(readLocation)
+  const [{ path, hash, category, collectionPosition }, setLocation] = useState(readLocation)
   const lenisRef = useRef(null)
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
   useScrollReveal(!isAdmin)
   const productId = readProductId(path)
   const isCatalogue = cataloguePaths.includes(path)
-  const staticPage = Boolean(pageMetadata[path]) && !isAdmin
+  const staticPage = Boolean(pageMetadata[path]) && !pageMetadata[path].robots
   usePageMetadata(isAdmin ? pageMetadata['/admin'] : isCatalogue ? null : pageMetadata[path], path, staticPageSchema(path, import.meta.env))
 
   const restoreScroll = useCallback(() => {
@@ -180,7 +184,7 @@ export default function App() {
   if (isAdmin) return <Suspense fallback={<AdminAccessSkeleton />}><Admin /></Suspense>
 
   return (
-    <>
+    <ShortlistProvider>
       {staticPage && <SiteAnalyticsTracker path={path} />}
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar path={path} onNavigate={navigateTo} />
@@ -197,6 +201,10 @@ export default function App() {
               <About onExplore={explore} />
             ) : path === '/custom-order' ? (
               <CustomOrder />
+            ) : path === shortlistPath ? (
+              <CatalogueBoundary key={hash} pageTitle="Your shortlist is unavailable">
+                <Shortlist hash={hash} onNavigate={navigateTo} />
+              </CatalogueBoundary>
             ) : productId ? (
               <CatalogueBoundary key={productId} pageTitle="This piece is unavailable" metadata={unavailableProductMetadata}>
                 <ProductDetails productId={productId} onNavigate={navigateTo} />
@@ -209,6 +217,6 @@ export default function App() {
       </main>
       <Footer onNavigate={navigateTo} />
       <ScrollToTop onScrollToTop={backToTop} />
-    </>
+    </ShortlistProvider>
   )
 }

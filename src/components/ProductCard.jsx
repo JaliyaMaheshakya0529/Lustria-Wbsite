@@ -5,6 +5,7 @@ import { storefrontEvent } from '../utils/storefrontAnalytics'
 import { followLink } from '../utils/navigation'
 import { productUrl } from '../utils/productCodes'
 import { gemstoneCategory } from '../utils/catalogue'
+import ShortlistButton from './ShortlistButton'
 import '../styles/SignatureCreations.css'
 
 export default function ProductCard({ product, onNavigate, reveal = false, showPin = false, pinLabel = DEFAULT_PIN_LABEL }) {
@@ -21,20 +22,19 @@ export default function ProductCard({ product, onNavigate, reveal = false, showP
   }
 
   return (
-    <a
-      className={`signature-card${reveal ? ' reveal-on-scroll' : ''}`}
-      href={href}
-      onClick={handleClick}
-    >
-      <div className="signature-image-box skeleton-media">
-        {product.imageUrl && <LoadingImage key={product.imageUrl} src={product.imageUrl} alt="" loading="lazy" />}
-        {showPin && product.pinnedInCollection && <CollectionPinBadge label={pinLabel} />}
-      </div>
-      <div className="signature-info">
-        <span className="signature-metal">{product.category === gemstoneCategory ? product.gemstone : product.metal}</span>
-        <h3 className="signature-title">{product.name}</h3>
-        <span className="signature-price">LKR {product.price.toLocaleString('en-LK')}</span>
-      </div>
-    </a>
+    <div className={`shortlist-card${reveal ? ' reveal-on-scroll' : ''}`}>
+      <a className="signature-card" href={href} onClick={handleClick}>
+        <div className="signature-image-box skeleton-media">
+          {product.imageUrl && <LoadingImage key={product.imageUrl} src={product.imageUrl} alt="" loading="lazy" />}
+          {showPin && product.pinnedInCollection && <CollectionPinBadge label={pinLabel} />}
+        </div>
+        <div className="signature-info">
+          <span className="signature-metal">{product.category === gemstoneCategory ? product.gemstone : product.metal}</span>
+          <h3 className="signature-title">{product.name}</h3>
+          <span className="signature-price">LKR {product.price.toLocaleString('en-LK')}</span>
+        </div>
+      </a>
+      <ShortlistButton product={product} iconOnly />
+    </div>
   )
 }

@@ -37,7 +37,10 @@ export class CatalogueBoundary extends Component {
   retry = () => this.setState(({ attempt }) => ({ failed: false, attempt: attempt + 1 }))
 
   render() {
-    if (this.state.failed) return <CatalogueUnavailable retry={this.retry} pageTitle={this.props.pageTitle} metadata={this.props.metadata} />
+    if (this.state.failed) {
+      if (this.props.fallback !== undefined) return this.props.fallback
+      return <CatalogueUnavailable retry={this.retry} pageTitle={this.props.pageTitle} metadata={this.props.metadata} />
+    }
     return (
       <RetryContext.Provider value={this.retry} key={this.state.attempt}>
         {this.props.children}

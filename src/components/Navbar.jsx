@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom'
 import { cycleFocus } from '../utils/focus'
 import { followLink } from '../utils/navigation'
 import { jewelleryCategories, jewelleryCategoryHref } from '../utils/catalogue'
+import { shortlistPath } from '../utils/shortlist'
+import useShortlist from '../hooks/useShortlist'
+import { HeartIcon } from './ShortlistButton'
 import '../styles/Navbar.css'
 
 const secondaryLinks = [
@@ -22,6 +25,7 @@ function Chevron({ className = '' }) {
 }
 
 export default function Navbar({ path: currentPath, onNavigate }) {
+  const { ids } = useShortlist()
   const toggleRef = useRef(null)
   const panelRef = useRef(null)
   const [isScrolled, setIsScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 20)
@@ -163,6 +167,13 @@ export default function Navbar({ path: currentPath, onNavigate }) {
         </nav>
 
         <div className="nav-actions">
+          <a href={shortlistPath} className="shortlist-heart shortlist-nav"
+            aria-current={currentPath === shortlistPath ? 'page' : undefined}
+            aria-label={ids.length ? `Shortlist (${ids.length} saved)` : 'Shortlist'}
+            title="Shortlist" onClick={event => go(event, shortlistPath)}>
+            <HeartIcon />
+            {ids.length > 0 && <span className="shortlist-count" aria-hidden="true">{ids.length}</span>}
+          </a>
           <a href="/contact" className="nav-cta" aria-current={currentPath === '/contact' ? 'page' : undefined}
             onClick={event => go(event, '/contact')}>Contact</a>
           <button type="button" ref={toggleRef} className="mobile-toggle"

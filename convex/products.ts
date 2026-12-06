@@ -15,12 +15,16 @@ import type { Doc, Id } from "./_generated/dataModel";
 
 import { collectionOrder, mixCollectionGroup, compareCollectionPins, DEFAULT_PIN_LABEL, PIN_LABEL_LIMIT, COLLECTION_PAGE_SIZE } from "../shared/collectionOrder.js";
 import { rankCollectionSearch } from "../shared/collectionSearch.js";
+import { gemstoneCategory } from "../src/utils/catalogue.js";
 
 function silverCopy(text: string) {
   return text.replace(/(?:solid\s+)?925\s+(?:sterling\s+)?silver/gi, "Pure Stirling silver");
 }
+function displayMetal(metal: string) {
+  return /^(?:pure )?sterling silver$/i.test(metal) ? "Pure Stirling silver" : silverCopy(metal);
+}
 function productCopy(product: Doc<"products">) {
-  return { metal: /^(?:pure )?sterling silver$/i.test(product.metal) ? "Pure Stirling silver" : silverCopy(product.metal), description: silverCopy(product.description), name: silverCopy(product.name) };
+  return { metal: displayMetal(product.metal), description: silverCopy(product.description), name: silverCopy(product.name) };
 }
 
 type DatabaseCtx = QueryCtx | MutationCtx;
@@ -164,6 +168,81 @@ export const getByLegacyId = query({
     const item = await ctx.db.get(id);
     if (!item || !item.available) return null;
     return withPublicImage(ctx, item);
+  },
+});
+
+function gemstoneMatchKey(value: string) {
+  const name = value.trim().toLowerCase().replace(/\s+/g, " ");
+  const colour = /^(blue|pink|yellow|white|green|red|purple|orange|black|brown) /.exec(name);
+  return {
+    name: name === "other" ? "" : name,
+    family: name === "other" ? "" : name.slice(colour?.[0].length ?? 0),
+    colour: colour?.[1],
+  };
+}
+
+export const listRelated = query({
+  args: { id: v.id("products"), seed: v.number() },
+  handler: async (ctx, { id, seed }) => {
+    const source = await ctx.db.get(id);
+    if (!source?.available) return [];
+
+    const loose = source.category === gemstoneCategory;
+    const sourceGemstone = gemstoneMatchKey(source.gemstone);
+    const sourceMetal = displayMetal(source.metal).trim().toLowerCase();
+    const candidates = await ctx.db.query("products")
+      .withIndex("by_available_created", q => q.eq("available", true))
+      .filter(q => loose
+        ? q.eq(q.field("category"), gemstoneCategory)
+        : q.neq(q.field("category"), gemstoneCategory))
+      .collect();
+
+    const matches = candidates.filter(product => product._id !== id).map(product => {
+      const gemstone = gemstoneMatchKey(product.gemstone);
+      const sameGemstone = Boolean(sourceGemstone.name && gemstone.name === sourceGemstone.name);
+      const sameFamily = Boolean(sourceGemstone.family && gemstone.family === sourceGemstone.family);
+      const sameColour = Boolean(sourceGemstone.colour && gemstone.colour === sourceGemstone.colour);
+      const gemstoneScore = sameGemstone ? 6 : sameFamily ? 3 : sameColour ? 1 : 0;
+      const categoryScore = product.category === source.category ? 4 : 0;
+      const sameMetal = !loose && Boolean(sourceMetal) && displayMetal(product.metal).trim().toLowerCase() === sourceMetal;
+      const priceDifference = Math.abs(product.price - source.price);
+
+      return {
+        product,
+        score: gemstoneScore + categoryScore,
+        sameMetal: Number(sameMetal),
+        priceDifference,
+        relevantAlternative: gemstoneScore > 0 || (sameMetal && priceDifference <= source.price * 0.35),
+      };
+    });
+    matches.sort((a, b) => b.score - a.score || b.sameMetal - a.sameMetal
+      || a.priceDifference - b.priceDifference || b.product.createdAt - a.product.createdAt
+      || a.product._id.localeCompare(b.product._id));
+
+    // Seed each visit so every refresh of this live query keeps the same order.
+    let randomState = seed >>> 0;
+    const nextRandom = () => {
+      randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+      return randomState / 4294967296;
+    };
+    const selected: Doc<"products">[] = [];
+    const categories = new Set<string>();
+    const limit = Math.min(4, matches.length);
+    while (selected.length < limit) {
+      const otherTypes = !loose && selected.length > 0
+        ? matches.filter(({ product, relevantAlternative }) => relevantAlternative && !categories.has(product.category))
+        : [];
+      const eligible = otherTypes.length ? otherTypes : matches;
+      const best = eligible[0];
+      const closest = eligible.filter(match => match.score === best.score && match.sameMetal === best.sameMetal).slice(0, 3);
+      const choice = closest[Math.floor(nextRandom() * closest.length)];
+      selected.push(choice.product);
+      categories.add(choice.product.category);
+      matches.splice(matches.indexOf(choice), 1);
+    }
+
+    const shuffled = selected.map(product => ({ product, order: nextRandom() })).sort((a, b) => a.order - b.order);
+    return Promise.all(shuffled.map(({ product }) => withPublicImage(ctx, product)));
   },
 });
 

@@ -1,6 +1,6 @@
 import { ProductPageSkeleton } from '../components/Skeleton'
 import LoadingImage from '../components/LoadingImage'
-import { CatalogueLoading } from '../components/CatalogueData'
+import { CatalogueBoundary, CatalogueLoading } from '../components/CatalogueData'
 import { useEffect } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
@@ -14,6 +14,8 @@ import { siteOrigin, productMetadata, unavailableProductMetadata } from '../util
 import usePageMetadata from '../hooks/usePageMetadata'
 import { followLink } from '../utils/navigation'
 import RingSizing from '../components/RingSizing'
+import ShortlistButton from '../components/ShortlistButton'
+import RelatedProducts from '../components/RelatedProducts'
 import { cataloguePaths, gemstoneCategory, redirectRetiredCatalogue } from '../utils/catalogue'
 import '../styles/ProductCode.css'
 
@@ -117,6 +119,7 @@ export default function ProductDetails({ productId, onNavigate }) {
                 Inquire via WhatsApp
               </a>
             )}
+            <ShortlistButton product={product} />
             <div className="lpd-help">
               {product.dispatch?.trim() && <p><strong>Dispatch estimate</strong> {product.dispatch}</p>}
               {whatsappHref && <p>{isGemstone
@@ -133,6 +136,9 @@ export default function ProductDetails({ productId, onNavigate }) {
             {product.category === 'Rings' && <RingSizing />}
           </div>
         </div>
+        <CatalogueBoundary key={product._id} fallback={null}>
+          <RelatedProducts productId={product._id} onNavigate={onNavigate} />
+        </CatalogueBoundary>
       </div>
     </section>
   )

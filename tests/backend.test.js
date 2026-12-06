@@ -156,6 +156,41 @@ const ring = {
   description: '', price: 6000, imageId: 'shared', available: true, featured: false,
 }
 
+test('related pieces mix strong matches across categories and vary the order by visit', async () => {
+  const { publicContext, tables } = fixture()
+  const source = { ...ring, _id: 'source', category: 'Necklaces', gemstone: 'Pink Sapphire', createdAt: 0 }
+  const candidate = (id, fields) => ({ ...source, _id: id, ...fields })
+  tables.products.push(
+    source,
+    candidate('colour', { gemstone: 'Pink Tourmaline', price: 6000 }),
+    candidate('family', { gemstone: 'Blue Sapphire', price: 9000 }),
+    candidate('exact-close', { gemstone: ' pink sapphire ', price: 6200 }),
+    candidate('exact-far', { price: 6800, metal: '925 sterling silver' }),
+    candidate('exact-other-metal', { metal: 'Gold' }),
+    candidate('exact-other-category', { category: 'Rings' }),
+    candidate('related-earrings', { category: 'Earrings', gemstone: 'Blue Sapphire' }),
+    candidate('unrelated-bracelet', { category: 'Bracelets', gemstone: 'Garnet', metal: 'Gold' }),
+    candidate('hidden-match', { available: false }),
+    candidate('loose-match', { category: 'Gemstones' }),
+    candidate('loose-family', { category: 'Gemstones', gemstone: 'Blue Sapphire' }),
+    candidate('loose-colour', { category: 'Gemstones', gemstone: 'Pink Tourmaline' }),
+    candidate('loose-price', { category: 'Gemstones', gemstone: 'Garnet' }),
+  )
+
+  const getRelated = (id, seed = 0) => products.listRelated._handler(publicContext, { id, seed })
+  const related = await getRelated('source')
+  const ids = related.map(product => product._id)
+  assert.deepEqual(ids.toSorted(), ['exact-close', 'exact-far', 'exact-other-category', 'related-earrings'])
+  assert.deepEqual((await getRelated('source')).map(product => product._id), ids)
+  const visits = await Promise.all([5, 23, 81].map(seed => getRelated('source', seed)))
+  assert.ok(visits.some(results => results.map(product => product._id).join() !== ids.join()))
+  assert.equal(related[0].imageUrl, 'https://example.invalid/shared')
+  assert.deepEqual((await getRelated('loose-match')).map(product => product._id).toSorted(),
+    ['loose-colour', 'loose-family', 'loose-price'])
+  assert.deepEqual(await getRelated('hidden-match'), [])
+  assert.deepEqual(await getRelated('missing'), [])
+})
+
 test('private product data and analytics require an approved admin', async () => {
   const { admin, publicContext } = fixture()
   const unapproved = {

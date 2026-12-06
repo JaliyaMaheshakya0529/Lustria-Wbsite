@@ -25,6 +25,7 @@ export const pageMetadata = {
   '/custom-order': { title: pageTitle('Custom Silver Jewellery Made to Order'), description: 'Start a custom silver ring, necklace or pair of earrings with Lustria in Sri Lanka. Share an idea, gemstone or reference photo via WhatsApp.' },
   '/customer-care': { title: pageTitle('Ring Sizing, Delivery & Jewellery Care'), description: 'Find ring sizing guidance, questions to ask about gemstones, delivery details to confirm before ordering, and tips for caring for your silver jewellery.' },
   '/contact': { title: pageTitle('Contact Our Ja-Ela Jewellery Studio'), description: 'Call, WhatsApp or email Lustria Gem & Jewellery in Ja-Ela, Sri Lanka, about custom jewellery, natural gemstones or your order. Find us on Google Maps.' },
+  '/shortlist': { title: pageTitle('Shortlist'), description: 'Save and share your favourite Lustria pieces.', robots: 'noindex' },
   '/admin': { title: pageTitle('Admin'), robots: 'noindex' },
 }
 

@@ -42,7 +42,13 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
     switch (path) {
       case 'products:listFeatured': return visible.filter(product => product.featured)
       case 'products:getByNumber': return visible.find(product => product.productNo === args.productNo) ?? null
-      case 'products:getByLegacyId': return null
+      case 'products:listRelated': {
+        const source = visible.find(product => product._id === args.id)
+        if (!source) return []
+        return visible.filter(product => product._id !== source._id &&
+          (product.category === 'Gemstones') === (source.category === 'Gemstones')).slice(0, 4)
+      }
+      case 'products:getByLegacyId': return visible.find(product => product._id === args.legacyId) ?? null
       case 'products:collectionFacets': return visible.map(({ category, gemstone }) => ({ category, gemstone, count: 1 }))
       case 'products:collectionPriceBounds': {
         const prices = visible.filter(product => args.looseGemstones === undefined ||
