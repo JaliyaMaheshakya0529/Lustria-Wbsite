@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = "dist"
 
+# VITE_* values are inlined into the public browser bundle by design (Convex
+# client URL, public WhatsApp contact number), so they are not secrets.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "VITE_CONVEX_URL,VITE_CONVEX_SITE_URL,VITE_WHATSAPP_NUMBER"
+
 [[redirects]]
   from = "https://www.lustriagems.com/*"
   to = "https://lustriagems.com/:splat"
