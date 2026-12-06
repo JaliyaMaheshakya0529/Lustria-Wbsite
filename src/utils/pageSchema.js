@@ -15,7 +15,7 @@ export function staticPageSchema(path, env) {
     description: metadata.description, inLanguage: 'en-LK', isPartOf: { '@id': websiteId }, about: { '@id': orgId } }]
   if (path === '/') graph.push({ '@type': 'WebSite', '@id': websiteId, name: siteName, alternateName: 'Lustria', url, publisher: { '@id': orgId } })
   if (['/', '/about', '/contact'].includes(path)) graph.push({
-    '@type': 'JewelryStore', '@id': orgId, name: siteName, url: siteOrigin + '/', logo: siteOrigin + '/logo.png',
+    '@type': 'JewelryStore', '@id': orgId, name: siteName, url: siteOrigin + '/', logo: siteOrigin + '/Logo.png',
     address: { '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'LK' }, hasMap: mapUrl,
     ...(telephone && { telephone }), ...(email && { email }),
   })

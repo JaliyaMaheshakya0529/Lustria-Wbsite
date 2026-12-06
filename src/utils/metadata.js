@@ -51,7 +51,7 @@ export function productMetadata(product) {
 
 export function sharingTags({ title, description = '', image, imageAlt, type = 'website' }, url) {
   const resolvedImage = absoluteImageUrl(image)
-  const socialImage = resolvedImage || (url && siteOrigin + '/logo.png')
+  const socialImage = resolvedImage || (url && siteOrigin + '/Logo.png')
   const alt = resolvedImage ? imageAlt : (socialImage && siteName)
   return [
     ['property', 'og:title', title], ['property', 'og:description', description],

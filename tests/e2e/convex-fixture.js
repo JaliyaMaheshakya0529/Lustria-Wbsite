@@ -3,7 +3,7 @@ import { rankCollectionSearch } from '../../shared/collectionSearch.js'
 
 const baseProduct = {
   gemstone: 'Sapphire', metal: 'Pure Stirling silver', description: 'Handcrafted jewellery.',
-  imageId: 'fixture-image', imageUrl: '/logo.png', available: true, featured: false, revision: 0,
+  imageId: 'fixture-image', imageUrl: '/Logo.png', available: true, featured: false, revision: 0,
 }
 
 export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [], extraFeatured = false, extraRings = 0 } = {}) {
@@ -23,6 +23,22 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
   products.forEach((product, i) => { product.createdAt = i; product._creationTime = i; product.orderingCode = String(i).padStart(8, "0") })
   const organization = {}
   const calls = []
+  const uploadUrl = 'https://catalogue.example.invalid/fixture-upload'
+  const uploadedImages = new Set()
+  await context.route(uploadUrl, async route => {
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'POST, OPTIONS',
+      'access-control-allow-headers': 'content-type',
+    }
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+    if (route.request().headers()['content-type'] !== 'image/webp' || !route.request().postDataBuffer()?.length) {
+      return route.fulfill({ status: 400, headers })
+    }
+    const storageId = 'fixture-upload-' + uploadedImages.size
+    uploadedImages.add(storageId)
+    return route.fulfill({ headers, json: { storageId } })
+  })
   const tokens = () => {
     const iat = Math.floor(Date.now() / 1000)
     const payload = Buffer.from(JSON.stringify({ iat, exp: iat + 3600 })).toString('base64url')
@@ -141,6 +157,13 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         }
         if (message.udfPath === 'products:setPinLabel') organization.pinLabel = args.label
         const changed = products.find(p => p._id === args.id)
+        if (message.udfPath === 'products:generateUploadUrl') value = uploadUrl
+        if (message.udfPath === 'products:stageImage') value = uploadedImages.has(args.imageId)
+        if (message.udfPath === 'products:create') {
+          const productNo = Math.max(...products.map(product => product.productNo)) + 1
+          value = 'fixture-product-' + productNo
+          products.push({ ...baseProduct, ...args, _id: value, productNo, createdAt: products.length, _creationTime: products.length })
+        }
         if (message.udfPath === 'products:setCollectionPin') {
           changed.pinnedInCollection = args.pinned
           delete changed.collectionSlot
@@ -158,9 +181,8 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
         }
         send({ type: 'MutationResponse', requestId: message.requestId, success: true, result: value,
           logLines: [], ts: version.ts })
-        if (['products:update', 'products:moveProduct', 'products:setCollectionPin', 'products:setPinLabel', 'products:resetCollectionPosition', 'products:setProductVisibility'].includes(message.udfPath)) {
-          transition([...queries.values()].map(result))
-        }
+        const refreshQueries = ['products:create', 'products:update', 'products:moveProduct', 'products:setCollectionPin', 'products:setPinLabel', 'products:resetCollectionPosition', 'products:setProductVisibility'].includes(message.udfPath)
+        transition(refreshQueries ? [...queries.values()].map(result) : [])
       }
     })
   })

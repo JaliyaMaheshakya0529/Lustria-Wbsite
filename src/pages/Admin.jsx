@@ -472,7 +472,7 @@ function Dashboard({ themeToggle }) {
       <aside className="ladmin-sidebar">
         <div className="ladmin-sidebar-top">
           <a href="/" className="ladmin-logo">
-            <img src="/logo.png" alt="Lustria" />
+            <img src="/Logo.png" alt="Lustria" />
           </a>
           <button type="button" className="ladmin-sidebar-toggle ladmin-secondary"
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed}

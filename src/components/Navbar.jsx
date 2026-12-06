@@ -132,7 +132,7 @@ export default function Navbar({ path: currentPath, onNavigate }) {
         {/* Navbar's blur is ONLY on its glass layer, never on a dropdown ancestor. */}
         <span className="nav-glass" aria-hidden="true" />
         <a href="/" className="nav-brand" onClick={(e) => go(e, '/')}>
-          <img src="/logo.png" className="nav-brand-logo" alt="Lustria" />
+          <img src="/Logo.png" className="nav-brand-logo" alt="Lustria" />
         </a>
 
         <nav className="desktop-nav" aria-label="Main navigation">

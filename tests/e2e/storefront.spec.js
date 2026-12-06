@@ -365,7 +365,7 @@ test('footer, custom form and About placeholders fit narrow viewports', async ({
       return { width, height, left, right }
     }))
     expect(placeholderBoxes.every(box => box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= width)).toBe(true)
-    const storyImage = page.getByRole('img', { name: /blue sapphire and a Pure Stirling silver ring/ })
+    const storyImage = page.getByRole('img', { name: 'Oval pink gemstone ring with four clear side stones in an open ring box' })
     await storyImage.scrollIntoViewIfNeeded()
     await expect.poll(() => storyImage.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
   }
@@ -581,7 +581,7 @@ test('shared price limits, keyboard sort and catalogue Back are consistent', asy
 })
 
 test('admin batch keeps focus, rejects empty images and supports consecutive single drafts', async ({ page, context }) => {
-  await mockCatalogue(context)
+  const calls = await mockCatalogue(context)
   await page.goto('/admin')
   await page.getByLabel('Email Address').fill('store-admin@example.invalid')
   await page.getByLabel('Password', { exact: true }).fill('fixture-only-password')
@@ -606,12 +606,22 @@ test('admin batch keeps focus, rejects empty images and supports consecutive sin
   await file.setInputFiles(empty)
   const save = dialog.getByRole('button', { name: 'Save & Add Next' })
   await save.click()
-  await expect(dialog.getByText('Choose a non-empty image up to 5 MB.')).toBeVisible()
-  await file.setInputFiles('public/logo.png')
+  await expect(dialog.getByText('Choose a non-empty image.', { exact: true })).toBeVisible()
+  expect(calls.some(call => call.path === 'products:generateUploadUrl')).toBe(false)
+  await file.setInputFiles('public/Logo.png')
   await save.click()
   await expect(name).toHaveValue('')
   await expect(name).toBeFocused()
   await expect(file).toHaveValue('')
+  await name.fill('Second draft test')
+  await dialog.getByLabel('Price (LKR)').fill('300')
+  await file.setInputFiles('public/Logo.png')
+  await save.click()
+  await expect.poll(() => calls.filter(call => call.path === 'products:create').map(call => call.args.name).sort())
+    .toEqual(['Next draft test', 'Second draft test'])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { name: 'Next draft test', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Second draft test', exact: true })).toBeVisible()
 })
 
 test('numbered Collection pages survive reload and manual organization preserves upload history', async ({ page, context }) => {
