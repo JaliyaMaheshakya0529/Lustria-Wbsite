@@ -360,6 +360,12 @@
     font-size: .8125rem;
   }
 }
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .lpd-sticky-inquiry {
+    --control-enter-offset: 100%;
+    animation: storefront-control-in var(--control-enter-duration) var(--control-enter-ease);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .lpd-whatsapp {
     transition: none;

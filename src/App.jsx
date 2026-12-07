@@ -190,7 +190,9 @@ export default function App() {
       <Navbar path={path} onNavigate={navigateTo} />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<LoadingPage path={path} productId={productId} />}>
-          <div className="storefront-route" key={path} data-product-route={productId ? "" : undefined}>
+          <div className="storefront-route" key={path}
+            data-product-route={productId ? "" : undefined}
+            data-shortlist-route={path === shortlistPath ? "" : undefined}>
             {path === '/' ? (
               <Home onExplore={explore} onNavigate={navigateTo} />
             ) : isCatalogue ? (

@@ -18,10 +18,11 @@ export default function ScrollToTop({ onScrollToTop }) {
     }
   }, [])
 
-  if (!pastTop || scrollLocked) return null
+  const visible = pastTop && !scrollLocked
 
   return (
-    <button className="back-to-top" type="button" aria-label="Back to top" onClick={onScrollToTop}>
+    <button className={visible ? 'back-to-top is-visible' : 'back-to-top'}
+      type="button" aria-label="Back to top" inert={!visible} onClick={onScrollToTop}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 19V5m-6 6 6-6 6 6" />

@@ -23,6 +23,8 @@
   --radius-control: 4px;
   --radius-panel: 8px;
   --radius-pill: 999px;
+  --control-enter-duration: 190ms;
+  --control-enter-ease: cubic-bezier(.2, .7, .25, 1);
   --shadow-menu: 0 10px 28px rgba(45, 33, 18, .12);
 
   --max-width: 1200px;
@@ -189,8 +191,9 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .storefront-route:not([data-product-route]),
-  .storefront-route[data-product-route] > :is(.lpd-page, .l404, .catalogue-unavailable) {
+  .storefront-route:not([data-product-route], [data-shortlist-route]),
+  .storefront-route[data-product-route] > :is(.lpd-page, .l404, .catalogue-unavailable),
+  .storefront-route[data-shortlist-route] > .catalogue-unavailable {
     position: relative;
     animation: storefront-route-in 320ms ease-out;
   }
@@ -210,6 +213,11 @@ html.lenis body {
 
   @keyframes storefront-reveal-in {
     from { opacity: .24; translate: 0 6px; }
+    to { opacity: 1; translate: none; }
+  }
+
+  @keyframes storefront-control-in {
+    from { opacity: 0; translate: 0 var(--control-enter-offset, 6px); }
     to { opacity: 1; translate: none; }
   }
 }

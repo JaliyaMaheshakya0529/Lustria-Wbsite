@@ -10,7 +10,10 @@ import useShortlist from '../hooks/useShortlist'
 import { whatsappLink } from '../utils/inquiries'
 import { followLink } from '../utils/navigation'
 import { parseProductCode, productCode, productUrl } from '../utils/productCodes'
+import { productDisplayName } from '../utils/productNames'
 import { sharedShortlistIds, shortlistPath, shortlistShareUrl } from '../utils/shortlist'
+
+const priceFormatter = new Intl.NumberFormat('en-LK', { maximumFractionDigits: 2 })
 
 function ShortlistActions({ products, shareUrl }) {
   const track = useInquiryTracking()
@@ -22,6 +25,7 @@ function ShortlistActions({ products, shareUrl }) {
     shareUrl,
   ].join('\n')
   const inquiryUrl = whatsappLink(message)
+  const listedTotal = products.reduce((total, product) => total + product.price, 0)
 
   async function copyLink() {
     try {
@@ -35,16 +39,20 @@ function ShortlistActions({ products, shareUrl }) {
   }
 
   return (
-    <div className="shortlist-share">
+    <>
+      <dl className="shortlist-total">
+        <dt>Listed total</dt>
+        <dd>LKR {priceFormatter.format(listedTotal)}</dd>
+      </dl>
       <div className="shortlist-actions">
         {inquiryUrl && <a className="btn-primary" href={inquiryUrl} target="_blank" rel="noopener noreferrer"
-          onClick={() => track('product')}>Ask about these pieces on WhatsApp</a>}
-        <button type="button" className="btn-outline" onClick={copyLink}>Copy shortlist link</button>
+          onClick={() => track('product')}>Ask on WhatsApp</a>}
+        <button type="button" className="shortlist-copy" onClick={copyLink}>Copy shortlist link</button>
       </div>
       {copyStatus && <p className="shortlist-copy-status" role="status">{copyStatus}</p>}
       {showLink && <input className="shortlist-link-input" aria-label="Shortlist link" type="url" readOnly value={shareUrl}
         onFocus={event => event.currentTarget.select()} />}
-    </div>
+    </>
   )
 }
 
@@ -66,7 +74,7 @@ export default function Shortlist({ hash, onNavigate }) {
   for (const id of references) {
     const product = results['piece-' + id]
     if (product instanceof Error) throw product
-    if (product) rows.set(product._id, product)
+    if (product) rows.set(product._id, { ...product, name: productDisplayName(product) })
   }
   const products = [...rows.values()]
   const unavailable = references.filter(id => results['piece-' + id] === null)
@@ -84,7 +92,11 @@ export default function Shortlist({ hash, onNavigate }) {
     <section className="shortlist-page" aria-labelledby="shortlist-title">
       <header className="shortlist-header">
         <h1 id="shortlist-title" ref={titleRef} tabIndex={-1}>{shared ? 'Shared shortlist' : 'Your shortlist'}</h1>
-        {shared && <a href={shortlistPath} onClick={event => followLink(event, () => onNavigate(shortlistPath))}>View your shortlist</a>}
+        {shared
+          ? <a href={shortlistPath} onClick={event => followLink(event, () => onNavigate(shortlistPath))}>View your shortlist</a>
+          : !loading && products.length > 0 && (
+            <p className="shortlist-item-count">{products.length} {products.length === 1 ? 'piece' : 'pieces'}</p>
+          )}
       </header>
       {loading ? (
         <CatalogueLoading>
@@ -101,9 +113,8 @@ export default function Shortlist({ hash, onNavigate }) {
           </div>
         </div>
       ) : (
-        <>
-          {shareUrl && <ShortlistActions key={shareUrl} products={products} shareUrl={shareUrl} />}
-          {shared && unavailable.length > 0 && <p>{unavailable.length === 1 ? 'One piece in this shortlist is no longer available.' : `${unavailable.length} pieces in this shortlist are no longer available.`}</p>}
+        <div className="shortlist-content">
+          {shared && unavailable.length > 0 && <p className="shortlist-unavailable-message">{unavailable.length === 1 ? 'One piece in this shortlist is no longer available.' : `${unavailable.length} pieces in this shortlist are no longer available.`}</p>}
           {(products.length > 0 || !shared) && (
             <ul className="shortlist-items" aria-label="Shortlisted pieces">
               {products.map(product => (
@@ -114,26 +125,30 @@ export default function Shortlist({ hash, onNavigate }) {
                     </span>
                     <span className="shortlist-item-info">
                       <strong>{product.name}</strong>
-                      <span>{product.category}</span>
-                      <span>LKR {product.price.toLocaleString('en-LK')}</span>
+                      <span className="shortlist-item-price">LKR {priceFormatter.format(product.price)}</span>
                     </span>
                   </a>
-                  {shared ? <ShortlistButton product={product} /> : (
-                    <button type="button" className="shortlist-remove" aria-label={`Remove ${product.name}`}
-                      onClick={event => remove(product._id, event)}>Remove</button>
+                  {shared ? <ShortlistButton product={product} iconOnly /> : (
+                    <button type="button" className="shortlist-remove" aria-label={`Remove ${product.name}`} title="Remove from shortlist"
+                      onClick={event => remove(product._id, event)}><span aria-hidden="true">×</span></button>
                   )}
                 </li>
               ))}
               {!shared && unavailable.map((id, index) => (
                 <li key={id} className="shortlist-item shortlist-item-unavailable">
                   <span>Piece no longer available</span>
-                  <button type="button" className="shortlist-remove" aria-label={`Remove unavailable piece ${index + 1}`}
-                    onClick={event => remove(id, event)}>Remove</button>
+                  <button type="button" className="shortlist-remove" aria-label={`Remove unavailable piece ${index + 1}`} title="Remove from shortlist"
+                    onClick={event => remove(id, event)}><span aria-hidden="true">×</span></button>
                 </li>
               ))}
             </ul>
           )}
-        </>
+          {shareUrl && (
+            <section className="shortlist-share" aria-label="Shortlist inquiry">
+              <ShortlistActions key={shareUrl} products={products} shareUrl={shareUrl} />
+            </section>
+          )}
+        </div>
       )}
     </section>
   )
