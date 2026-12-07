@@ -205,14 +205,29 @@ test('private product data and analytics require an approved admin', async () =>
 })
 
 test('product specifications survive older edits and can be cleared explicitly', async () => {
-  const { admin, publicContext } = fixture()
-  const id = await products.create._handler(admin, { ...ring, dimensions: ' 8 × 6 mm ', dispatch: '10 working days' })
+  const { admin, publicContext, tables } = fixture()
+  const id = await products.create._handler(admin, {
+    ...ring,
+    dimensions: ' 8 × 6 mm ',
+    dispatch: '10 working days',
+    treatment: ' Heated ',
+    resizing: 'Ask before ordering',
+    customerQuote: 'The ring fits beautifully.',
+    quoteAttribution: 'Ring customer',
+  })
+  const legacyReport = 'An existing lab report entry '.repeat(6)
+  tables.products.find(product => product._id === id).report = legacyReport
   await products.update._handler(admin, { ...ring, id, expectedRevision: 0 })
   assert.equal((await products.getByNumber._handler(publicContext, { productNo: 50 })).dimensions, '8 × 6 mm')
-  await products.update._handler(admin, { ...ring, id, expectedRevision: 1, dimensions: '' })
+  await products.update._handler(admin, { ...ring, id, expectedRevision: 1, dimensions: '', report: legacyReport, resizing: '' })
   const published = await products.getByNumber._handler(publicContext, { productNo: 50 })
   assert.equal(published.dimensions, '')
   assert.equal(published.dispatch, '10 working days')
+  assert.equal(published.treatment, 'Heated')
+  assert.equal(published.report, legacyReport)
+  assert.equal(published.resizing, '')
+  assert.equal(published.customerQuote, 'The ring fits beautifully.')
+  assert.equal(published.quoteAttribution, 'Ring customer')
 })
 
 test('featured writes preserve product fields, reject stale edits and enforce the cap', async () => {

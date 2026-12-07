@@ -62,13 +62,13 @@
   min-width: 0;
 }
 
-.shortlist-card-save {
+.shortlist-card > .shortlist-card-save {
   position: absolute;
   inset-block-start: .2rem;
   inset-inline-end: .2rem;
 }
 
-.shortlist-card-save::before {
+.shortlist-card > .shortlist-card-save::before {
   content: '';
   position: absolute;
   inset: 5px;
@@ -82,12 +82,12 @@
   position: relative;
 }
 
-.shortlist-card-save[aria-pressed="true"]::before {
+.shortlist-card > .shortlist-card-save[aria-pressed="true"]::before {
   background: var(--color-hover);
 }
 
 @media (hover: hover) {
-  .shortlist-card-save:hover::before {
+  .shortlist-card > .shortlist-card-save:hover::before {
     border-color: var(--color-gold-text);
   }
 }
@@ -107,11 +107,6 @@
 
 button.shortlist-save, .shortlist-actions button {
   cursor: pointer;
-}
-
-.lpd-content > .shortlist-save {
-  width: 100%;
-  margin-top: .65rem;
 }
 
 .shortlist-page {

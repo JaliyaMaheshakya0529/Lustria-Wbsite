@@ -25,6 +25,11 @@ const productSpecifications = [
   { field: "weight", label: "Weight", placeholder: "e.g. Approx. 4 g" },
   { field: "size", label: "Size or fit", placeholder: "e.g. Adjustable band" },
   { field: "dispatch", label: "Dispatch estimate", placeholder: "e.g. 10 working days" },
+  { field: "treatment", label: "Loose gemstone treatment", placeholder: "e.g. Heated" },
+  { field: "report", label: "Loose gemstone lab report", placeholder: "e.g. Lab report available on request" },
+  { field: "resizing", label: "Ring resizing terms", placeholder: "Enter the confirmed terms for this ring" },
+  { field: "customerQuote", label: "Verified quote for this product", placeholder: "Enter a short quote from a customer who bought this item" },
+  { field: "quoteAttribution", label: "Quote attribution", placeholder: "Enter the customer name approved for display" },
 ];
 
 const EMPTY_PRODUCT = {
@@ -351,10 +356,7 @@ function Dashboard({ themeToggle }) {
       gemstone: product.gemstone,
       metal: product.metal,
       description: product.description,
-      dimensions: product.dimensions,
-      weight: product.weight,
-      size: product.size,
-      dispatch: product.dispatch,
+      ...Object.fromEntries(productSpecifications.map(({ field }) => [field, product[field]])),
       price: String(product.price),
       imageId: product.imageId,
       available: product.available,
@@ -411,7 +413,7 @@ function Dashboard({ themeToggle }) {
         description: form.description.trim(),
         ...Object.fromEntries(productSpecifications
           .filter(({ field }) => form[field] !== undefined)
-          .map(({ field }) => [field, form[field].trim()])),
+          .map(({ field }) => [field, form[field]])),
         price,
         imageId: form.imageId,
         available: form.available,

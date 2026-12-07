@@ -1,7 +1,7 @@
 .back-to-top {
   position: fixed;
   right: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-right, 0px));
-  bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(clamp(1rem, 3vw, 2rem) + var(--fixed-bottom-clearance, env(safe-area-inset-bottom, 0px)));
   z-index: 100;
   display: inline-flex;
   align-items: center;

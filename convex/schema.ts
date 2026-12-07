@@ -84,6 +84,9 @@ export default defineSchema({
     treatment: v.optional(v.string()),
     report: v.optional(v.string()),
     dispatch: v.optional(v.string()),
+    resizing: v.optional(v.string()),
+    customerQuote: v.optional(v.string()),
+    quoteAttribution: v.optional(v.string()),
     gallery: v.optional(v.string()),
     // Optional only to support existing products while they are migrated.
     productNo: v.optional(v.number()),

@@ -1,6 +1,7 @@
 import { productMarkup } from '../../src/utils/pageSchema.js'
 import { notFoundMetadata, unavailableProductMetadata, productMetadata, renderMetadata, renderFallback, siteOrigin } from '../../src/utils/metadata.js'
 import { parseProductCode, productUrl } from '../../src/utils/productCodes.js'
+import { productDisplayName } from '../../src/utils/productNames.js'
 import { queryConvex } from '../lib/queryConvex.js'
 
 const withoutHeroPreloads = html => html.replace(/<link data-home-hero\b[^>]*>/g, '')
@@ -39,7 +40,8 @@ export default async function productPage(request, context) {
   const url = new URL(request.url)
   let product
   try {
-    product = await findProduct(url.pathname, deploymentUrl)
+    const record = await findProduct(url.pathname, deploymentUrl)
+    product = record && { ...record, name: productDisplayName(record) }
   } catch {
     // Let the storefront handle a temporary backend failure without caching a 404.
     return temporaryFailure(request, context)

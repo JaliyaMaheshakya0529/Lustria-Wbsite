@@ -2,6 +2,7 @@ import { CATEGORIES, GEMSTONES } from '../utils/productEditorOptions'
 import { imageAccept } from '../../shared/productImages.js'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { cycleFocus } from '../utils/focus';
+import { isUploadId } from '../utils/productNames';
 import '../styles/AdminBatchUpload.css';
 
 const METALS = ['Pure Stirling silver', 'Gold-Plated Sterling Silver', 'Loose Natural Gemstone'];
@@ -69,7 +70,8 @@ export default function AdminBatchUpload({ onClose, onPublish, featuredSlots = 0
     const newItems = accepted.map((file) => {
       const url = URL.createObjectURL(file);
       urlsRef.current.add(url);
-      return { id: ++nextId.current, file, url, name: humanFileName(file.name), ...DEFAULTS, featured: false };
+      const name = humanFileName(file.name);
+      return { id: ++nextId.current, file, url, name: isUploadId(name) ? '' : name, ...DEFAULTS, featured: false };
     });
     setItems((current) => [...current, ...newItems]);
     setSelected((current) => [...current, ...newItems.map((item) => item.id)]);

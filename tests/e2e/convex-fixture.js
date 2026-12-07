@@ -6,7 +6,7 @@ const baseProduct = {
   imageId: 'fixture-image', imageUrl: '/Logo.png', available: true, featured: false, revision: 0,
 }
 
-export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [], extraFeatured = false, extraRings = 0 } = {}) {
+export async function mockCatalogue(context, { unavailable = () => false, withGemstones = false, legacy = false, queryError = () => null, analyticsPages = [], extraFeatured = false, extraRings = 0, productDetails = {} } = {}) {
   const products = [
     { ...baseProduct, _id: 'ring', productNo: 50, name: 'Silver Ring', category: 'Rings', price: 1000, featured: true },
     { ...baseProduct, _id: 'pendant', productNo: 51, name: 'Sapphire Pendant', category: 'Necklaces', price: 5000, featured: extraFeatured },
@@ -20,7 +20,12 @@ export async function mockCatalogue(context, { unavailable = () => false, withGe
     )
   }
   for (let i = 0; i < extraRings; i++) products.push({ ...baseProduct, _id: "extra-" + i, name: "Extra ring " + i, productNo: 60 + i, category: "Rings", price: 6000 })
-  products.forEach((product, i) => { product.createdAt = i; product._creationTime = i; product.orderingCode = String(i).padStart(8, "0") })
+  products.forEach((product, i) => {
+    Object.assign(product, productDetails[product._id])
+    product.createdAt = i
+    product._creationTime = i
+    product.orderingCode = String(i).padStart(8, "0")
+  })
   const organization = {}
   const calls = []
   const uploadUrl = 'https://catalogue.example.invalid/fixture-upload'

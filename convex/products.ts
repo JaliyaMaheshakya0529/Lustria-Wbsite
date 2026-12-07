@@ -640,19 +640,29 @@ const productFields = {
   weight: v.optional(v.string()),
   size: v.optional(v.string()),
   dispatch: v.optional(v.string()),
+  treatment: v.optional(v.string()),
+  report: v.optional(v.string()),
+  resizing: v.optional(v.string()),
+  customerQuote: v.optional(v.string()),
+  quoteAttribution: v.optional(v.string()),
   price: v.number(),
   imageId: v.id("_storage"),
   available: v.boolean(),
   featured: v.boolean(),
 };
 
-type ProductSpecifications = Pick<Doc<"products">, "dimensions" | "weight" | "size" | "dispatch">;
+const specificationFields = [
+  "dimensions", "weight", "size", "dispatch", "treatment", "report",
+  "resizing", "customerQuote", "quoteAttribution",
+] as const;
+type ProductSpecifications = Pick<Doc<"products">, (typeof specificationFields)[number]>;
 
-function normalizeSpecifications(product: ProductSpecifications): ProductSpecifications {
+function normalizeSpecifications(product: ProductSpecifications, previous?: ProductSpecifications): ProductSpecifications {
   const specs: ProductSpecifications = {};
-  for (const field of ["dimensions", "weight", "size", "dispatch"] as const) {
-    const value = product[field]?.trim();
-    if (value === undefined) continue;
+  for (const field of specificationFields) {
+    const raw = product[field];
+    if (raw === undefined || raw === previous?.[field]) continue;
+    const value = raw.trim();
     if (value.length > 120) throw new ConvexError("Keep each product specification under 120 characters.");
     specs[field] = value;
   }
@@ -768,7 +778,7 @@ export const update = mutation({
     if (revision !== expectedRevision) throw new ConvexError("PRODUCT_CHANGED");
 
     validateProduct(args);
-    const specifications = normalizeSpecifications(args);
+    const specifications = normalizeSpecifications(args, existingProduct);
     await checkFeaturedSlot(ctx, args.featured, existingProduct.featured);
 
     if (args.imageId !== existingProduct.imageId) await validateImage(ctx, args.imageId);
