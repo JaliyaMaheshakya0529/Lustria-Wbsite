@@ -11,13 +11,16 @@ export default function Footer({ onNavigate }) {
   return (
     <footer className="footer" id="contact">
       <div className="footer-content reveal-on-scroll">
-        <div className="footer-col footer-brand">
-          <h2>Lustria Gem &amp; Jewellery</h2>
-          <p>Handcrafted Pure Stirling silver jewellery with natural gemstones.</p>
+        <div className="footer-brand">
+          <img className="footer-logo" src="/Logo.png" alt="" width="640" height="640" loading="lazy" />
+          <div className="footer-brand-copy">
+            <h2>Lustria Gem &amp; Jewellery</h2>
+            <p>Handcrafted Pure Stirling silver jewellery with natural gemstones.</p>
+          </div>
         </div>
 
-        <div className="footer-col">
-          <h2>Explore</h2>
+        <nav className="footer-nav" aria-labelledby="footer-explore">
+          <h2 id="footer-explore">Explore</h2>
           <ul>
             {jewelleryCategories.map(category => (
               <li key={category}>
@@ -27,17 +30,17 @@ export default function Footer({ onNavigate }) {
             ))}
             <li><a href="/gemstones" onClick={event => followLink(event, () => onNavigate('/gemstones'))}>Loose Gemstones</a></li>
           </ul>
-        </div>
+        </nav>
 
-        <div className="footer-col">
-          <h2>Connect</h2>
+        <nav className="footer-nav" aria-labelledby="footer-connect">
+          <h2 id="footer-connect">Connect</h2>
           <ul>
             {contactLink && <li><a href={contactLink} onClick={() => trackInquiry('general')} target="_blank" rel="noopener noreferrer">WhatsApp Support</a></li>}
             <li><a href={customOrderLink} onClick={event => followLink(event, () => onNavigate(customOrderLink))}>Custom Inquiries</a></li>
             <li><a href="/contact" onClick={event => followLink(event, () => onNavigate('/contact'))}>Contact &amp; location</a></li>
             <li><a href="/customer-care" onClick={event => followLink(event, () => onNavigate('/customer-care'))}>Customer care &amp; privacy</a></li>
           </ul>
-        </div>
+        </nav>
       </div>
 
       <div className="footer-bottom">

@@ -35,7 +35,7 @@
   --scrollbar-hover: #a8883d;
 }
 
-#main-content :is(h1, h2, h3, h4):not(.hero-brand-name), .footer .footer-col h2 {
+#main-content :is(h1, h2, h3, h4):not(.hero-brand-name) {
   font-family: var(--font-serif);
   font-size: var(--heading-size);
   font-weight: 500;
@@ -44,7 +44,7 @@
   text-transform: none;
 }
 
-#main-content :is(h3, h4), .footer .footer-col h2 {
+#main-content :is(h3, h4) {
   --heading-size: var(--subheading-size);
 }
 

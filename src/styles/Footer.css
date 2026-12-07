@@ -1,99 +1,142 @@
 .footer {
-  background-color: var(--color-surface, #f9f6f0);
-  border-top: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
-  padding: 4rem 2rem 2rem;
   margin-top: auto;
+  padding: 4rem 2rem 2rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .footer-content {
-  max-width: var(--max-width, 1200px);
-  margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
-  gap: 3rem;
+  align-items: start;
+  gap: .625rem 3rem;
+  max-width: var(--max-width);
+  margin-inline: auto;
 }
 
-.footer-col h2 {
+.footer-brand {
+  display: contents;
+}
+
+.footer-logo {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: clamp(4.5rem, 7vw, 6rem);
+  height: auto;
+}
+
+.footer-brand-copy {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.footer-nav {
+  grid-row: 2;
+}
+
+.footer-content h2 {
   margin-bottom: .75rem;
-  color: var(--color-text, #121212);
+  font: 500 var(--subheading-size)/1.08 var(--font-serif);
 }
 
-.footer-col p {
-  color: var(--color-muted, #5a5752);
-  font-size: 0.9rem;
-  line-height: 1.6;
+.footer-brand-copy p {
   max-width: 340px;
+  color: var(--color-muted);
+  font-size: .9rem;
+  line-height: 1.6;
 }
 
-.footer-col ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+.footer-nav ul {
+  display: grid;
+  gap: .65rem;
   list-style: none;
-  padding: 0;
-  margin: 0;
+  font-size: .9rem;
 }
 
-.footer-col a,
-.footer-col li {
-  color: var(--color-muted, #5a5752);
-  font-size: 0.9rem;
+.footer-nav a {
+  color: var(--color-muted);
   text-decoration: none;
-  transition: color 0.2s ease;
   overflow-wrap: anywhere;
+  transition: color .2s ease;
 }
 
-.footer-col a:hover, .footer-col a:focus-visible {
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
   color: var(--color-gold-text);
   text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .footer-bottom {
-  max-width: var(--max-width, 1200px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--max-width);
   margin: 3rem auto 0;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-size: 0.85rem;
-  color: var(--color-muted, #5a5752);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: .85rem;
+  line-height: 1.45;
 }
 
-@media (max-width: 992px) {
+@media (min-width: 769px) and (max-width: 992px) {
   .footer-content {
     grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
-    gap: 2rem;
+    column-gap: 2rem;
   }
 }
 
 @media (max-width: 768px) {
   .footer {
-    padding: 2rem clamp(1rem, 4vw, 1.5rem) 1.25rem;
+    padding: 1.5rem var(--page-gutter) 1.25rem;
   }
 
   .footer-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.35rem clamp(.75rem, 4vw, 1.5rem);
+    gap: 1rem;
   }
-
-  .footer-brand { grid-column: 1 / -1; padding-bottom: 1.15rem; border-bottom: 1px solid var(--color-border); }
-  .footer-col h2 { margin-bottom: .4rem; }
-  .footer-col ul { gap: 0; }
-  .footer-col li { min-height: 44px; display: flex; align-items: center; }
-  .footer-col a { display: flex; align-items: center; width: 100%; min-height: 44px; padding-block: .3rem; }
-
-  .footer-col p {
-    max-width: 100%;
+  .footer-brand {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .45rem .75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
   }
-
+  .footer-logo { width: 3.75rem; }
+  .footer-brand-copy { display: contents; }
+  .footer-brand-copy h2 {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    font-size: 1.5rem;
+    text-wrap: balance;
+  }
+  .footer-brand-copy p {
+    grid-column: 1 / -1;
+    max-width: 42ch;
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+  .footer-nav { grid-row: auto; }
+  .footer-nav h2 { margin-bottom: .1rem; }
+  .footer-nav ul { gap: 0; font-size: .875rem; }
+  .footer-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: .3rem;
+  }
   .footer-bottom {
-    margin-top: 1rem;
-    padding-top: 1rem;
     flex-direction: column;
     align-items: flex-start;
     gap: .35rem;
+    margin-top: .875rem;
+    padding-top: 1rem;
+    font-size: .8125rem;
   }
 }
